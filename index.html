@@ -287,39 +287,41 @@
     <div class="login-sub">الموقع محمي — أدخل اسم المستخدم وكلمة المرور للمتابعة</div>
 
     <div class="login-card">
-        <div class="field-wrap">
-            <label>اسم المستخدم</label>
-            <div class="field-input-box">
-                <i class="fa-regular fa-user icon-right"></i>
-                <input type="text" id="loginUser" placeholder="أدخل اسم المستخدم">
+        <form id="loginForm" onsubmit="event.preventDefault(); attemptLogin();">
+            <div class="field-wrap">
+                <label for="loginUser">اسم المستخدم</label>
+                <div class="field-input-box">
+                    <i class="fa-regular fa-user icon-right"></i>
+                    <input type="text" id="loginUser" name="username" autocomplete="username" autocapitalize="none" placeholder="أدخل اسم المستخدم">
+                </div>
             </div>
-        </div>
 
-        <div class="field-wrap">
-            <label>كلمة المرور</label>
-            <div class="field-input-box">
-                <i class="fa-solid fa-lock icon-right"></i>
-                <input type="password" id="loginPass" placeholder="أدخل كلمة المرور" onkeydown="if(event.key==='Enter') attemptLogin()">
-                <i class="fa-regular fa-eye icon-left" onclick="togglePassVisibility()"></i>
+            <div class="field-wrap">
+                <label for="loginPass">كلمة المرور</label>
+                <div class="field-input-box">
+                    <i class="fa-solid fa-lock icon-right"></i>
+                    <input type="password" id="loginPass" name="password" autocomplete="current-password" placeholder="أدخل كلمة المرور">
+                    <i class="fa-regular fa-eye icon-left" onclick="togglePassVisibility()"></i>
+                </div>
             </div>
-        </div>
 
-        <button class="btn-login" onclick="attemptLogin()">
-            <i class="fa-solid fa-right-to-bracket"></i> تسجيل الدخول
-        </button>
+            <button type="submit" class="btn-login">
+                <i class="fa-solid fa-right-to-bracket"></i> تسجيل الدخول
+            </button>
+        </form>
 
         <div id="loginError" class="hidden">اسم المستخدم أو كلمة المرور غير صحيحة!</div>
-        <div class="login-note">لحساب الموظف: اطلب من مدير الموقع إنشاء حساب باسم مستخدم وكلمة مرور خاصة بك.</div>
+        <div class="login-note">سيقوم المتصفح بحفظ اسم المستخدم وكلمة المرور تلقائياً لتسهيل الدخول في المرات القادمة.</div>
     </div>
 
     <div class="login-footer">جودة .. خبرة .. ثقة — مركز المهندس للصيانة لإلكترونيات السيارات</div>
 </div>
 
-<!-- ==================== 2. واجهة العميل للتتبع ==================== -->
+<!-- ==================== 2. واجهة العميل للتتبع (تعرض الأجهزة غير المستلمة فقط) ==================== -->
 <div id="customerView" class="hidden">
     <div style="text-align:center; margin-bottom:14px;">
         <div class="login-title" style="font-size:22px;">مركز المهندس للصيانة</div>
-        <div class="login-sub" style="margin-bottom:0;">متابعة جميع أجهزتك وحالة الضمان والموافقة على التكلفة</div>
+        <div class="login-sub" style="margin-bottom:0;">متابعة أجهزتك الحالية وحالة الضمان والموافقة على التكلفة</div>
     </div>
     <div class="card track-box" id="customerContent"></div>
 </div>
@@ -369,7 +371,7 @@
 
                 <div style="background:rgba(0,168,255,0.08); border:1px solid rgba(0,168,255,0.25); padding:8px 12px; border-radius:8px; font-size:12.5px; color:#bae6fd; margin-bottom:12px;">
                     <i class="fa-solid fa-circle-info"></i>
-                    إذا أدخلت رقماً موجوداً مسبقاً لنفس العميل، ستُضاف الأجهزة الجديدة تلقائياً إلى حسابه ونفس رابط التتبع الموحد.
+                    إذا أدخلت رقماً موجوداً مسبقاً لنفس العميل، ستُضاف الأجهزة الجديدة إلى حسابه، وسيظهر له في رابط التتبع <strong>الأجهزة الحالية فقط دون الأجهزة المستلمة سابقاً</strong>.
                 </div>
 
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
@@ -405,10 +407,7 @@
                 </div>
             </div>
 
-            <!-- قائمة العملاء -->
             <div id="customersListView"></div>
-
-            <!-- صفحة تفاصيل العميل الكاملة -->
             <div id="customerDetailView" class="hidden"></div>
         </div>
 
@@ -531,7 +530,7 @@
             <button type="button" class="btn btn-muted btn-sm" onclick="setRepairWarranty('ضمان أسبوع')">ضمان أسبوع</button>
         </div>
         <div class="input-group">
-            <label>عدد أيام الضمان (لحساب تلقائي إذا رغبت)</label>
+            <label>عدد أيام الضمان (اختياري للحساب التلقائي)</label>
             <input type="number" id="repairWarrantyDays" placeholder="مثال: 90 يوم">
         </div>
         <div class="input-group">
@@ -560,10 +559,11 @@
     const FACEBOOK_LINK = "https://www.facebook.com/share/18HQKhfNTY/";
     const SITE_URL = window.location.origin + window.location.pathname;
 
-    const STORAGE_USERS = "markaz_users_v6";
-    const STORAGE_DATA = "markaz_customers_v6";
-    const STORAGE_SERIAL = "markaz_serial_counter_v6";
-    const STORAGE_CUST_TOKEN = "markaz_cust_token_v6";
+    const STORAGE_USERS = "markaz_users_v7";
+    const STORAGE_DATA = "markaz_customers_v7";
+    const STORAGE_SERIAL = "markaz_serial_counter_v7";
+    const STORAGE_CUST_TOKEN = "markaz_cust_token_v7";
+    const STORAGE_SAVED_LOGIN = "markaz_saved_login_v1";
 
     const STATUS_LIST = [
         "قيد الانتظار",
@@ -607,6 +607,15 @@
             });
         });
 
+        // ملء بيانات الدخول المحفوظة تلقائياً (بالإضافة لحفظ المتصفح)
+        try {
+            const savedLogin = JSON.parse(localStorage.getItem(STORAGE_SAVED_LOGIN) || "null");
+            if (savedLogin) {
+                if (savedLogin.username) document.getElementById('loginUser').value = savedLogin.username;
+                if (savedLogin.password) document.getElementById('loginPass').value = savedLogin.password;
+            }
+        } catch (e) {}
+
         const urlParams = new URLSearchParams(window.location.search);
         const trackVal = urlParams.get('track');
         const approveSerial = urlParams.get('approve');
@@ -633,6 +642,10 @@
         document.getElementById('loginError').classList.add('hidden');
         currentUser = found;
         sessionStorage.setItem('markaz_logged_user', JSON.stringify(found));
+
+        // حفظ بيانات الدخول محلياً + المتصفح يحفظها عبر autocomplete
+        localStorage.setItem(STORAGE_SAVED_LOGIN, JSON.stringify({ username: u, password: p }));
+
         enterMainApp();
     }
 
@@ -758,7 +771,7 @@
         });
     }
 
-    // ==================== كارت إدخال الجهاز (يدعم أي حاوية) ====================
+    // ==================== كارت إدخال الجهاز ====================
     function addDeviceInputRow(containerId = 'devicesContainer') {
         const container = document.getElementById(containerId);
         const currentCount = container.querySelectorAll('.device-input-row').length;
@@ -872,7 +885,7 @@
         document.getElementById('imgModal').classList.remove('hidden');
     }
 
-    // ==================== بناء كائن الجهاز الجديد من الصف ====================
+    // ==================== بناء كائن الجهاز الجديد ====================
     function buildDeviceObjectFromRow(row, nowStr) {
         const type = row.querySelector('.dev-type').value.trim();
         const fault = row.querySelector('.dev-fault').value.trim();
@@ -972,7 +985,7 @@
         autoOpenCustomerWelcomeWhatsApp(customer, addedSerials);
     }
 
-    // ==================== إضافة أجهزة جديدة لنفس العميل (من صفحة العميل) ====================
+    // ==================== إضافة أجهزة جديدة لنفس العميل ====================
     function openAddDevicesModalForCustomer(phone) {
         const cust = findCustomer(phone);
         if (!cust) return;
@@ -1085,6 +1098,7 @@
         }
 
         matchedCustomers.forEach(cust => {
+            const activeDevicesCount = cust.devices.filter(d => d.status !== "تم الاستلام").length;
             const row = document.createElement('div');
             row.className = 'customer-list-row';
             row.innerHTML = `
@@ -1092,7 +1106,7 @@
                     <div class="customer-name-lg"><i class="fa-solid fa-user"></i> ${cust.name}</div>
                     <div class="customer-phone-lg"><i class="fa-brands fa-whatsapp"></i> ${cust.phone}</div>
                     <div class="customer-meta-small">
-                        أول دخول: ${cust.createdAt} | عدد الأجهزة: ${cust.devices.length} | سجله: ${cust.createdBy}
+                        أول دخول: ${cust.createdAt} | الأجهزة النشطة: ${activeDevicesCount} من إجمالي ${cust.devices.length} | سجله: ${cust.createdBy}
                     </div>
                 </div>
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -1161,7 +1175,7 @@
                         <i class="fa-solid fa-plus-circle"></i> إضافة جهاز / أجهزة لنفس العميل
                     </button>
                     <button class="btn btn-success btn-sm" onclick="sendCustomerTrackWhatsApp('${cust.phone}')">
-                        <i class="fa-brands fa-whatsapp"></i> إرسال رابط تتبع كل أجهزة العميل
+                        <i class="fa-brands fa-whatsapp"></i> إرسال رابط تتبع الأجهزة الحالية
                     </button>
                     <button class="btn btn-muted btn-sm" onclick="copyCustomerTrackLink('${cust.trackToken}')">
                         <i class="fa-solid fa-link"></i> نسخ رابط العميل الموحد
@@ -1328,7 +1342,7 @@
         sendCostWhatsApp(phone, serial);
     }
 
-    // ==================== تغيير الحالة + نافذة الضمان عند "تم الإصلاح" ====================
+    // ==================== تغيير الحالة ====================
     function handleStatusSelectChange(phone, serial, selectEl) {
         const newStatus = selectEl.value;
         if (newStatus === "تم الإصلاح") {
@@ -1452,13 +1466,19 @@
         return p;
     }
 
+    // الأجهزة التي لم تُستلم بعد فقط (لإخفاء المستلم من رسائل ورابط التتبع)
+    function getActiveDevices(cust) {
+        return (cust.devices || []).filter(d => d.status !== "تم الاستلام");
+    }
+
     function autoOpenCustomerWelcomeWhatsApp(cust, serials) {
         const trackUrl = `${SITE_URL}?track=${encodeURIComponent(cust.trackToken)}`;
-        const devLines = cust.devices.slice(-serials.length).map(d =>
+        const newDevs = cust.devices.filter(d => serials.includes(d.serial));
+        const devLines = newDevs.map(d =>
             `• جهاز (${d.type}) - سيريال (${d.serial}) - العطل: ${d.fault} - حالة الاستلام: ${d.conditionAtIntake}`
         ).join('\n');
 
-        const msg = `السلام عليكم ورحمة الله وبركاته أ/ ${cust.name} 🌟\n\nأهلاً وسهلاً بكم في *مركز المهندس للصيانة لإلكترونيات السيارات* 🛠️\nيسعدنا استلام أجهزتكم وبدء فحصها بعناية فائقة.\n\n📋 *تفاصيل الأجهزة المستلمة:*\n${devLines}\n\n🔗 *رابط المتابعة الموحد لحسابكم (لمعرفة حالة جميع أجهزتكم في أي وقت والموافقة على التكلفة):*\n${trackUrl}\n\n📘 تابعوا صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n📞 الرقم الأساسي للمركز: ${WHATSAPP_SENDER}\n\nجودة .. خبرة .. ثقة 🌹`;
+        const msg = `السلام عليكم ورحمة الله وبركاته أ/ ${cust.name} 🌟\n\nأهلاً وسهلاً بكم في *مركز المهندس للصيانة لإلكترونيات السيارات* 🛠️\nيسعدنا استلام أجهزتكم وبدء فحصها بعناية فائقة.\n\n📋 *تفاصيل الأجهزة المستلمة حالياً:*\n${devLines}\n\n🔗 *رابط المتابعة الموحد (يعرض الأجهزة الحالية غير المستلمة فقط):*\n${trackUrl}\n\n📘 تابعوا صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n📞 الرقم الأساسي للمركز: ${WHATSAPP_SENDER}\n\nجودة .. خبرة .. ثقة 🌹`;
 
         window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
     }
@@ -1467,11 +1487,12 @@
         const cust = findCustomer(phone);
         if (!cust) return;
         const trackUrl = `${SITE_URL}?track=${encodeURIComponent(cust.trackToken)}`;
-        const devLines = cust.devices.map(d =>
-            `• جهاز (${d.type}) - سيريال (${d.serial}) - الحالة: ${d.status}`
-        ).join('\n');
+        const activeDevs = getActiveDevices(cust);
+        const devLines = activeDevs.length
+            ? activeDevs.map(d => `• جهاز (${d.type}) - سيريال (${d.serial}) - الحالة: ${d.status}`).join('\n')
+            : 'لا توجد أجهزة حالية قيد المتابعة.';
 
-        const msg = `السلام عليكم ورحمة الله وبركاته أ/ ${cust.name} 🌟\n\nمن *مركز المهندس للصيانة*، هذا رابط المتابعة الموحد لجميع أجهزتكم لدى المركز:\n${trackUrl}\n\n📋 *الأجهزة المسجلة:*\n${devLines}\n\nيمكنكم الدخول على الرابط في أي وقت لمعرفة حالة الجهاز والضمان والموافقة على التكلفة.\n\n📘 صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n📞 الرقم الأساسي: ${WHATSAPP_SENDER}\n\nجودة .. خبرة .. ثقة 🌹`;
+        const msg = `السلام عليكم ورحمة الله وبركاته أ/ ${cust.name} 🌟\n\nمن *مركز المهندس للصيانة*، هذا رابط المتابعة الموحد لأجهزتكم الحالية لدى المركز:\n${trackUrl}\n\n📋 *الأجهزة الحالية غير المستلمة:*\n${devLines}\n\nيمكنكم الدخول على الرابط في أي وقت لمعرفة حالة الجهاز والضمان والموافقة على التكلفة.\n\n📘 صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n📞 الرقم الأساسي: ${WHATSAPP_SENDER}\n\nجودة .. خبرة .. ثقة 🌹`;
         window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
@@ -1481,7 +1502,7 @@
         const trackUrl = `${SITE_URL}?track=${encodeURIComponent(cust.trackToken)}`;
         const dev = cust.devices.find(d => d.serial === serial);
         const w = dev ? getWarrantyStatus(dev) : null;
-        const msg = `السلام عليكم ورحمة الله وبركاته أ/ ${cust.name} 🌟\n\nتحديث جديد من *مركز المهندس للصيانة* بخصوص جهازكم:\n\n🔹 *رقم الجهاز:* ${serial}\n🔹 *النوع:* ${dev ? dev.type : '-'}\n🔹 *العطل:* ${dev ? dev.fault : '-'}\n🔹 *الحالة الحالية:* ${dev ? dev.status : '-'}\n${w && dev.warrantyActive ? `🛡️ *حالة الضمان:* ${w.details}\n` : ''}🔹 *التاريخ والوقت:* ${new Date().toLocaleString('ar-EG')}\n\n🔗 *رابط متابعة جميع أجهزتكم:*\n${trackUrl}\n\n📘 فيسبوك: ${FACEBOOK_LINK}\n📞 الرقم الأساسي: ${WHATSAPP_SENDER}`;
+        const msg = `السلام عليكم ورحمة الله وبركاته أ/ ${cust.name} 🌟\n\nتحديث جديد من *مركز المهندس للصيانة* بخصوص جهازكم:\n\n🔹 *رقم الجهاز:* ${serial}\n🔹 *النوع:* ${dev ? dev.type : '-'}\n🔹 *العطل:* ${dev ? dev.fault : '-'}\n🔹 *الحالة الحالية:* ${dev ? dev.status : '-'}\n${w && dev.warrantyActive ? `🛡️ *حالة الضمان:* ${w.details}\n` : ''}🔹 *التاريخ والوقت:* ${new Date().toLocaleString('ar-EG')}\n\n🔗 *رابط متابعة أجهزتكم الحالية:*\n${trackUrl}\n\n📘 فيسبوك: ${FACEBOOK_LINK}\n📞 الرقم الأساسي: ${WHATSAPP_SENDER}`;
         window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
@@ -1526,7 +1547,7 @@
         win.document.close();
     }
 
-    // ==================== واجهة العميل العامة ====================
+    // ==================== واجهة العميل العامة (تخفي الأجهزة المستلمة) ====================
     function showCustomerTracking(trackVal, approveSerial) {
         document.getElementById('loginScreen').classList.add('hidden');
         document.getElementById('mainApp').classList.add('hidden');
@@ -1540,7 +1561,28 @@
             return;
         }
 
-        const devicesHtml = cust.devices.map(dev => {
+        // إخفاء الأجهزة المستلمة نهائياً من رابط العميل
+        const visibleDevices = (cust.devices || []).filter(d => d.status !== "تم الاستلام");
+
+        if (visibleDevices.length === 0) {
+            content.innerHTML = `
+                <div style="text-align:center; padding:20px;">
+                    <div class="serial-badge" style="font-size:15px; padding:5px 14px; margin-bottom:10px;">كود تتبع العميل: ${cust.trackToken}</div>
+                    <div style="font-size:15px; font-weight:700; color:var(--success); margin-top:10px;">
+                        <i class="fa-solid fa-circle-check"></i> تم استلام جميع أجهزتكم بالكامل ولا توجد أجهزة حالية قيد الصيانة.
+                    </div>
+                    <div style="margin-top:15px; font-size:12px;">
+                        <a href="${FACEBOOK_LINK}" target="_blank" style="color:var(--neon-blue); text-decoration:none;">
+                            <i class="fa-brands fa-facebook"></i> تابعنا على فيسبوك
+                        </a>
+                        <div style="color:#94a3b8; margin-top:5px;">الرقم الأساسي للتواصل: ${WHATSAPP_SENDER}</div>
+                    </div>
+                </div>
+            `;
+            return;
+        }
+
+        const devicesHtml = visibleDevices.map(dev => {
             const isTargetApproval = approveSerial && dev.serial.toLowerCase() === approveSerial.toLowerCase();
             const wStatus = getWarrantyStatus(dev);
 
@@ -1590,7 +1632,6 @@
                         <span><strong>حالة الاستلام:</strong> ${dev.conditionAtIntake || '-'}</span>
                         <span><strong>تاريخ الدخول:</strong> ${dev.entryDate || dev.createdAt}</span>
                         ${dev.repairDate ? `<span><strong>تاريخ الإصلاح:</strong> ${dev.repairDate}</span>` : ''}
-                        ${dev.exitDate ? `<span><strong>تاريخ الخروج:</strong> ${dev.exitDate}</span>` : ''}
                     </div>
                     ${photosHtml}
                     ${approvalHtml}
@@ -1615,7 +1656,7 @@
             </div>
             <div style="margin-bottom:12px; font-size:14px;">
                 <div><strong>اسم العميل:</strong> ${cust.name}</div>
-                <div><strong>عدد الأجهزة:</strong> ${cust.devices.length}</div>
+                <div><strong>الأجهزة الحالية قيد المتابعة:</strong> ${visibleDevices.length}</div>
             </div>
 
             ${devicesHtml}
