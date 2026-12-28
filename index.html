@@ -28,11 +28,11 @@
         }
         .hidden { display: none !important; }
 
-        /* شارة رقم الإصدار V3.0 */
+        /* شارة رقم الإصدار */
         .version-badge {
             position: fixed;
             top: 14px;
-            left: 14px;
+            right: 14px;
             z-index: 500;
             background: rgba(245, 184, 0, 0.12);
             border: 1px solid rgba(245, 184, 0, 0.55);
@@ -217,7 +217,7 @@
 
         .device-identity-bar {
             display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
         .serial-badge {
             background: #000; border: 1.5px solid var(--gold); color: var(--gold);
@@ -230,9 +230,27 @@
             border: 1px solid #2b3954;
         }
 
+        /* كارت الجهاز المختصر + التفاصيل القابلة للطي */
         .device-card {
             background: #0b1120; border: 1px solid #1e293b; border-radius: 10px;
-            padding: 14px; margin-bottom: 12px;
+            padding: 12px 14px; margin-bottom: 10px; transition: 0.2s;
+        }
+        .device-summary-row {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 10px;
+        }
+        .device-summary-main {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1;
+        }
+        .device-summary-fault {
+            font-size: 13px; color: #cbd5e1;
+        }
+        .device-summary-actions {
+            display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+        }
+        .device-details-panel {
+            margin-top: 12px; padding-top: 12px;
+            border-top: 1px dashed #263248;
         }
         .device-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
 
@@ -305,8 +323,8 @@
 </head>
 <body>
 
-<!-- شارة الإصدار الثابتة -->
-<div class="version-badge" id="versionBadgeLogin">V3.0</div>
+<!-- شارة الإصدار الثابتة (تظهر في شاشة الدخول فقط) -->
+<div class="version-badge" id="versionBadgeLogin">V3.1</div>
 
 <!-- ==================== 1. شاشة الدخول ==================== -->
 <div id="loginScreen">
@@ -349,7 +367,7 @@
 
     <div class="login-footer">
         <span>جودة .. خبرة .. ثقة — مركز المهندس للصيانة لإلكترونيات السيارات</span>
-        <span class="version-badge-inline" id="versionBadgeFooter">V3.0</span>
+        <span class="version-badge-inline" id="versionBadgeFooter">V3.1</span>
     </div>
 </div>
 
@@ -372,7 +390,7 @@
             <div>
                 <div class="header-title">
                     مركز المهندس للصيانة
-                    <span class="version-badge-inline" id="versionBadgeHeader">V3.0</span>
+                    <span class="version-badge-inline" id="versionBadgeHeader">V3.1</span>
                 </div>
                 <div class="header-user" id="currentUserLabel"></div>
             </div>
@@ -615,7 +633,7 @@
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script>
     // ==================== رقم الإصدار التلقائي ====================
-    const APP_VERSION = "V3.0";
+    const APP_VERSION = "V3.1";
 
     // ==================== الإعدادات العامة ====================
     const ADMIN_PHONE = "01153796296";
@@ -642,6 +660,7 @@
     let customers = [];
     let users = [];
     let activeCustomerPhone = null;
+    let expandedDevices = {}; // لتتبع الأجهزة المفتوحة (تفاصيلها ظاهرة) أو المغلقة
 
     // عرض رقم الإصدار في كل الشارات
     function applyVersionLabels() {
@@ -694,6 +713,7 @@
         const trackVal = urlParams.get('track');
         const approveSerial = urlParams.get('approve');
         if (trackVal || approveSerial) {
+            document.getElementById('versionBadgeLogin').classList.add('hidden');
             showCustomerTracking(trackVal, approveSerial);
         }
     }
@@ -726,6 +746,8 @@
     }
 
     function enterMainApp() {
+        // إخفاء الشارة المتراكمة أعلى اليسار عند الدخول
+        document.getElementById('versionBadgeLogin').classList.add('hidden');
         document.getElementById('loginScreen').classList.add('hidden');
         document.getElementById('customerView').classList.add('hidden');
         document.getElementById('mainApp').classList.remove('hidden');
@@ -1207,12 +1229,14 @@
 
     function openCustomerDetail(phone) {
         activeCustomerPhone = phone;
+        expandedDevices = {}; // إغلاق التفاصيل افتراضياً عند الدخول للعميل
         renderCustomersList();
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function closeCustomerDetail() {
         activeCustomerPhone = null;
+        expandedDevices = {};
         renderCustomersList();
     }
 
@@ -1284,12 +1308,26 @@
         matchedDevices.forEach(dev => devList.appendChild(createDeviceElement(cust, dev)));
     }
 
-    // ==================== كارت عرض الجهاز ====================
+    // ==================== كارت عرض الجهاز المختصر + زر إظهار/إخفاء التفاصيل ====================
+    function isRepairDoneText(dev) {
+        if (dev.status === "تم الإصلاح" || dev.status === "تم الاستلام") return "تم الإصلاح";
+        if (dev.status === "واقف على قطع غيار" || dev.status === "واقف على تكلفة وموافقة") return "قيد المتابعة / لم يُصلح بعد";
+        return "لم يُصلح بعد";
+    }
+
+    function toggleDeviceDetails(serial) {
+        expandedDevices[serial] = !expandedDevices[serial];
+        if (activeCustomerPhone) {
+            renderCustomerDetail(activeCustomerPhone);
+        }
+    }
+
     function createDeviceElement(cust, dev) {
         const el = document.createElement('div');
         el.className = 'device-card';
         const admin = isAdmin();
         const wStatus = getWarrantyStatus(dev);
+        const isExpanded = !!expandedDevices[dev.serial];
 
         let photosHtml = '';
         if (dev.photos && dev.photos.length) {
@@ -1303,56 +1341,71 @@
         ).join('');
 
         el.innerHTML = `
-            <div class="device-identity-bar">
-                <span class="serial-badge">سيريال: ${dev.serial}</span>
-                <span class="device-type-label">${dev.type}</span>
-            </div>
-
-            <div class="device-head">
-                <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <!-- السطر المختصر الظاهر دائماً -->
+            <div class="device-summary-row">
+                <div class="device-summary-main">
+                    <span class="serial-badge">${dev.serial}</span>
+                    <span class="device-type-label">${dev.type}</span>
+                    <span class="device-summary-fault">— ${dev.fault}</span>
                     <span class="badge ${getStatusBadgeClass(dev.status)}">${dev.status}</span>
-                    ${getWarrantyBadgeHtml(dev)}
+                    ${dev.warrantyActive ? getWarrantyBadgeHtml(dev) : ''}
+                </div>
+                <div class="device-summary-actions">
+                    <button class="btn btn-primary btn-sm" onclick="toggleDeviceDetails('${dev.serial}')">
+                        <i class="fa-solid ${isExpanded ? 'fa-chevron-up' : 'fa-chevron-down'}"></i>
+                        ${isExpanded ? 'إخفاء التفاصيل' : 'عرض التفاصيل'}
+                    </button>
                 </div>
             </div>
 
-            <div class="meta-grid">
-                <span><strong>عطل الجهاز:</strong> ${dev.fault}</span>
-                <span><strong>حالة الاستلام:</strong> ${dev.conditionAtIntake || '-'}</span>
-                <span><strong>تاريخ الدخول:</strong> ${dev.entryDate || dev.createdAt}</span>
-                <span><strong>تاريخ الإصلاح:</strong> ${dev.repairDate || 'لم ينته بعد'}</span>
-                <span><strong>تاريخ الخروج:</strong> ${dev.exitDate || 'لم يخرج بعد'}</span>
-                <span><strong>سجله الموظف:</strong> ${dev.createdBy}</span>
-                ${dev.warrantyActive ? `<span><strong>حالة الضمان:</strong> ${wStatus.details}</span>` : ''}
-                ${dev.repairNotes ? `<span><strong>ملاحظات الإصلاح:</strong> ${dev.repairNotes}</span>` : ''}
-                ${dev.approvalTime ? `<span><strong>وقت رد العميل:</strong> ${dev.approvalTime}</span>` : ''}
-            </div>
+            <!-- لوحة التفاصيل الكاملة التي تظهر عند الضغط فقط -->
+            <div class="device-details-panel ${isExpanded ? '' : 'hidden'}">
+                <div class="device-head">
+                    <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                        <span class="badge ${getStatusBadgeClass(dev.status)}">${dev.status}</span>
+                        ${getWarrantyBadgeHtml(dev)}
+                    </div>
+                </div>
 
-            ${photosHtml}
+                <div class="meta-grid">
+                    <span><strong>عطل الجهاز:</strong> ${dev.fault}</span>
+                    <span><strong>حالة الاستلام:</strong> ${dev.conditionAtIntake || '-'}</span>
+                    <span><strong>تاريخ الدخول:</strong> ${dev.entryDate || dev.createdAt}</span>
+                    <span><strong>تاريخ الإصلاح:</strong> ${dev.repairDate || 'لم ينته بعد'}</span>
+                    <span><strong>تاريخ الخروج:</strong> ${dev.exitDate || 'لم يخرج بعد'}</span>
+                    <span><strong>سجله الموظف:</strong> ${dev.createdBy}</span>
+                    ${dev.warrantyActive ? `<span><strong>حالة الضمان:</strong> ${wStatus.details}</span>` : ''}
+                    ${dev.repairNotes ? `<span><strong>ملاحظات الإصلاح:</strong> ${dev.repairNotes}</span>` : ''}
+                    ${dev.approvalTime ? `<span><strong>وقت رد العميل:</strong> ${dev.approvalTime}</span>` : ''}
+                </div>
 
-            ${dev.cost > 0 ? `<div style="color:var(--gold); font-size:13px; margin-bottom:6px;"><strong>التكلفة المحددة:</strong> ${dev.cost} ج.م — ${dev.costDescription || ''}</div>` : ''}
-            ${dev.customerApproved === true ? `<div style="color:var(--success); font-size:13px;"><i class="fa-solid fa-check"></i> العميل وافق على التكلفة (${dev.approvalTime || ''})</div>` : ''}
-            ${dev.customerApproved === false ? `<div style="color:var(--danger); font-size:13px;"><i class="fa-solid fa-xmark"></i> العميل رفض التكلفة (${dev.approvalTime || ''})</div>` : ''}
+                ${photosHtml}
 
-            <div class="input-group" style="margin-top:8px; margin-bottom:8px;">
-                <label style="font-size:12px;">تغيير حالة الجهاز (للمدير فقط)</label>
-                <select onchange="handleStatusSelectChange('${cust.phone}', '${dev.serial}', this)" ${!admin ? 'disabled' : ''}>
-                    ${STATUS_LIST.map(st =>
-                        `<option value="${st}" ${dev.status === st ? 'selected' : ''}>${st}</option>`
-                    ).join('')}
-                </select>
-            </div>
+                ${dev.cost > 0 ? `<div style="color:var(--gold); font-size:13px; margin-bottom:6px;"><strong>التكلفة المحددة:</strong> ${dev.cost} ج.م — ${dev.costDescription || ''}</div>` : ''}
+                ${dev.customerApproved === true ? `<div style="color:var(--success); font-size:13px;"><i class="fa-solid fa-check"></i> العميل وافق على التكلفة (${dev.approvalTime || ''})</div>` : ''}
+                ${dev.customerApproved === false ? `<div style="color:var(--danger); font-size:13px;"><i class="fa-solid fa-xmark"></i> العميل رفض التكلفة (${dev.approvalTime || ''})</div>` : ''}
 
-            <div class="actions-bar">
-                ${admin ? `<button class="btn btn-gold btn-sm" onclick="openCostModal('${cust.phone}', '${dev.serial}')"><i class="fa-solid fa-calculator"></i> تحديد تكلفة</button>` : ''}
-                <button class="btn btn-primary btn-sm" onclick="sendTrackingWhatsApp('${cust.phone}', '${dev.serial}')"><i class="fa-brands fa-whatsapp"></i> إرسال تحديث الحالة</button>
-                <button class="btn btn-success btn-sm" onclick="sendCostWhatsApp('${cust.phone}', '${dev.serial}')"><i class="fa-brands fa-whatsapp"></i> إعادة إرسال رابط الموافقة</button>
-                ${admin ? `<button class="btn btn-muted btn-sm" onclick="printWarrantySticker('${dev.serial}','${dev.type}','${dev.warrantyDate || new Date().toLocaleDateString('ar-EG')}')"><i class="fa-solid fa-print"></i> ستيكر ضمان</button>` : ''}
-                ${admin ? `<button class="btn btn-danger btn-sm" onclick="deleteDeviceFromCustomer('${cust.phone}', '${dev.serial}')"><i class="fa-solid fa-trash"></i> حذف الجهاز</button>` : ''}
-            </div>
+                <div class="input-group" style="margin-top:8px; margin-bottom:8px;">
+                    <label style="font-size:12px;">تغيير حالة الجهاز (للمدير فقط)</label>
+                    <select onchange="handleStatusSelectChange('${cust.phone}', '${dev.serial}', this)" ${!admin ? 'disabled' : ''}>
+                        ${STATUS_LIST.map(st =>
+                            `<option value="${st}" ${dev.status === st ? 'selected' : ''}>${st}</option>`
+                        ).join('')}
+                    </select>
+                </div>
 
-            <div style="margin-top:10px;">
-                <div style="font-size:12px; color:var(--neon-blue); margin-bottom:4px;">سجل الحركات بالتاريخ والوقت:</div>
-                ${timelineHtml}
+                <div class="actions-bar">
+                    ${admin ? `<button class="btn btn-gold btn-sm" onclick="openCostModal('${cust.phone}', '${dev.serial}')"><i class="fa-solid fa-calculator"></i> تحديد تكلفة</button>` : ''}
+                    <button class="btn btn-primary btn-sm" onclick="sendTrackingWhatsApp('${cust.phone}', '${dev.serial}')"><i class="fa-brands fa-whatsapp"></i> إرسال تحديث الحالة</button>
+                    <button class="btn btn-success btn-sm" onclick="sendCostWhatsApp('${cust.phone}', '${dev.serial}')"><i class="fa-brands fa-whatsapp"></i> إعادة إرسال رابط الموافقة</button>
+                    ${admin ? `<button class="btn btn-muted btn-sm" onclick="printWarrantySticker('${dev.serial}','${dev.type}','${dev.warrantyDate || new Date().toLocaleDateString('ar-EG')}')"><i class="fa-solid fa-print"></i> ستيكر ضمان</button>` : ''}
+                    ${admin ? `<button class="btn btn-danger btn-sm" onclick="deleteDeviceFromCustomer('${cust.phone}', '${dev.serial}')"><i class="fa-solid fa-trash"></i> حذف الجهاز</button>` : ''}
+                </div>
+
+                <div style="margin-top:10px;">
+                    <div style="font-size:12px; color:var(--neon-blue); margin-bottom:4px;">سجل الحركات بالتاريخ والوقت:</div>
+                    ${timelineHtml}
+                </div>
             </div>
         `;
         return el;
@@ -1416,6 +1469,7 @@
         if (!ok) return;
 
         cust.devices = cust.devices.filter(d => d.serial !== serial);
+        delete expandedDevices[serial];
         saveDataToStorage();
         renderCustomersList();
         renderBalance();
