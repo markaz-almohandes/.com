@@ -230,7 +230,6 @@
             border: 1px solid #2b3954;
         }
 
-        /* كارت الجهاز المختصر + التفاصيل القابلة للطي */
         .device-card {
             background: #0b1120; border: 1px solid #1e293b; border-radius: 10px;
             padding: 12px 14px; margin-bottom: 10px; transition: 0.2s;
@@ -324,7 +323,7 @@
 <body>
 
 <!-- شارة الإصدار الثابتة (تظهر في شاشة الدخول فقط) -->
-<div class="version-badge" id="versionBadgeLogin">V3.1</div>
+<div class="version-badge" id="versionBadgeLogin">V3.2</div>
 
 <!-- ==================== 1. شاشة الدخول ==================== -->
 <div id="loginScreen">
@@ -367,7 +366,7 @@
 
     <div class="login-footer">
         <span>جودة .. خبرة .. ثقة — مركز المهندس للصيانة لإلكترونيات السيارات</span>
-        <span class="version-badge-inline" id="versionBadgeFooter">V3.1</span>
+        <span class="version-badge-inline" id="versionBadgeFooter">V3.2</span>
     </div>
 </div>
 
@@ -390,7 +389,7 @@
             <div>
                 <div class="header-title">
                     مركز المهندس للصيانة
-                    <span class="version-badge-inline" id="versionBadgeHeader">V3.1</span>
+                    <span class="version-badge-inline" id="versionBadgeHeader">V3.2</span>
                 </div>
                 <div class="header-user" id="currentUserLabel"></div>
             </div>
@@ -633,7 +632,7 @@
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script>
     // ==================== رقم الإصدار التلقائي ====================
-    const APP_VERSION = "V3.1";
+    const APP_VERSION = "V3.2";
 
     // ==================== الإعدادات العامة ====================
     const ADMIN_PHONE = "01153796296";
@@ -660,7 +659,7 @@
     let customers = [];
     let users = [];
     let activeCustomerPhone = null;
-    let expandedDevices = {}; // لتتبع الأجهزة المفتوحة (تفاصيلها ظاهرة) أو المغلقة
+    let expandedDevices = {};
 
     // عرض رقم الإصدار في كل الشارات
     function applyVersionLabels() {
@@ -669,6 +668,14 @@
             const el = document.getElementById(id);
             if (el) el.innerText = APP_VERSION;
         });
+    }
+
+    // ==================== ترويسة وتذييل الرسائل الاحترافية ====================
+    const MSG_HEADER = `╭━━━━━━━━━━━━━━━━━━━━━━╮\n   🛠️ *مركز المهندس للصيانة* 🛠️\n   ✨ لإلكترونيات وصيانة السيارات ✨\n╰━━━━━━━━━━━━━━━━━━━━━━╯`;
+    const MSG_FOOTER = `\n━━━━━━━━━━━━━━━━━━━━━━\n🌹 *جودة .. خبرة .. ثقة*\n📘 صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n📞 للتواصل والاستفسار: ${WHATSAPP_SENDER}\n💙 *نسعد بخدمتكم دائماً ونعتز بثقتكم*`;
+
+    function buildFormattedMessage(body) {
+        return `${MSG_HEADER}\n\n${body}\n${MSG_FOOTER}`;
     }
 
     // ==================== التهيئة ====================
@@ -746,7 +753,6 @@
     }
 
     function enterMainApp() {
-        // إخفاء الشارة المتراكمة أعلى اليسار عند الدخول
         document.getElementById('versionBadgeLogin').classList.add('hidden');
         document.getElementById('loginScreen').classList.add('hidden');
         document.getElementById('customerView').classList.add('hidden');
@@ -1229,7 +1235,7 @@
 
     function openCustomerDetail(phone) {
         activeCustomerPhone = phone;
-        expandedDevices = {}; // إغلاق التفاصيل افتراضياً عند الدخول للعميل
+        expandedDevices = {};
         renderCustomersList();
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1308,13 +1314,7 @@
         matchedDevices.forEach(dev => devList.appendChild(createDeviceElement(cust, dev)));
     }
 
-    // ==================== كارت عرض الجهاز المختصر + زر إظهار/إخفاء التفاصيل ====================
-    function isRepairDoneText(dev) {
-        if (dev.status === "تم الإصلاح" || dev.status === "تم الاستلام") return "تم الإصلاح";
-        if (dev.status === "واقف على قطع غيار" || dev.status === "واقف على تكلفة وموافقة") return "قيد المتابعة / لم يُصلح بعد";
-        return "لم يُصلح بعد";
-    }
-
+    // ==================== كارت عرض الجهاز المختصر + التفاصيل ====================
     function toggleDeviceDetails(serial) {
         expandedDevices[serial] = !expandedDevices[serial];
         if (activeCustomerPhone) {
@@ -1341,7 +1341,6 @@
         ).join('');
 
         el.innerHTML = `
-            <!-- السطر المختصر الظاهر دائماً -->
             <div class="device-summary-row">
                 <div class="device-summary-main">
                     <span class="serial-badge">${dev.serial}</span>
@@ -1358,7 +1357,6 @@
                 </div>
             </div>
 
-            <!-- لوحة التفاصيل الكاملة التي تظهر عند الضغط فقط -->
             <div class="device-details-panel ${isExpanded ? '' : 'hidden'}">
                 <div class="device-head">
                     <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
@@ -1654,8 +1652,9 @@
         renderBalance();
 
         const trackUrl = `${SITE_URL}?track=${encodeURIComponent(cust.trackToken)}`;
-        const msg = `السلام عليكم ورحمة الله وبركاته أ/ ${cust.name} 🌟\n\nيسعدنا إبلاغكم من *مركز المهندس للصيانة* بأنه تم الانتهاء من إصلاح جهازكم بنجاح ✅\n\n🔹 *رقم الجهاز التسلسلي:* ${dev.serial}\n🔹 *نوع الجهاز:* ${dev.type}\n🔹 *تفاصيل الإصلاح:* ${dev.fault}${dev.costDescription ? ' - ' + dev.costDescription : ''}\n${repairNotes ? `🔹 *ملاحظات فنية:* ${repairNotes}\n` : ''}🛡️ *الضمان:* ${warrantyText}\n📅 *الضمان ساري حتى:* ${endDateStr}\n🔹 *تاريخ الإصلاح:* ${nowStr}\n\n🔗 يمكنكم متابعة حالة الجهاز والضمان عبر الرابط:\n${trackUrl}\n\n📘 صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n📞 للتواصل: ${WHATSAPP_SENDER}\n\nنسعد بخدمتكم دائماً 🌹`;
+        const body = `السلام عليكم ورحمة الله وبركاته أ/ *${cust.name}* 🌟\n\nيسعدنا إبلاغكم بأنه تم الانتهاء من إصلاح جهازكم بنجاح واختبار جودته بعناية فائقة ✅\n\n📌 *بيانات الجهاز:*\n🔹 *رقم الجهاز التسلسلي:* ${dev.serial}\n🔹 *نوع الجهاز:* ${dev.type}\n🔹 *العطل وتفاصيل الإصلاح:* ${dev.fault}${dev.costDescription ? ' - ' + dev.costDescription : ''}\n${repairNotes ? `🔹 *ملاحظات فنية:* ${repairNotes}\n` : ''}🛡️ *الضمان المعتمد:* ${warrantyText}\n📅 *الضمان ساري حتى:* ${endDateStr}\n🕒 *تاريخ ووقت الإصلاح:* ${nowStr}\n\n🔗 *رابط متابعة حالة الجهاز والضمان:*\n${trackUrl}\n\nنتشرف بزيارتكم لاستلام الجهاز في أي وقت يناسبكم 🌹`;
 
+        const msg = buildFormattedMessage(body);
         window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
@@ -1681,7 +1680,9 @@
             renderBalance();
 
             const trackUrl = `${SITE_URL}?track=${encodeURIComponent(cust.trackToken)}`;
-            const msg = `السلام عليكم ورحمة الله وبركاته أ/ ${cust.name} 🌟\n\nنشكركم على ثقتكم الغالية في *مركز المهندس للصيانة* 🤝\n\nنحيطكم علماً بأنه تم تسليم واستلام جهازكم:\n\n🔹 *رقم الجهاز التسلسلي:* ${dev.serial}\n🔹 *نوع الجهاز:* ${dev.type}\n🔹 *تاريخ ووقت الاستلام:* ${nowStr}\n🔹 *التكلفة:* ${dev.cost > 0 ? dev.cost + ' ج.م' : 'حسب الاتفاق'}\n${dev.warrantyActive ? `🔹 *الضمان الساري:* ${dev.warrantyText} (حتى ${dev.warrantyEndDate || '-'})\n` : ''}\n🔗 رابط متابعة جميع أجهزتكم وبيانات الضمان:\n${trackUrl}\n\n📘 صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n📞 للتواصل: ${WHATSAPP_SENDER}\n\nنسعد بخدمتكم دائماً 🌹`;
+            const body = `السلام عليكم ورحمة الله وبركاته أ/ *${cust.name}* 🌟\n\nنشكركم جزيل الشكر على ثقتكم الغالية التي نعتز بها في *مركز المهندس للصيانة* 🤝\n\nنحيطكم علماً بأنه تم تسليم واستلام جهازكم بالكامل:\n\n📌 *ملخص الاستلام:*\n🔹 *رقم الجهاز التسلسلي:* ${dev.serial}\n🔹 *نوع الجهاز:* ${dev.type}\n🕒 *تاريخ ووقت الاستلام:* ${nowStr}\n💰 *التكلفة النهائية:* ${dev.cost > 0 ? dev.cost + ' ج.م' : 'حسب الاتفاق'}\n${dev.warrantyActive ? `🛡️ *الضمان الساري:* ${dev.warrantyText} (حتى ${dev.warrantyEndDate || '-'})\n` : ''}\n🔗 *رابط متابعة أجهزتكم وبيانات الضمان:*\n${trackUrl}\n\nنتمنى لكم دوام التوفيق والسلامة على الطريق 🚗✨`;
+
+            const msg = buildFormattedMessage(body);
             window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
             return;
         }
@@ -1691,7 +1692,7 @@
         renderBalance();
     }
 
-    // ==================== واتساب والرسائل ====================
+    // ==================== واتساب والرسائل الاحترافية ====================
     function formatWhatsAppPhone(phone) {
         let p = phone.replace(/\D/g, '');
         if (p.startsWith('0')) p = '2' + p;
@@ -1706,11 +1707,12 @@
         const trackUrl = `${SITE_URL}?track=${encodeURIComponent(cust.trackToken)}`;
         const newDevs = cust.devices.filter(d => serials.includes(d.serial));
         const devLines = newDevs.map(d =>
-            `• جهاز (${d.type}) - سيريال (${d.serial}) - العطل: ${d.fault} - حالة الاستلام: ${d.conditionAtIntake}`
-        ).join('\n');
+            `• جهاز: *${d.type}*\n  🔹 سيريال: ${d.serial}\n  🔹 العطل: ${d.fault}\n  🔹 حالة الاستلام: ${d.conditionAtIntake}`
+        ).join('\n\n');
 
-        const msg = `السلام عليكم ورحمة الله وبركاته أ/ ${cust.name} 🌟\n\nأهلاً وسهلاً بكم في *مركز المهندس للصيانة لإلكترونيات السيارات* 🛠️\nيسعدنا استلام أجهزتكم وبدء فحصها بعناية فائقة.\n\n📋 *تفاصيل الأجهزة المستلمة حالياً:*\n${devLines}\n\n🔗 *رابط المتابعة الموحد (يعرض الأجهزة الحالية غير المستلمة فقط):*\n${trackUrl}\n\n📘 تابعوا صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n📞 الرقم الأساسي للمركز: ${WHATSAPP_SENDER}\n\nجودة .. خبرة .. ثقة 🌹`;
+        const body = `السلام عليكم ورحمة الله وبركاته أ/ *${cust.name}* 🌟\n\nأهلاً وسهلاً بكم في *مركز المهندس للصيانة لإلكترونيات السيارات* 🛠️\nيسعدنا استلام أجهزتكم وبدء فحصها بعناية فائقة من قبل متخصصين.\n\n📋 *تفاصيل الأجهزة المستلمة:*\n${devLines}\n\n🔗 *رابط المتابعة الموحد لحسابكم (لمتابعة حالة جميع أجهزتكم الحالية والموافقة على التكلفة):*\n${trackUrl}\n\n💡 *ملحوظة:* الرابط يعرض لكم الأجهزة الحالية قيد الصيانة تلقائياً.`;
 
+        const msg = buildFormattedMessage(body);
         window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
@@ -1720,10 +1722,12 @@
         const trackUrl = `${SITE_URL}?track=${encodeURIComponent(cust.trackToken)}`;
         const activeDevs = getActiveDevices(cust);
         const devLines = activeDevs.length
-            ? activeDevs.map(d => `• جهاز (${d.type}) - سيريال (${d.serial}) - الحالة: ${d.status}`).join('\n')
+            ? activeDevs.map(d => `• *${d.type}* (${d.serial}) — الحالة: ${d.status}`).join('\n')
             : 'لا توجد أجهزة حالية قيد المتابعة.';
 
-        const msg = `السلام عليكم ورحمة الله وبركاته أ/ ${cust.name} 🌟\n\nمن *مركز المهندس للصيانة*، هذا رابط المتابعة الموحد لأجهزتكم الحالية لدى المركز:\n${trackUrl}\n\n📋 *الأجهزة الحالية غير المستلمة:*\n${devLines}\n\nيمكنكم الدخول على الرابط في أي وقت لمعرفة حالة الجهاز والضمان والموافقة على التكلفة.\n\n📘 صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n📞 الرقم الأساسي: ${WHATSAPP_SENDER}\n\nجودة .. خبرة .. ثقة 🌹`;
+        const body = `السلام عليكم ورحمة الله وبركاته أ/ *${cust.name}* 🌟\n\nيسعدنا إرسال رابط المتابعة الموحد لأجهزتكم الحالية لدى *مركز المهندس للصيانة*:\n\n🔗 *رابط المتابعة:*\n${trackUrl}\n\n📋 *ملخص الأجهزة الحالية:*\n${devLines}\n\nيمكنكم الدخول على الرابط في أي وقت لمعرفة حالة الصيانة والموافقة على التكلفة وبيانات الضمان.`;
+
+        const msg = buildFormattedMessage(body);
         window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
@@ -1733,7 +1737,10 @@
         const trackUrl = `${SITE_URL}?track=${encodeURIComponent(cust.trackToken)}`;
         const dev = cust.devices.find(d => d.serial === serial);
         const w = dev ? getWarrantyStatus(dev) : null;
-        const msg = `السلام عليكم ورحمة الله وبركاته أ/ ${cust.name} 🌟\n\nتحديث جديد من *مركز المهندس للصيانة* بخصوص جهازكم:\n\n🔹 *رقم الجهاز:* ${serial}\n🔹 *النوع:* ${dev ? dev.type : '-'}\n🔹 *العطل:* ${dev ? dev.fault : '-'}\n🔹 *الحالة الحالية:* ${dev ? dev.status : '-'}\n${w && dev.warrantyActive ? `🛡️ *حالة الضمان:* ${w.details}\n` : ''}🔹 *التاريخ والوقت:* ${new Date().toLocaleString('ar-EG')}\n\n🔗 *رابط متابعة أجهزتكم الحالية:*\n${trackUrl}\n\n📘 فيسبوك: ${FACEBOOK_LINK}\n📞 الرقم الأساسي: ${WHATSAPP_SENDER}`;
+
+        const body = `السلام عليكم ورحمة الله وبركاته أ/ *${cust.name}* 🌟\n\nتحديث جديد من *مركز المهندس للصيانة* بخصوص جهازكم:\n\n📌 *تفاصيل التحديث:*\n🔹 *رقم الجهاز:* ${serial}\n🔹 *نوع الجهاز:* ${dev ? dev.type : '-'}\n🔹 *العطل:* ${dev ? dev.fault : '-'}\n🔹 *الحالة الحالية:* ${dev ? dev.status : '-'}\n${w && dev && dev.warrantyActive ? `🛡️ *حالة الضمان:* ${w.details}\n` : ''}🕒 *وقت التحديث:* ${new Date().toLocaleString('ar-EG')}\n\n🔗 *رابط متابعة جميع أجهزتكم الحالية:*\n${trackUrl}`;
+
+        const msg = buildFormattedMessage(body);
         window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
@@ -1746,7 +1753,10 @@
             return;
         }
         const approveUrl = `${SITE_URL}?track=${encodeURIComponent(cust.trackToken)}&approve=${encodeURIComponent(dev.serial)}`;
-        const msg = `السلام عليكم ورحمة الله وبركاته أ/ ${cust.name} 🌟\n\nنحيطكم علماً من *مركز المهندس للصيانة* بأنه تم فحص جهازكم وتحديد التكلفة المطلوبة لإصلاحه:\n\n🔹 *رقم الجهاز التسلسلي:* ${dev.serial}\n🔹 *نوع الجهاز:* ${dev.type}\n🔹 *العطل والقطعة المطلوبة:* ${dev.costDescription}\n🔹 *التكلفة:* ${dev.cost} ج.م\n\n⚖️ *يرجى الدخول على رابط الموافقة التالي لاختيار (موافق) أو (رفض) التكلفة:*\n${approveUrl}\n\nبمجرد موافقتكم سنبدأ فوراً في الإصلاح.\n📘 صفحتنا على فيسبوك: ${FACEBOOK_LINK}\n📞 رقم المركز: ${WHATSAPP_SENDER}\n\nشكراً لثقتكم 🌹`;
+
+        const body = `السلام عليكم ورحمة الله وبركاته أ/ *${cust.name}* 🌟\n\nبعد الفحص الدقيق لجهازكم في *مركز المهندس للصيانة*، نحيطكم علماً بتفاصيل التكلفة المطلوبة لإتمام الإصلاح:\n\n📌 *تفاصيل الجهاز والتكلفة:*\n🔹 *رقم الجهاز التسلسلي:* ${dev.serial}\n🔹 *نوع الجهاز:* ${dev.type}\n🔹 *العطل والقطعة المطلوبة:* ${dev.costDescription}\n💰 *التكلفة:* *${dev.cost} ج.م*\n\n⚖️ *يرجى الدخول على رابط الموافقة التالي لاختيار (موافقة) أو (رفض) التكلفة:*\n${approveUrl}\n\nبمجرد موافقتكم سنبدأ فوراً في إتمام الإصلاح وتجربة الجهاز بأعلى جودة 🌹`;
+
+        const msg = buildFormattedMessage(body);
         window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
@@ -1923,8 +1933,10 @@
                 saveDataToStorage();
                 showCustomerTracking(c.trackToken, serial);
 
-                const adminMsg = `${isApproved ? '✅ *إشعار موافقة عميل*' : '❌ *إشعار رفض تكلفة*'}\n\nمن *مركز المهندس للصيانة*\n👤 *العميل:* ${c.name}\n📱 *الهاتف:* ${c.phone}\n🔹 *السيريال:* ${d.serial}\n🔹 *الجهاز:* ${d.type}\n🔹 *العطل/القطعة:* ${d.costDescription}\n💰 *التكلفة:* ${d.cost} ج.م\n📌 *القرار:* ${isApproved ? 'العميل وافق على التكلفة (قيد الإصلاح)' : 'العميل رفض التكلفة'}\n🕒 *وقت الرد:* ${nowStr}`;
-                window.open(`https://wa.me/${formatWhatsAppPhone(ADMIN_PHONE)}?text=${encodeURIComponent(adminMsg)}`, '_blank');
+                const adminHeader = `╭━━━━━━━━━━━━━━━━━━━━━━╮\n  🔔 *إشعار فوري لإدارة المركز* 🔔\n╰━━━━━━━━━━━━━━━━━━━━━━╯`;
+                const adminBody = `${isApproved ? '✅ *عميل وافق على التكلفة*' : '❌ *عميل رفض التكلفة*'}\n\n👤 *العميل:* ${c.name}\n📱 *الهاتف:* ${c.phone}\n🔹 *السيريال:* ${d.serial}\n🔹 *نوع الجهاز:* ${d.type}\n🔹 *العطل/القطعة:* ${d.costDescription}\n💰 *التكلفة:* ${d.cost} ج.م\n📌 *القرار:* ${isApproved ? 'الموافقة (تم التحويل إلى قيد الإصلاح)' : 'الرفض'}\n🕒 *وقت الرد:* ${nowStr}\n\n*مركز المهندس للصيانة* 🛠️`;
+
+                window.open(`https://wa.me/${formatWhatsAppPhone(ADMIN_PHONE)}?text=${encodeURIComponent(adminHeader + '\n\n' + adminBody)}`, '_blank');
                 return;
             }
         }
