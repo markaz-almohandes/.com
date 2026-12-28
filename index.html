@@ -17,6 +17,7 @@
             --muted: #94a3b8;
             --danger: #ef4444;
             --success: #22c55e;
+            --warning: #f59e0b;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
         body {
@@ -146,7 +147,7 @@
         .serial-preview-box {
             background: #000; border: 1px solid var(--gold); color: var(--gold);
             padding: 10px 12px; border-radius: 8px; font-weight: 900; text-align: center;
-            font-size: 15px; letter-spacing: 1px;
+            font-size: 15px; letter-spacing: 1px; direction: ltr;
         }
         .photo-add-box {
             display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
@@ -179,19 +180,33 @@
         .b-done { background: #16a34a; color: #fff; }
         .b-delivered { background: #0f766e; color: #fff; }
 
+        /* شارات الضمان */
+        .w-badge { padding: 3px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 800; display: inline-block; }
+        .w-active { background: rgba(34,197,94,0.18); border: 1px solid var(--success); color: #4ade80; }
+        .w-expired { background: rgba(239,68,68,0.18); border: 1px solid var(--danger); color: #f87171; }
+        .w-none { background: #1e293b; border: 1px solid #475569; color: #94a3b8; }
+
+        /* شريط السيريال + نوع الجهاز بدون أي تداخل */
+        .device-identity-bar {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+            margin-bottom: 10px;
+        }
+        .serial-badge {
+            background: #000; border: 1.5px solid var(--gold); color: var(--gold);
+            padding: 4px 11px; border-radius: 7px; font-weight: 900; font-size: 13.5px;
+            letter-spacing: 0.5px; direction: ltr; display: inline-block; white-space: nowrap;
+        }
+        .device-type-label {
+            color: #fff; font-weight: 800; font-size: 15px;
+            background: #172033; padding: 4px 10px; border-radius: 6px;
+            border: 1px solid #2b3954;
+        }
+
         .device-card {
             background: #0b1120; border: 1px solid #1e293b; border-radius: 10px;
             padding: 14px; margin-bottom: 12px;
         }
         .device-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-        .serial-badge {
-            background: #000; border: 1px solid var(--gold); color: var(--gold);
-            padding: 2px 9px; border-radius: 6px; font-weight: 900; font-size: 13px;
-        }
-        .warranty-tag {
-            background: rgba(34,197,94,0.18); border: 1px solid var(--success);
-            color: var(--success); padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700;
-        }
 
         .meta-grid {
             display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
@@ -209,6 +224,18 @@
             font-size: 12px; padding: 6px 10px; border-right: 3px solid var(--gold);
             background: #080c14; margin-bottom: 5px; border-radius: 4px; color: #cbd5e1;
         }
+
+        /* قائمة العملاء المضغوطة (أول دخول -> كل البيانات) */
+        .customer-list-row {
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+            background: #0b1120; border: 1px solid #1e293b; border-radius: 10px;
+            padding: 14px; margin-bottom: 10px; cursor: pointer; transition: 0.2s;
+        }
+        .customer-list-row:hover { border-color: var(--gold); background: #111a2e; }
+        .customer-info-main { display: flex; flex-direction: column; gap: 4px; }
+        .customer-name-lg { font-size: 16px; font-weight: 900; color: #fff; }
+        .customer-phone-lg { font-size: 13.5px; color: var(--gold); font-weight: 700; direction: ltr; display: inline-block; }
+        .customer-meta-small { font-size: 12px; color: var(--muted); }
 
         .table-wrap { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
@@ -345,7 +372,7 @@
 
                 <div style="background:rgba(0,168,255,0.08); border:1px solid rgba(0,168,255,0.25); padding:8px 12px; border-radius:8px; font-size:12.5px; color:#bae6fd; margin-bottom:12px;">
                     <i class="fa-solid fa-circle-info"></i>
-                    كل جهاز يأخذ <strong>رقم سيريال تلقائي مختلف</strong>، ولا يوجد إدخال للضمان عند الاستلام (يتم تحديد الضمان لاحقاً عند اختيار <strong>تم الإصلاح</strong>).
+                    كل جهاز يأخذ <strong>رقم سيريال تلقائي فريد</strong>، والضمان يُحدد لاحقاً عند اختيار حالة <strong>تم الإصلاح</strong>.
                 </div>
 
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
@@ -363,14 +390,14 @@
             </div>
         </div>
 
-        <!-- ===== تبويب 2: العملاء والأجهزة ===== -->
+        <!-- ===== تبويب 2: العملاء والأجهزة (اضغط على العميل لعرض كل بياناته) ===== -->
         <div id="tabCustomers" class="hidden">
             <div class="card">
                 <div class="card-title">
-                    <span><i class="fa-solid fa-magnifying-glass"></i> بحث وتتبع العملاء والأجهزة</span>
+                    <span><i class="fa-solid fa-magnifying-glass"></i> البحث عن عميل (بالاسم أو الرقم)</span>
                 </div>
                 <div class="input-group">
-                    <input type="text" id="searchInput" oninput="renderCustomers()" placeholder="ابحث بالاسم، الموبايل، السيريال، نوع الجهاز، أو اسم الموظف...">
+                    <input type="text" id="searchInput" oninput="renderCustomersList()" placeholder="اكتب اسم العميل أو رقم الموبايل أو السيريال...">
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                     <button class="btn btn-gold btn-sm" onclick="exportBackup()"><i class="fa-solid fa-download"></i> نسخة احتياطية JSON</button>
@@ -380,7 +407,12 @@
                     </label>
                 </div>
             </div>
-            <div id="customersList"></div>
+
+            <!-- قائمة العملاء -->
+            <div id="customersListView"></div>
+
+            <!-- صفحة تفاصيل العميل الكاملة عند الضغط عليه -->
+            <div id="customerDetailView" class="hidden"></div>
         </div>
 
         <!-- ===== تبويب 3: الرصيد ===== -->
@@ -440,7 +472,7 @@
     </div>
 </div>
 
-<!-- ==================== نافذة تحديد التكلفة (بدون ضمان) ==================== -->
+<!-- ==================== نافذة تحديد التكلفة ==================== -->
 <div id="costModal" class="modal-overlay hidden">
     <div class="modal-box">
         <h3><i class="fa-solid fa-calculator"></i> تحديد التكلفة للجهاز</h3>
@@ -477,7 +509,11 @@
             <button type="button" class="btn btn-muted btn-sm" onclick="setRepairWarranty('ضمان 3 شهور')">ضمان 3 شهور</button>
             <button type="button" class="btn btn-muted btn-sm" onclick="setRepairWarranty('ضمان 6 شهور')">ضمان 6 شهور</button>
             <button type="button" class="btn btn-muted btn-sm" onclick="setRepairWarranty('ضمان سنة')">ضمان سنة</button>
-            <button type="button" class="btn btn-muted btn-sm" onclick="setRepairWarranty('ضمان مدى الحياة على الإصلاح')">ضمان الإصلاح</button>
+            <button type="button" class="btn btn-muted btn-sm" onclick="setRepairWarranty('ضمان أسبوع')">ضمان أسبوع</button>
+        </div>
+        <div class="input-group">
+            <label>عدد أيام الضمان (لحساب تلقائي إذا رغبت)</label>
+            <input type="number" id="repairWarrantyDays" placeholder="مثال: 90 يوم (اتركه فارغاً للاستنتاج من النص)">
         </div>
         <div class="input-group">
             <label>ملاحظات إضافية للإصلاح (اختياري)</label>
@@ -505,14 +541,24 @@
     const FACEBOOK_LINK = "https://www.facebook.com/share/18HQKhfNTY/";
     const SITE_URL = window.location.origin + window.location.pathname;
 
-    const STORAGE_USERS = "markaz_users_v4";
-    const STORAGE_DATA = "markaz_customers_v4";
-    const STORAGE_SERIAL = "markaz_serial_counter_v4";
-    const STORAGE_CUST_TOKEN = "markaz_cust_token_v4";
+    const STORAGE_USERS = "markaz_users_v5";
+    const STORAGE_DATA = "markaz_customers_v5";
+    const STORAGE_SERIAL = "markaz_serial_counter_v5";
+    const STORAGE_CUST_TOKEN = "markaz_cust_token_v5";
+
+    const STATUS_LIST = [
+        "قيد الانتظار",
+        "قيد الإصلاح",
+        "واقف على قطع غيار",
+        "واقف على تكلفة وموافقة",
+        "تم الإصلاح",
+        "تم الاستلام"
+    ];
 
     let currentUser = null;
     let customers = [];
     let users = [];
+    let activeCustomerPhone = null; // العميل المفتوح حالياً في صفحة التفاصيل
 
     // ==================== التهيئة ====================
     function initSystem() {
@@ -530,6 +576,19 @@
         customers = savedData ? JSON.parse(savedData) : [];
         if (!localStorage.getItem(STORAGE_SERIAL)) localStorage.setItem(STORAGE_SERIAL, "1000");
         if (!localStorage.getItem(STORAGE_CUST_TOKEN)) localStorage.setItem(STORAGE_CUST_TOKEN, "500");
+
+        // ترحيل الحالة القديمة "جاري الإصلاح" إلى "قيد الإصلاح"
+        customers.forEach(c => {
+            (c.devices || []).forEach(d => {
+                if (d.status === "جاري الإصلاح") d.status = "قيد الإصلاح";
+                if (d.timeline) {
+                    d.timeline.forEach(t => {
+                        if (t.status === "جاري الإصلاح") t.status = "قيد الإصلاح";
+                        if (t.status === "موافقة العميل على التكلفة") t.status = "موافقة العميل على التكلفة (قيد الإصلاح)";
+                    });
+                }
+            });
+        });
 
         const urlParams = new URLSearchParams(window.location.search);
         const trackVal = urlParams.get('track');
@@ -577,7 +636,7 @@
         document.getElementById('devicesContainer').innerHTML = '';
         addDeviceInputRow();
 
-        renderCustomers();
+        renderCustomersList();
         renderStaffList();
         renderBalance();
     }
@@ -607,6 +666,58 @@
         return "CUST-" + counter;
     }
 
+    // ==================== حساب الضمان (في الضمان / منتهي / بدون) ====================
+    function parseWarrantyToDays(text, explicitDays) {
+        if (explicitDays && Number(explicitDays) > 0) return Number(explicitDays);
+        if (!text) return 0;
+        const t = text.trim();
+        if (t.includes("سنة") || t.includes("سنوات") || t.includes("عام")) return 365;
+        if (t.includes("6 شهور") || t.includes("ستة شهور") || t.includes("6 أشهر") || t.includes("نصف سنة")) return 180;
+        if (t.includes("3 شهور") || t.includes("ثلاثة شهور") || t.includes("3 أشهر") || t.includes("ربع سنة")) return 90;
+        if (t.includes("شهرين") || t.includes("شهرين")) return 60;
+        if (t.includes("شهر") || t.includes("أيام") === false && t.includes("1 شهر")) return 30;
+        if (t.includes("أسبوعين") || t.includes("اسبوعين")) return 14;
+        if (t.includes("أسبوع") || t.includes("اسبوع")) return 7;
+        if (t.includes("مدى الحياة")) return 3650;
+        const numMatch = t.match(/(\d+)/);
+        if (numMatch && (t.includes("يوم") || t.includes("أيام"))) return parseInt(numMatch[1], 10);
+        return 30; // افتراضي 30 يوم إذا كتب نص ضمان
+    }
+
+    function getWarrantyStatus(dev) {
+        if (!dev.warrantyActive) {
+            return { state: "none", label: "بدون ضمان", details: "لم يُفعل الضمان بعد" };
+        }
+        if (dev.warrantyStartTs) {
+            const days = dev.warrantyDays || parseWarrantyToDays(dev.warrantyText, 0);
+            const endTs = dev.warrantyStartTs + days * 24 * 60 * 60 * 1000;
+            const now = Date.now();
+            const endDateStr = new Date(endTs).toLocaleDateString('ar-EG');
+            if (now <= endTs) {
+                const remDays = Math.ceil((endTs - now) / (24 * 60 * 60 * 1000));
+                return {
+                    state: "active",
+                    label: `في الضمان (متبقي ${remDays} يوم)`,
+                    details: `الضمان ساري حتى ${endDateStr} — النوع: ${dev.warrantyText}`
+                };
+            } else {
+                return {
+                    state: "expired",
+                    label: `انتهى الضمان (${endDateStr})`,
+                    details: `انتهى الضمان بتاريخ ${endDateStr} — النوع: ${dev.warrantyText}`
+                };
+            }
+        }
+        return { state: "active", label: `في الضمان (${dev.warrantyText || 'مفعل'})`, details: dev.warrantyText || '' };
+    }
+
+    function getWarrantyBadgeHtml(dev) {
+        const w = getWarrantyStatus(dev);
+        if (w.state === "active") return `<span class="w-badge w-active"><i class="fa-solid fa-shield-halved"></i> ${w.label}</span>`;
+        if (w.state === "expired") return `<span class="w-badge w-expired"><i class="fa-solid fa-ban"></i> ${w.label}</span>`;
+        return `<span class="w-badge w-none">بدون ضمان</span>`;
+    }
+
     // ==================== ضغط الصور ====================
     function compressImage(file, maxWidth = 650, quality = 0.7) {
         return new Promise((resolve, reject) => {
@@ -630,7 +741,7 @@
         });
     }
 
-    // ==================== كارت إدخال الجهاز (بدون ضمان عند الاستلام) ====================
+    // ==================== كارت إدخال الجهاز ====================
     function addDeviceInputRow() {
         const container = document.getElementById('devicesContainer');
         const currentCount = container.querySelectorAll('.device-input-row').length;
@@ -804,6 +915,8 @@
                 approvalTime: null,
                 warrantyActive: false,
                 warrantyText: "",
+                warrantyDays: 0,
+                warrantyStartTs: null,
                 warrantyDate: null,
                 isPaid: false,
                 entryDate: nowStr,
@@ -825,7 +938,7 @@
         document.getElementById('devicesContainer').innerHTML = '';
         addDeviceInputRow();
 
-        renderCustomers();
+        renderCustomersList();
         renderBalance();
 
         // فتح الواتساب تلقائياً فور الحفظ
@@ -840,10 +953,10 @@
         }
     }
 
-    // ==================== عرض العملاء والأجهزة ====================
+    // ==================== عرض قائمة العملاء (والضغط لعرض كل البيانات) ====================
     function getStatusBadgeClass(status) {
         if (status.includes("انتظار")) return "b-wait";
-        if (status.includes("جاري")) return "b-repair";
+        if (status.includes("قيد الإصلاح")) return "b-repair";
         if (status.includes("قطع غيار")) return "b-parts";
         if (status.includes("تكلفة")) return "b-cost";
         if (status.includes("تم الإصلاح")) return "b-done";
@@ -851,38 +964,111 @@
         return "b-wait";
     }
 
-    function renderCustomers() {
+    function renderCustomersList() {
         const query = (document.getElementById('searchInput')?.value || "").trim().toLowerCase();
-        const container = document.getElementById('customersList');
-        container.innerHTML = '';
+        const listView = document.getElementById('customersListView');
+        const detailView = document.getElementById('customerDetailView');
+        if (!listView || !detailView) return;
 
-        if (customers.length === 0) {
-            container.innerHTML = `<div class="card" style="text-align:center; color:#64748b;">لا توجد أجهزة مسجلة حتى الآن.</div>`;
+        // إذا كان هناك عميل مفتوح حالياً نعرض تفاصيله
+        if (activeCustomerPhone) {
+            listView.classList.add('hidden');
+            detailView.classList.remove('hidden');
+            renderCustomerDetail(activeCustomerPhone);
             return;
         }
 
-        customers.forEach(cust => {
-            const matchedDevices = cust.devices.filter(d => {
-                if (!query) return true;
-                return cust.name.toLowerCase().includes(query) ||
-                       cust.phone.includes(query) ||
-                       cust.trackToken.toLowerCase().includes(query) ||
-                       d.serial.toLowerCase().includes(query) ||
-                       d.type.toLowerCase().includes(query) ||
-                       d.fault.toLowerCase().includes(query) ||
-                       (d.createdBy || "").toLowerCase().includes(query);
-            });
+        listView.classList.remove('hidden');
+        detailView.classList.add('hidden');
+        listView.innerHTML = '';
 
-            if (matchedDevices.length === 0) return;
+        const matchedCustomers = customers.filter(cust => {
+            if (!query) return true;
+            const nameMatch = cust.name.toLowerCase().includes(query);
+            const phoneMatch = cust.phone.includes(query);
+            const tokenMatch = (cust.trackToken || "").toLowerCase().includes(query);
+            const devMatch = cust.devices.some(d =>
+                d.serial.toLowerCase().includes(query) ||
+                d.type.toLowerCase().includes(query) ||
+                d.fault.toLowerCase().includes(query)
+            );
+            return nameMatch || phoneMatch || tokenMatch || devMatch;
+        });
 
-            const custCard = document.createElement('div');
-            custCard.className = 'card';
-            custCard.innerHTML = `
-                <div class="card-title">
-                    <span><i class="fa-solid fa-user"></i> ${cust.name} — <span style="color:var(--gold);direction:ltr;display:inline-block;">${cust.phone}</span></span>
-                    <span style="font-size:12px; color:#94a3b8;">عدد الأجهزة: ${cust.devices.length} | كود التتبع: ${cust.trackToken}</span>
+        if (matchedCustomers.length === 0) {
+            listView.innerHTML = `<div class="card" style="text-align:center; color:#64748b;">لا يوجد عملاء مطابقون للبحث.</div>`;
+            return;
+        }
+
+        matchedCustomers.forEach(cust => {
+            const row = document.createElement('div');
+            row.className = 'customer-list-row';
+            row.onclick = () => openCustomerDetail(cust.phone);
+            row.innerHTML = `
+                <div class="customer-info-main">
+                    <div class="customer-name-lg"><i class="fa-solid fa-user"></i> ${cust.name}</div>
+                    <div class="customer-phone-lg"><i class="fa-brands fa-whatsapp"></i> ${cust.phone}</div>
+                    <div class="customer-meta-small">
+                        أول دخول: ${cust.createdAt} | عدد الأجهزة: ${cust.devices.length} | سجله: ${cust.createdBy}
+                    </div>
                 </div>
-                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span class="serial-badge">${cust.trackToken}</span>
+                    <button class="btn btn-gold btn-sm"><i class="fa-solid fa-eye"></i> عرض البيانات</button>
+                </div>
+            `;
+            listView.appendChild(row);
+        });
+    }
+
+    function openCustomerDetail(phone) {
+        activeCustomerPhone = phone;
+        renderCustomersList();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeCustomerDetail() {
+        activeCustomerPhone = null;
+        renderCustomersList();
+    }
+
+    function renderCustomerDetail(phone) {
+        const cust = findCustomer(phone);
+        const detailView = document.getElementById('customerDetailView');
+        if (!cust) {
+            closeCustomerDetail();
+            return;
+        }
+
+        const query = (document.getElementById('searchInput')?.value || "").trim().toLowerCase();
+        const matchedDevices = cust.devices.filter(d => {
+            if (!query) return true;
+            return cust.name.toLowerCase().includes(query) ||
+                   cust.phone.includes(query) ||
+                   d.serial.toLowerCase().includes(query) ||
+                   d.type.toLowerCase().includes(query) ||
+                   d.fault.toLowerCase().includes(query);
+        });
+
+        detailView.innerHTML = `
+            <div class="card">
+                <div class="card-title">
+                    <button class="btn btn-muted btn-sm" onclick="closeCustomerDetail()">
+                        <i class="fa-solid fa-arrow-right"></i> رجوع لقائمة العملاء
+                    </button>
+                    <span><i class="fa-solid fa-address-card"></i> بيانات العميل الكاملة</span>
+                </div>
+
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:8px; background:#0b1120; padding:12px; border-radius:10px; border:1px solid #1e293b; margin-bottom:14px;">
+                    <div><strong style="color:var(--neon-blue);">اسم العميل:</strong> ${cust.name}</div>
+                    <div><strong style="color:var(--neon-blue);">رقم الواتساب:</strong> <span style="color:var(--gold);direction:ltr;display:inline-block;">${cust.phone}</span></div>
+                    <div><strong style="color:var(--neon-blue);">كود التتبع:</strong> <span class="serial-badge">${cust.trackToken}</span></div>
+                    <div><strong style="color:var(--neon-blue);">أول دخول بالمركز:</strong> ${cust.createdAt}</div>
+                    <div><strong style="color:var(--neon-blue);">عدد الأجهزة:</strong> ${cust.devices.length}</div>
+                    <div><strong style="color:var(--neon-blue);">سجله الموظف:</strong> ${cust.createdBy}</div>
+                </div>
+
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
                     <button class="btn btn-success btn-sm" onclick="sendCustomerTrackWhatsApp('${cust.phone}')">
                         <i class="fa-brands fa-whatsapp"></i> إرسال رابط تتبع كل أجهزة العميل
                     </button>
@@ -890,19 +1076,25 @@
                         <i class="fa-solid fa-link"></i> نسخ رابط العميل الموحد
                     </button>
                 </div>
-                <div class="devices-list"></div>
-            `;
 
-            const devList = custCard.querySelector('.devices-list');
-            matchedDevices.forEach(dev => devList.appendChild(createDeviceElement(cust, dev)));
-            container.appendChild(custCard);
-        });
+                <div class="card-title" style="font-size:14.5px;">
+                    <span>الأجهزة المسجلة لهذا العميل (${matchedDevices.length})</span>
+                </div>
+
+                <div class="devices-list" id="detailDevicesList"></div>
+            </div>
+        `;
+
+        const devList = document.getElementById('detailDevicesList');
+        matchedDevices.forEach(dev => devList.appendChild(createDeviceElement(cust, dev)));
     }
 
+    // ==================== كارت عرض الجهاز ====================
     function createDeviceElement(cust, dev) {
         const el = document.createElement('div');
         el.className = 'device-card';
         const isAdmin = currentUser.role === 'admin';
+        const wStatus = getWarrantyStatus(dev);
 
         let photosHtml = '';
         if (dev.photos && dev.photos.length) {
@@ -916,13 +1108,17 @@
         ).join('');
 
         el.innerHTML = `
+            <!-- شريط السيريال ونوع الجهاز مصمم بدون أي تداخل -->
+            <div class="device-identity-bar">
+                <span class="serial-badge">سيريال: ${dev.serial}</span>
+                <span class="device-type-label">${dev.type}</span>
+            </div>
+
             <div class="device-head">
-                <div>
-                    <span class="serial-badge">سيريال: ${dev.serial}</span>
-                    <strong style="margin-right:8px; color:#fff;">${dev.type}</strong>
-                    ${dev.warrantyActive ? `<span class="warranty-tag"><i class="fa-solid fa-shield-halved"></i> ${dev.warrantyText || 'ضمان مفعل'}</span>` : ''}
+                <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                    <span class="badge ${getStatusBadgeClass(dev.status)}">${dev.status}</span>
+                    ${getWarrantyBadgeHtml(dev)}
                 </div>
-                <div><span class="badge ${getStatusBadgeClass(dev.status)}">${dev.status}</span></div>
             </div>
 
             <div class="meta-grid">
@@ -932,7 +1128,7 @@
                 <span><strong>تاريخ الإصلاح:</strong> ${dev.repairDate || 'لم ينته بعد'}</span>
                 <span><strong>تاريخ الخروج:</strong> ${dev.exitDate || 'لم يخرج بعد'}</span>
                 <span><strong>سجله الموظف:</strong> ${dev.createdBy}</span>
-                ${dev.warrantyActive ? `<span><strong>الضمان المفعّل:</strong> ${dev.warrantyText} (${dev.warrantyDate || '-'})</span>` : ''}
+                ${dev.warrantyActive ? `<span><strong>حالة الضمان:</strong> ${wStatus.details}</span>` : ''}
                 ${dev.repairNotes ? `<span><strong>ملاحظات الإصلاح:</strong> ${dev.repairNotes}</span>` : ''}
                 ${dev.approvalTime ? `<span><strong>وقت رد العميل:</strong> ${dev.approvalTime}</span>` : ''}
             </div>
@@ -946,7 +1142,7 @@
             <div class="input-group" style="margin-top:8px; margin-bottom:8px;">
                 <label style="font-size:12px;">تغيير حالة الجهاز (عند اختيار "تم الإصلاح" ستُفتح نافذة لتحديد الضمان وإرسال واتساب)</label>
                 <select onchange="handleStatusSelectChange('${cust.phone}', '${dev.serial}', this)" ${!isAdmin ? 'disabled' : ''}>
-                    ${["قيد الانتظار","جاري الإصلاح","واقف على قطع غيار","واقف على تكلفة وموافقة","تم الإصلاح","تم الاستلام"].map(st =>
+                    ${STATUS_LIST.map(st =>
                         `<option value="${st}" ${dev.status === st ? 'selected' : ''}>${st}</option>`
                     ).join('')}
                 </select>
@@ -1036,7 +1232,7 @@
 
         saveDataToStorage();
         closeCostModal();
-        renderCustomers();
+        renderCustomersList();
         renderBalance();
 
         // إرسال رابط الموافقة الثاني تلقائياً
@@ -1065,24 +1261,27 @@
         document.getElementById('repairPhone').value = phone;
         document.getElementById('repairSerial').value = serial;
         document.getElementById('repairWarrantyText').value = dev.warrantyText || "ضمان 3 شهور";
+        document.getElementById('repairWarrantyDays').value = dev.warrantyDays > 0 ? dev.warrantyDays : "";
         document.getElementById('repairNotes').value = dev.repairNotes || "";
         document.getElementById('repairModal').classList.remove('hidden');
     }
 
     function setRepairWarranty(txt) {
         document.getElementById('repairWarrantyText').value = txt;
+        const map = { 'ضمان أسبوع': 7, 'ضمان 3 شهور': 90, 'ضمان 6 شهور': 180, 'ضمان سنة': 365 };
+        if (map[txt]) document.getElementById('repairWarrantyDays').value = map[txt];
     }
 
     function closeRepairModal() {
         document.getElementById('repairModal').classList.add('hidden');
-        // إرجاع القائمة لحالة الجهاز الفعلية قبل الاختيار
-        renderCustomers();
+        renderCustomersList();
     }
 
     function confirmRepairAndSendWhatsApp() {
         const phone = document.getElementById('repairPhone').value;
         const serial = document.getElementById('repairSerial').value;
         const warrantyText = document.getElementById('repairWarrantyText').value.trim();
+        const explicitDays = parseInt(document.getElementById('repairWarrantyDays').value, 10) || 0;
         const repairNotes = document.getElementById('repairNotes').value.trim();
 
         if (!warrantyText) {
@@ -1094,27 +1293,34 @@
         const cust = findCustomer(phone);
         if (!dev || !cust) return;
 
-        const nowStr = new Date().toLocaleString('ar-EG');
+        const nowTs = Date.now();
+        const nowStr = new Date(nowTs).toLocaleString('ar-EG');
+        const warrantyDays = parseWarrantyToDays(warrantyText, explicitDays);
+        const endDateStr = new Date(nowTs + warrantyDays * 24 * 60 * 60 * 1000).toLocaleDateString('ar-EG');
+
         dev.status = "تم الإصلاح";
         dev.repairDate = nowStr;
         dev.warrantyActive = true;
         dev.warrantyText = warrantyText;
-        dev.warrantyDate = new Date().toLocaleDateString('ar-EG');
+        dev.warrantyDays = warrantyDays;
+        dev.warrantyStartTs = nowTs;
+        dev.warrantyDate = new Date(nowTs).toLocaleDateString('ar-EG');
+        dev.warrantyEndDate = endDateStr;
         dev.repairNotes = repairNotes;
         dev.timeline.push({
-            status: `تم الإصلاح بنجاح - الضمان: ${warrantyText}${repairNotes ? ' - ' + repairNotes : ''}`,
+            status: `تم الإصلاح بنجاح - الضمان: ${warrantyText} (ينتهي في ${endDateStr})${repairNotes ? ' - ' + repairNotes : ''}`,
             time: nowStr,
             by: currentUser.name
         });
 
         saveDataToStorage();
         closeRepairModal();
-        renderCustomers();
+        renderCustomersList();
         renderBalance();
 
-        // إرسال رسالة واتساب تلقائية للعميل بإتمام الإصلاح والضمان
+        // رسالة واتساب تلقائية للعميل بإتمام الإصلاح والضمان
         const trackUrl = `${SITE_URL}?track=${encodeURIComponent(cust.trackToken)}`;
-        const msg = `السلام عليكم ورحمة الله وبركاته أ/ ${cust.name} 🌟\n\nيسعدنا إبلاغكم من *مركز المهندس للصيانة* بأنه تم الانتهاء من إصلاح جهازكم بنجاح ✅\n\n🔹 *رقم الجهاز التسلسلي:* ${dev.serial}\n🔹 *نوع الجهاز:* ${dev.type}\n🔹 *تفاصيل الإصلاح:* ${dev.fault}${dev.costDescription ? ' - ' + dev.costDescription : ''}\n${repairNotes ? `🔹 *ملاحظات فنية:* ${repairNotes}\n` : ''}🛡️ *الضمان:* ${warrantyText}\n🔹 *تاريخ الإصلاح:* ${nowStr}\n\n🔗 يمكنكم متابعة حالة الجهاز والضمان عبر الرابط:\n${trackUrl}\n\n📘 صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n📞 للتواصل: ${WHATSAPP_SENDER}\n\nنسعد بخدمتكم دائماً 🌹`;
+        const msg = `السلام عليكم ورحمة الله وبركاته أ/ ${cust.name} 🌟\n\nيسعدنا إبلاغكم من *مركز المهندس للصيانة* بأنه تم الانتهاء من إصلاح جهازكم بنجاح ✅\n\n🔹 *رقم الجهاز التسلسلي:* ${dev.serial}\n🔹 *نوع الجهاز:* ${dev.type}\n🔹 *تفاصيل الإصلاح:* ${dev.fault}${dev.costDescription ? ' - ' + dev.costDescription : ''}\n${repairNotes ? `🔹 *ملاحظات فنية:* ${repairNotes}\n` : ''}🛡️ *الضمان:* ${warrantyText}\n📅 *الضمان ساري حتى:* ${endDateStr}\n🔹 *تاريخ الإصلاح:* ${nowStr}\n\n🔗 يمكنكم متابعة حالة الجهاز والضمان عبر الرابط:\n${trackUrl}\n\n📘 صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n📞 للتواصل: ${WHATSAPP_SENDER}\n\nنسعد بخدمتكم دائماً 🌹`;
 
         window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
     }
@@ -1122,7 +1328,7 @@
     function updateDeviceStatusDirect(phone, serial, newStatus) {
         if (currentUser.role !== 'admin') {
             alert("عذراً، تغيير حالة الجهاز متاح للمدير فقط!");
-            renderCustomers();
+            renderCustomersList();
             return;
         }
         const dev = findDevice(phone, serial);
@@ -1137,18 +1343,18 @@
             dev.exitDate = nowStr;
             dev.isPaid = true;
             saveDataToStorage();
-            renderCustomers();
+            renderCustomersList();
             renderBalance();
 
             // رسالة واتساب تلقائية للعميل عند الاستلام
             const trackUrl = `${SITE_URL}?track=${encodeURIComponent(cust.trackToken)}`;
-            const msg = `السلام عليكم ورحمة الله وبركاته أ/ ${cust.name} 🌟\n\nنشكركم على ثقتكم الغالية في *مركز المهندس للصيانة* 🤝\n\nنحيطكم علماً بأنه تم تسليم واستلام جهازكم:\n\n🔹 *رقم الجهاز التسلسلي:* ${dev.serial}\n🔹 *نوع الجهاز:* ${dev.type}\n🔹 *تاريخ ووقت الاستلام:* ${nowStr}\n🔹 *التكلفة:* ${dev.cost > 0 ? dev.cost + ' ج.م' : 'حسب الاتفاق'}\n${dev.warrantyActive ? `🔹 *الضمان الساري:* ${dev.warrantyText}\n` : ''}\n🔗 رابط متابعة جميع أجهزتكم وبيانات الضمان:\n${trackUrl}\n\n📘 صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n📞 للتواصل: ${WHATSAPP_SENDER}\n\nنسعد بخدمتكم دائماً 🌹`;
+            const msg = `السلام عليكم ورحمة الله وبركاته أ/ ${cust.name} 🌟\n\nنشكركم على ثقتكم الغالية في *مركز المهندس للصيانة* 🤝\n\nنحيطكم علماً بأنه تم تسليم واستلام جهازكم:\n\n🔹 *رقم الجهاز التسلسلي:* ${dev.serial}\n🔹 *نوع الجهاز:* ${dev.type}\n🔹 *تاريخ ووقت الاستلام:* ${nowStr}\n🔹 *التكلفة:* ${dev.cost > 0 ? dev.cost + ' ج.م' : 'حسب الاتفاق'}\n${dev.warrantyActive ? `🔹 *الضمان الساري:* ${dev.warrantyText} (حتى ${dev.warrantyEndDate || '-'})\n` : ''}\n🔗 رابط متابعة جميع أجهزتكم وبيانات الضمان:\n${trackUrl}\n\n📘 صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n📞 للتواصل: ${WHATSAPP_SENDER}\n\nنسعد بخدمتكم دائماً 🌹`;
             window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
             return;
         }
 
         saveDataToStorage();
-        renderCustomers();
+        renderCustomersList();
         renderBalance();
     }
 
@@ -1187,7 +1393,8 @@
         if (!cust) return;
         const trackUrl = `${SITE_URL}?track=${encodeURIComponent(cust.trackToken)}`;
         const dev = cust.devices.find(d => d.serial === serial);
-        const msg = `السلام عليكم ورحمة الله وبركاته أ/ ${cust.name} 🌟\n\nتحديث جديد من *مركز المهندس للصيانة* بخصوص جهازكم:\n\n🔹 *رقم الجهاز:* ${serial}\n🔹 *النوع:* ${dev ? dev.type : '-'}\n🔹 *العطل:* ${dev ? dev.fault : '-'}\n🔹 *الحالة الحالية:* ${dev ? dev.status : '-'}\n🔹 *التاريخ والوقت:* ${new Date().toLocaleString('ar-EG')}\n\n🔗 *رابط متابعة جميع أجهزتكم:*\n${trackUrl}\n\n📘 فيسبوك: ${FACEBOOK_LINK}\n📞 الرقم الأساسي: ${WHATSAPP_SENDER}`;
+        const w = dev ? getWarrantyStatus(dev) : null;
+        const msg = `السلام عليكم ورحمة الله وبركاته أ/ ${cust.name} 🌟\n\nتحديث جديد من *مركز المهندس للصيانة* بخصوص جهازكم:\n\n🔹 *رقم الجهاز:* ${serial}\n🔹 *النوع:* ${dev ? dev.type : '-'}\n🔹 *العطل:* ${dev ? dev.fault : '-'}\n🔹 *الحالة الحالية:* ${dev ? dev.status : '-'}\n${w && dev.warrantyActive ? `🛡️ *حالة الضمان:* ${w.details}\n` : ''}🔹 *التاريخ والوقت:* ${new Date().toLocaleString('ar-EG')}\n\n🔗 *رابط متابعة جميع أجهزتكم:*\n${trackUrl}\n\n📘 فيسبوك: ${FACEBOOK_LINK}\n📞 الرقم الأساسي: ${WHATSAPP_SENDER}`;
         window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
@@ -1248,6 +1455,8 @@
 
         const devicesHtml = cust.devices.map(dev => {
             const isTargetApproval = approveSerial && dev.serial.toLowerCase() === approveSerial.toLowerCase();
+            const wStatus = getWarrantyStatus(dev);
+
             let approvalHtml = '';
             if (dev.cost > 0) {
                 if (dev.customerApproved === null) {
@@ -1281,12 +1490,15 @@
 
             return `
                 <div class="device-card ${isTargetApproval ? 'highlight-approval' : ''}">
-                    <div class="device-head">
+                    <div class="device-identity-bar">
                         <span class="serial-badge">رقم الجهاز: ${dev.serial}</span>
+                        <span class="device-type-label">${dev.type}</span>
+                    </div>
+                    <div class="device-head">
                         <span class="badge ${getStatusBadgeClass(dev.status)}">${dev.status}</span>
+                        ${getWarrantyBadgeHtml(dev)}
                     </div>
                     <div class="meta-grid">
-                        <span><strong>النوع:</strong> ${dev.type}</span>
                         <span><strong>العطل:</strong> ${dev.fault}</span>
                         <span><strong>حالة الاستلام:</strong> ${dev.conditionAtIntake || '-'}</span>
                         <span><strong>تاريخ الدخول:</strong> ${dev.entryDate || dev.createdAt}</span>
@@ -1296,10 +1508,10 @@
                     ${photosHtml}
                     ${approvalHtml}
                     ${dev.warrantyActive ? `
-                        <div style="margin-top:8px; padding:8px; background:rgba(34,197,94,0.14); border:1px solid var(--success); border-radius:8px; text-align:center;">
-                            <i class="fa-solid fa-shield-halved" style="color:var(--success);"></i>
-                            <strong style="color:var(--success);"> الجهاز تحت الضمان المعتمد (${dev.warrantyText || ''})</strong>
-                            <div style="font-size:11.5px;">مسجل برقم التسلسل: ${dev.serial} | التاريخ: ${dev.warrantyDate || '-'}</div>
+                        <div style="margin-top:8px; padding:8px; background:${wStatus.state === 'active' ? 'rgba(34,197,94,0.14)' : 'rgba(239,68,68,0.14)'}; border:1px solid ${wStatus.state === 'active' ? 'var(--success)' : 'var(--danger)'}; border-radius:8px; text-align:center;">
+                            <i class="fa-solid fa-shield-halved" style="color:${wStatus.state === 'active' ? 'var(--success)' : 'var(--danger)'};"></i>
+                            <strong style="color:${wStatus.state === 'active' ? 'var(--success)' : 'var(--danger)'};"> ${wStatus.label}</strong>
+                            <div style="font-size:11.5px;">${wStatus.details}</div>
                         </div>
                     ` : ''}
                     <div style="margin-top:10px;">
@@ -1342,9 +1554,9 @@
                 const nowStr = new Date().toLocaleString('ar-EG');
                 d.customerApproved = isApproved;
                 d.approvalTime = nowStr;
-                d.status = isApproved ? "جاري الإصلاح" : "واقف على قطع غيار";
+                d.status = isApproved ? "قيد الإصلاح" : "واقف على قطع غيار";
                 d.timeline.push({
-                    status: isApproved ? `موافقة العميل على التكلفة (${d.cost} ج.م)` : `رفض العميل للتكلفة (${d.cost} ج.م)`,
+                    status: isApproved ? `موافقة العميل على التكلفة (${d.cost} ج.م) - قيد الإصلاح` : `رفض العميل للتكلفة (${d.cost} ج.م)`,
                     time: nowStr,
                     by: "العميل"
                 });
@@ -1352,7 +1564,7 @@
                 showCustomerTracking(c.trackToken, serial);
 
                 // إشعار واتساب فوري للمدير
-                const adminMsg = `${isApproved ? '✅ *إشعار موافقة عميل*' : '❌ *إشعار رفض تكلفة*'}\n\nمن *مركز المهندس للصيانة*\n👤 *العميل:* ${c.name}\n📱 *الهاتف:* ${c.phone}\n🔹 *السيريال:* ${d.serial}\n🔹 *الجهاز:* ${d.type}\n🔹 *العطل/القطعة:* ${d.costDescription}\n💰 *التكلفة:* ${d.cost} ج.م\n📌 *القرار:* ${isApproved ? 'العميل وافق على التكلفة' : 'العميل رفض التكلفة'}\n🕒 *وقت الرد:* ${nowStr}`;
+                const adminMsg = `${isApproved ? '✅ *إشعار موافقة عميل*' : '❌ *إشعار رفض تكلفة*'}\n\nمن *مركز المهندس للصيانة*\n👤 *العميل:* ${c.name}\n📱 *الهاتف:* ${c.phone}\n🔹 *السيريال:* ${d.serial}\n🔹 *الجهاز:* ${d.type}\n🔹 *العطل/القطعة:* ${d.costDescription}\n💰 *التكلفة:* ${d.cost} ج.م\n📌 *القرار:* ${isApproved ? 'العميل وافق على التكلفة (قيد الإصلاح)' : 'العميل رفض التكلفة'}\n🕒 *وقت الرد:* ${nowStr}`;
                 window.open(`https://wa.me/${formatWhatsAppPhone(ADMIN_PHONE)}?text=${encodeURIComponent(adminMsg)}`, '_blank');
                 return;
             }
@@ -1445,7 +1657,7 @@
                 if (data.customers) {
                     customers = data.customers;
                     saveDataToStorage();
-                    renderCustomers();
+                    renderCustomersList();
                     renderBalance();
                     alert("تم استعادة البيانات بنجاح!");
                 }
@@ -1463,6 +1675,10 @@
 
         document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
         if (el) el.classList.add('active');
+
+        if (tabId === 'tabCustomers') {
+            renderCustomersList();
+        }
     }
 
     // ==================== بدء التشغيل ====================
