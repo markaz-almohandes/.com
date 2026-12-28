@@ -250,7 +250,7 @@
 </head>
 <body>
 
-<div class="version-badge" id="versionBadgeLogin">V3.5</div>
+<div class="version-badge" id="versionBadgeLogin">V3.6</div>
 
 <!-- ==================== 1. شاشة الدخول ==================== -->
 <div id="loginScreen">
@@ -293,7 +293,7 @@
 
     <div class="login-footer">
         <span>جودة .. خبرة .. ثقة — مركز المهندس للصيانة</span>
-        <span class="version-badge-inline" id="versionBadgeFooter">V3.5</span>
+        <span class="version-badge-inline" id="versionBadgeFooter">V3.6</span>
     </div>
 </div>
 
@@ -316,7 +316,7 @@
             <div>
                 <div class="header-title">
                     مركز المهندس للصيانة
-                    <span class="version-badge-inline" id="versionBadgeHeader">V3.5</span>
+                    <span class="version-badge-inline" id="versionBadgeHeader">V3.6</span>
                 </div>
                 <div class="header-user" id="currentUserLabel"></div>
             </div>
@@ -336,44 +336,27 @@
     <div class="container">
         <div id="tabAdd">
             <div class="card">
-                <div class="card-title">
-                    <span><i class="fa-solid fa-user-plus"></i> تسجيل عميل وإضافة أجهزة (تعمير)</span>
-                </div>
+                <div class="card-title"><span><i class="fa-solid fa-user-plus"></i> تسجيل عميل وإضافة أجهزة (تعمير)</span></div>
                 <div class="form-grid">
-                    <div class="input-group">
-                        <label>اسم العميل *</label>
-                        <input type="text" id="custName" placeholder="مثال: أحمد محمد">
-                    </div>
-                    <div class="input-group">
-                        <label>رقم واتساب العميل * (01xxxxxxxxx)</label>
-                        <input type="tel" id="custPhone" placeholder="01xxxxxxxxx">
-                    </div>
+                    <div class="input-group"><label>اسم العميل *</label><input type="text" id="custName" placeholder="مثال: أحمد محمد"></div>
+                    <div class="input-group"><label>رقم واتساب العميل * (01xxxxxxxxx)</label><input type="tel" id="custPhone" placeholder="01xxxxxxxxx"></div>
                 </div>
                 <div style="background:rgba(0,168,255,0.08); border:1px solid rgba(0,168,255,0.25); padding:8px 12px; border-radius:8px; font-size:12.5px; color:#bae6fd; margin-bottom:12px;">
-                    <i class="fa-solid fa-circle-info"></i>
-                    إذا أدخلت رقماً موجوداً مسبقاً لنفس العميل، ستُضاف الأجهزة الجديدة إلى حسابه، وسيظهر له في رابط التتبع الأجهزة الحالية فقط.
+                    <i class="fa-solid fa-circle-info"></i> إذا أدخلت رقماً موجوداً مسبقاً لنفس العميل، ستُضاف الأجهزة الجديدة إلى حسابه، وسيظهر له في رابط التتبع الأجهزة الحالية فقط.
                 </div>
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
                     <h4 style="color:var(--gold); font-size:14.5px;"><i class="fa-solid fa-car"></i> الأجهزة المسلمة من العميل</h4>
-                    <button class="btn btn-gold btn-sm" onclick="addDeviceInputRow('devicesContainer')">
-                        <i class="fa-solid fa-plus"></i> إضافة جهاز آخر لنفس العميل
-                    </button>
+                    <button class="btn btn-gold btn-sm" onclick="addDeviceInputRow('devicesContainer')"><i class="fa-solid fa-plus"></i> إضافة جهاز آخر لنفس العميل</button>
                 </div>
                 <div id="devicesContainer"></div>
-                <button class="btn btn-primary btn-block" style="margin-top:10px;" onclick="saveNewCustomerWithDevices()">
-                    <i class="fa-brands fa-whatsapp"></i> حفظ وإرسال رسالة واتساب للعميل تلقائياً
-                </button>
+                <button class="btn btn-primary btn-block" style="margin-top:10px;" onclick="saveNewCustomerWithDevices()"><i class="fa-brands fa-whatsapp"></i> حفظ وإرسال رسالة واتساب للعميل تلقائياً</button>
             </div>
         </div>
 
         <div id="tabCustomers" class="hidden">
             <div class="card">
-                <div class="card-title">
-                    <span><i class="fa-solid fa-magnifying-glass"></i> البحث عن عميل (بالاسم أو الرقم)</span>
-                </div>
-                <div class="input-group">
-                    <input type="text" id="searchInput" oninput="renderCustomersList()" placeholder="اكتب اسم العميل أو رقم الموبايل أو السيريال...">
-                </div>
+                <div class="card-title"><span><i class="fa-solid fa-magnifying-glass"></i> البحث عن عميل (بالاسم أو الرقم)</span></div>
+                <div class="input-group"><input type="text" id="searchInput" oninput="renderCustomersList()" placeholder="اكتب اسم العميل أو رقم الموبايل أو السيريال..."></div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                     <button class="btn btn-gold btn-sm" onclick="exportBackup()"><i class="fa-solid fa-download"></i> نسخة احتياطية JSON</button>
                     <label class="btn btn-primary btn-sm" style="cursor:pointer;">
@@ -389,21 +372,10 @@
         <div id="tabBalance" class="hidden">
             <div class="card">
                 <div class="card-title"><i class="fa-solid fa-coins"></i> ملخص الرصيد والاستلامات</div>
-                <div style="font-size:21px; font-weight:900; color:var(--success); margin-bottom:14px;">
-                    إجمالي الرصيد المستلم: <span id="totalBalanceDisplay">0</span> ج.م
-                </div>
+                <div style="font-size:21px; font-weight:900; color:var(--success); margin-bottom:14px;">إجمالي الرصيد المستلم: <span id="totalBalanceDisplay">0</span> ج.م</div>
                 <div class="table-wrap">
                     <table>
-                        <thead>
-                            <tr>
-                                <th>العميل</th>
-                                <th>الجهاز / التسلسل</th>
-                                <th>التكلفة</th>
-                                <th>الحالة</th>
-                                <th>سجله الموظف</th>
-                                <th>تاريخ الخروج</th>
-                            </tr>
-                        </thead>
+                        <thead><tr><th>العميل</th><th>الجهاز / التسلسل</th><th>التكلفة</th><th>الحالة</th><th>سجله الموظف</th><th>تاريخ الخروج</th></tr></thead>
                         <tbody id="balanceTableBody"></tbody>
                     </table>
                 </div>
@@ -414,53 +386,37 @@
             <div class="card">
                 <div class="card-title"><i class="fa-solid fa-user-shield"></i> إضافة حساب موظف جديد</div>
                 <div class="form-grid">
-                    <div class="input-group">
-                        <label>اسم الموظف (اسم المستخدم)</label>
-                        <input type="text" id="newStaffUser" placeholder="مثال: ahmed_staff">
-                    </div>
-                    <div class="input-group">
-                        <label>كلمة المرور للموظف</label>
-                        <input type="text" id="newStaffPass" placeholder="كلمة مرور قوية">
-                    </div>
+                    <div class="input-group"><label>اسم الموظف (اسم المستخدم)</label><input type="text" id="newStaffUser" placeholder="مثال: ahmed_staff"></div>
+                    <div class="input-group"><label>كلمة المرور للموظف</label><input type="text" id="newStaffPass" placeholder="كلمة مرور قوية"></div>
                 </div>
-                <button class="btn btn-success btn-block" onclick="addStaffAccount()">
-                    <i class="fa-solid fa-user-plus"></i> إنشاء حساب الموظف
-                </button>
+                <button class="btn btn-success btn-block" onclick="addStaffAccount()"><i class="fa-solid fa-user-plus"></i> إنشاء حساب الموظف</button>
             </div>
             <div class="card">
                 <div class="card-title">قائمة الحسابات الحالية</div>
                 <div class="table-wrap">
-                    <table>
-                        <thead><tr><th>اسم المستخدم</th><th>الاسم والصلاحية</th><th>إجراء</th></tr></thead>
-                        <tbody id="staffListBody"></tbody>
-                    </table>
+                    <table><thead><tr><th>اسم المستخدم</th><th>الاسم والصلاحية</th><th>إجراء</th></tr></thead><tbody id="staffListBody"></tbody></table>
                 </div>
             </div>
         </div>
     </div>
 </div>
 
-<!-- نافذة إضافة أجهزة لنفس العميل -->
+<!-- نوافذ منبثقة -->
 <div id="addDevicesModal" class="modal-overlay hidden">
     <div class="modal-box">
         <h3><i class="fa-solid fa-plus-circle"></i> إضافة أجهزة جديدة للعميل: <span id="addDevCustName" style="color:#fff;"></span></h3>
         <input type="hidden" id="addDevCustPhone">
         <div style="max-height:55vh; overflow-y:auto; margin-bottom:10px;" id="modalDevicesContainer"></div>
         <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-            <button type="button" class="btn btn-gold btn-sm" onclick="addDeviceInputRow('modalDevicesContainer')">
-                <i class="fa-solid fa-plus"></i> إضافة جهاز آخر
-            </button>
+            <button type="button" class="btn btn-gold btn-sm" onclick="addDeviceInputRow('modalDevicesContainer')"><i class="fa-solid fa-plus"></i> إضافة جهاز آخر</button>
         </div>
         <div style="display:flex; gap:10px;">
-            <button class="btn btn-success" style="flex:1;" onclick="saveAdditionalDevicesToCustomer()">
-                <i class="fa-brands fa-whatsapp"></i> حفظ وإرسال واتساب
-            </button>
+            <button class="btn btn-success" style="flex:1;" onclick="saveAdditionalDevicesToCustomer()"><i class="fa-brands fa-whatsapp"></i> حفظ وإرسال واتساب</button>
             <button class="btn btn-muted" onclick="closeAddDevicesModal()">إلغاء</button>
         </div>
     </div>
 </div>
 
-<!-- نافذة تعديل بيانات العميل -->
 <div id="editCustomerModal" class="modal-overlay hidden">
     <div class="modal-box" style="max-width:440px;">
         <h3><i class="fa-solid fa-user-pen"></i> تعديل بيانات العميل</h3>
@@ -474,39 +430,26 @@
     </div>
 </div>
 
-<!-- نافذة تحديد التكلفة -->
 <div id="costModal" class="modal-overlay hidden">
     <div class="modal-box" style="max-width:440px;">
         <h3><i class="fa-solid fa-calculator"></i> تحديد التكلفة للجهاز</h3>
         <input type="hidden" id="modalPhone">
         <input type="hidden" id="modalSerial">
-        <div class="input-group">
-            <label>تفاصيل العطل والقطعة المستبدلة *</label>
-            <textarea id="modalCostDesc" rows="3" placeholder="مثال: تغيير IC الصوت وتنظيف البوردة..."></textarea>
-        </div>
-        <div class="input-group">
-            <label>التكلفة بالجنيه *</label>
-            <input type="number" id="modalCostAmount" placeholder="مثال: 450">
-        </div>
+        <div class="input-group"><label>تفاصيل العطل والقطعة المستبدلة *</label><textarea id="modalCostDesc" rows="3" placeholder="مثال: تغيير IC الصوت وتنظيف البوردة..."></textarea></div>
+        <div class="input-group"><label>التكلفة بالجنيه *</label><input type="number" id="modalCostAmount" placeholder="مثال: 450"></div>
         <div style="display:flex; gap:10px; margin-top:14px;">
-            <button class="btn btn-success" style="flex:1;" onclick="confirmCostAndSendApproval()">
-                <i class="fa-brands fa-whatsapp"></i> حفظ وإرسال رابط الموافقة للعميل
-            </button>
+            <button class="btn btn-success" style="flex:1;" onclick="confirmCostAndSendApproval()"><i class="fa-brands fa-whatsapp"></i> حفظ وإرسال رابط الموافقة للعميل</button>
             <button class="btn btn-muted" onclick="closeCostModal()">إلغاء</button>
         </div>
     </div>
 </div>
 
-<!-- نافذة تم الإصلاح وتحديد الضمان -->
 <div id="repairModal" class="modal-overlay hidden">
     <div class="modal-box" style="max-width:440px;">
         <h3><i class="fa-solid fa-shield-halved"></i> تأكيد الإصلاح وتحديد الضمان</h3>
         <input type="hidden" id="repairPhone">
         <input type="hidden" id="repairSerial">
-        <div class="input-group">
-            <label>تفاصيل الضمان الممنوح للجهاز *</label>
-            <input type="text" id="repairWarrantyText" placeholder="مثال: ضمان 3 شهور / ضمان سنة...">
-        </div>
+        <div class="input-group"><label>تفاصيل الضمان الممنوح للجهاز *</label><input type="text" id="repairWarrantyText" placeholder="مثال: ضمان 3 شهور"></div>
         <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
             <button type="button" class="btn btn-muted btn-sm" onclick="setRepairWarranty('ضمان 3 شهور')">ضمان 3 شهور</button>
             <button type="button" class="btn btn-muted btn-sm" onclick="setRepairWarranty('ضمان 6 شهور')">ضمان 6 شهور</button>
@@ -514,11 +457,9 @@
             <button type="button" class="btn btn-muted btn-sm" onclick="setRepairWarranty('ضمان أسبوع')">ضمان أسبوع</button>
         </div>
         <div class="input-group"><label>عدد أيام الضمان (اختياري)</label><input type="number" id="repairWarrantyDays" placeholder="مثال: 90"></div>
-        <div class="input-group"><label>ملاحظات إضافية للإصلاح (اختياري)</label><input type="text" id="repairNotes" placeholder="تم تجربة الجهاز بالكامل"></div>
+        <div class="input-group"><label>ملاحظات إضافية للإصلاح</label><input type="text" id="repairNotes"></div>
         <div style="display:flex; gap:10px; margin-top:14px;">
-            <button class="btn btn-success" style="flex:1;" onclick="confirmRepairAndSendWhatsApp()">
-                <i class="fa-brands fa-whatsapp"></i> تأكيد الإصلاح وإرسال واتساب
-            </button>
+            <button class="btn btn-success" style="flex:1;" onclick="confirmRepairAndSendWhatsApp()"><i class="fa-brands fa-whatsapp"></i> تأكيد الإصلاح وإرسال واتساب</button>
             <button class="btn btn-muted" onclick="closeRepairModal()">إلغاء</button>
         </div>
     </div>
@@ -529,11 +470,10 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<!-- ملف المزامنة والواتساب المستقل -->
+<script src="sync-whatsapp.js"></script>
 <script>
-    // ==================== رقم الإصدار التلقائي ====================
-    const APP_VERSION = "V3.5";
-
-    // ==================== الإعدادات العامة ====================
+    const APP_VERSION = (window.MarkazSyncWA && window.MarkazSyncWA.APP_VERSION) || "V3.6";
     const ADMIN_PHONE = "01153796296";
     const WHATSAPP_SENDER = "01153796296";
     const FACEBOOK_LINK = "https://www.facebook.com/share/18HQKhfNTY/";
@@ -541,129 +481,14 @@
         ? (window.location.origin + window.location.pathname)
         : "https://markaz-almohandes.github.io/markaz-almohandes/";
 
-    // خدمة سحابية مجانية مفتوحة بدون تسجيل (JSONBlob)
-    const CLOUD_BASE = "https://jsonblob.com/api/jsonBlob/";
-
     const STORAGE_USERS = "markaz_users_v9";
     const STORAGE_DATA = "markaz_customers_v9";
     const STORAGE_SERIAL = "markaz_serial_counter_v9";
     const STORAGE_CUST_TOKEN = "markaz_cust_token_v9";
     const STORAGE_SAVED_LOGIN = "markaz_saved_login_v1";
 
-    const STATUS_LIST = [
-        "قيد الانتظار",
-        "قيد الإصلاح",
-        "واقف على قطع غيار",
-        "واقف على تكلفة وموافقة",
-        "تم الإصلاح",
-        "تم الاستلام"
-    ];
-
-    let currentUser = null;
-    let customers = [];
-    let users = [];
-    let activeCustomerPhone = null;
-    let expandedDevices = {};
-
-    // ==================== المزامنة السحابية المضمونة ====================
-    async function saveCustomerToCloud(cust) {
-        if (!cust || !cust.trackToken) return null;
-        try {
-            const payload = {
-                trackToken: cust.trackToken,
-                name: cust.name,
-                phone: cust.phone,
-                devices: (cust.devices || []).map(d => ({
-                    serial: d.serial,
-                    type: d.type,
-                    fault: d.fault,
-                    conditionAtIntake: d.conditionAtIntake,
-                    status: d.status,
-                    cost: d.cost,
-                    costDescription: d.costDescription,
-                    customerApproved: d.customerApproved,
-                    approvalTime: d.approvalTime,
-                    warrantyActive: d.warrantyActive,
-                    warrantyText: d.warrantyText,
-                    warrantyStartTs: d.warrantyStartTs,
-                    warrantyDays: d.warrantyDays,
-                    warrantyDate: d.warrantyDate,
-                    warrantyEndDate: d.warrantyEndDate,
-                    entryDate: d.entryDate,
-                    repairDate: d.repairDate,
-                    exitDate: d.exitDate,
-                    photos: (d.photos || []).slice(0, 1),
-                    timeline: (d.timeline || []).slice(-6)
-                }))
-            };
-
-            if (cust.cloudBlobUrl) {
-                const res = await fetch(cust.cloudBlobUrl, {
-                    method: "PUT",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(payload)
-                });
-                if (res.ok) return cust.cloudBlobUrl;
-            }
-
-            const resCreate = await fetch(CLOUD_BASE, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload)
-            });
-            if (resCreate.ok) {
-                const loc = resCreate.headers.get("Location") || resCreate.headers.get("location");
-                if (loc) {
-                    cust.cloudBlobUrl = loc;
-                    saveDataToStorage();
-                    return loc;
-                }
-            }
-        } catch (e) {
-            console.warn("Cloud save warning:", e);
-        }
-        return null;
-    }
-
-    async function getCustomerFromCloud(trackToken, cloudBlobUrl) {
-        try {
-            if (cloudBlobUrl) {
-                const res = await fetch(cloudBlobUrl);
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data && data.devices) return data;
-                }
-            }
-            // بحث احتياطي عبر معرف السحابة
-            if (trackToken) {
-                const res2 = await fetch(CLOUD_BASE + encodeURIComponent(trackToken));
-                if (res2.ok) {
-                    const data2 = await res2.json();
-                    if (data2 && data2.devices) return data2;
-                }
-            }
-        } catch (e) {
-            console.warn("Cloud fetch warning:", e);
-        }
-        return null;
-    }
-
-    // بناء رابط قصير جداً ونظيف
-    function buildShortTrackLink(cust, approveSerial = null) {
-        const base = SITE_URL.split('?')[0];
-        let url = `${base}?track=${encodeURIComponent(cust.trackToken)}`;
-        if (approveSerial) url += `&approve=${encodeURIComponent(approveSerial)}`;
-        return url;
-    }
-
-    // ==================== نص الرسالة الجميل بنفس كلام V3.2 مع مسافات مريحة ====================
-    const MSG_HEADER = `╭━━━━━━━━━━━━━━━━━━━━━━╮\n 🛠️ *مركز المهندس للصيانة* 🛠️\n ✨ لإلكترونيات وصيانة السيارات ✨\n╰━━━━━━━━━━━━━━━━━━━━━━╯`;
-
-    const MSG_FOOTER = `━━━━━━━━━━━━━━━━━━━━━━\n🌹 *جودة .. خبرة .. ثقة*\n📘 صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n📞 للتواصل والاستفسار: ${WHATSAPP_SENDER}\n💙 *نسعد بخدمتكم دائماً ونعتز بثقتكم*`;
-
-    function buildFormattedMessage(body) {
-        return `${MSG_HEADER}\n${body}\n${MSG_FOOTER}`;
-    }
+    const STATUS_LIST = ["قيد الانتظار","قيد الإصلاح","واقف على قطع غيار","واقف على تكلفة وموافقة","تم الإصلاح","تم الاستلام"];
+    let currentUser = null, customers = [], users = [], activeCustomerPhone = null, expandedDevices = {};
 
     function applyVersionLabels() {
         ['versionBadgeLogin', 'versionBadgeFooter', 'versionBadgeHeader'].forEach(id => {
@@ -672,28 +497,19 @@
         });
     }
 
-    // ==================== التهيئة ====================
     function initSystem() {
         applyVersionLabels();
-
         const savedUsers = localStorage.getItem(STORAGE_USERS);
         if (!savedUsers) {
             users = [{ username: "mohamed3368", password: "emmc3368", role: "admin", name: "المهندس محمد (المدير)" }];
             localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
-        } else {
-            users = JSON.parse(savedUsers);
-        }
+        } else users = JSON.parse(savedUsers);
 
-        const savedData = localStorage.getItem(STORAGE_DATA);
-        customers = savedData ? JSON.parse(savedData) : [];
+        customers = localStorage.getItem(STORAGE_DATA) ? JSON.parse(localStorage.getItem(STORAGE_DATA)) : [];
         if (!localStorage.getItem(STORAGE_SERIAL)) localStorage.setItem(STORAGE_SERIAL, "1000");
         if (!localStorage.getItem(STORAGE_CUST_TOKEN)) localStorage.setItem(STORAGE_CUST_TOKEN, "500");
 
-        customers.forEach(c => {
-            (c.devices || []).forEach(d => {
-                if (d.status === "جاري الإصلاح") d.status = "قيد الإصلاح";
-            });
-        });
+        customers.forEach(c => (c.devices || []).forEach(d => { if (d.status === "جاري الإصلاح") d.status = "قيد الإصلاح"; }));
 
         try {
             const savedLogin = JSON.parse(localStorage.getItem(STORAGE_SAVED_LOGIN) || "null");
@@ -704,21 +520,20 @@
         } catch (e) {}
 
         const urlParams = new URLSearchParams(window.location.search);
+        const hashParams = new URLSearchParams((window.location.hash || "").replace(/^#/, ""));
         const trackVal = urlParams.get('track');
         const approveSerial = urlParams.get('approve');
-        if (trackVal || approveSerial) {
+        const tinyCode = hashParams.get('p');
+
+        if (trackVal || approveSerial || tinyCode) {
             document.getElementById('versionBadgeLogin').classList.add('hidden');
-            showCustomerTracking(trackVal, approveSerial);
+            showCustomerTracking(trackVal, approveSerial, tinyCode);
         }
     }
 
-    function togglePassVisibility() {
-        const inp = document.getElementById('loginPass');
-        inp.type = inp.type === 'password' ? 'text' : 'password';
-    }
+    function togglePassVisibility() { const i = document.getElementById('loginPass'); i.type = i.type === 'password' ? 'text' : 'password'; }
     function isAdmin() { return currentUser && currentUser.role === 'admin'; }
 
-    // ==================== الدخول ====================
     function attemptLogin() {
         const u = document.getElementById('loginUser').value.trim();
         const p = document.getElementById('loginPass').value.trim();
@@ -736,38 +551,28 @@
         document.getElementById('loginScreen').classList.add('hidden');
         document.getElementById('customerView').classList.add('hidden');
         document.getElementById('mainApp').classList.remove('hidden');
-
         document.getElementById('currentUserLabel').innerText = (isAdmin() ? 'المدير: ' : 'الموظف: ') + currentUser.name;
-        if (isAdmin()) document.getElementById('adminStaffTabBtn').classList.remove('hidden');
-        else document.getElementById('adminStaffTabBtn').classList.add('hidden');
-
+        document.getElementById('adminStaffTabBtn').classList.toggle('hidden', !isAdmin());
         document.getElementById('devicesContainer').innerHTML = '';
         addDeviceInputRow('devicesContainer');
-        renderCustomersList();
-        renderStaffList();
-        renderBalance();
-        applyVersionLabels();
+        renderCustomersList(); renderStaffList(); renderBalance(); applyVersionLabels();
     }
 
-    function logout() {
-        sessionStorage.removeItem('markaz_logged_user');
-        location.href = location.pathname;
-    }
+    function logout() { sessionStorage.removeItem('markaz_logged_user'); location.href = location.pathname; }
 
-    // ==================== السيريال والضمان ====================
     function peekNextSerial(offset = 0) {
         const base = parseInt(localStorage.getItem(STORAGE_SERIAL) || "1000", 10);
         return "ME-" + (base + 1 + offset);
     }
     function generateUniqueSerial() {
-        let counter = parseInt(localStorage.getItem(STORAGE_SERIAL) || "1000", 10) + 1;
-        localStorage.setItem(STORAGE_SERIAL, counter.toString());
-        return "ME-" + counter;
+        let c = parseInt(localStorage.getItem(STORAGE_SERIAL) || "1000", 10) + 1;
+        localStorage.setItem(STORAGE_SERIAL, c.toString());
+        return "ME-" + c;
     }
     function generateCustomerToken() {
-        let counter = parseInt(localStorage.getItem(STORAGE_CUST_TOKEN) || "500", 10) + 1;
-        localStorage.setItem(STORAGE_CUST_TOKEN, counter.toString());
-        return "CUST-" + counter;
+        let c = parseInt(localStorage.getItem(STORAGE_CUST_TOKEN) || "500", 10) + 1;
+        localStorage.setItem(STORAGE_CUST_TOKEN, c.toString());
+        return "CUST-" + c;
     }
 
     function parseWarrantyToDays(text, explicitDays) {
@@ -782,8 +587,8 @@
         if (t.includes("أسبوعين") || t.includes("اسبوعين")) return 14;
         if (t.includes("أسبوع") || t.includes("اسبوع")) return 7;
         if (t.includes("مدى الحياة")) return 3650;
-        const numMatch = t.match(/(\d+)/);
-        if (numMatch && (t.includes("يوم") || t.includes("أيام"))) return parseInt(numMatch[1], 10);
+        const m = t.match(/(\d+)/);
+        if (m && (t.includes("يوم") || t.includes("أيام"))) return parseInt(m[1], 10);
         return 30;
     }
 
@@ -791,14 +596,14 @@
         if (!dev.warrantyActive) return { state: "none", label: "بدون ضمان", details: "لم يُفعل الضمان بعد" };
         if (dev.warrantyStartTs) {
             const days = dev.warrantyDays || parseWarrantyToDays(dev.warrantyText, 0);
-            const endTs = dev.warrantyStartTs + days * 24 * 60 * 60 * 1000;
+            const endTs = dev.warrantyStartTs + days * 86400000;
             const now = Date.now();
-            const endDateStr = new Date(endTs).toLocaleDateString('ar-EG');
+            const endStr = new Date(endTs).toLocaleDateString('ar-EG');
             if (now <= endTs) {
-                const remDays = Math.ceil((endTs - now) / (24 * 60 * 60 * 1000));
-                return { state: "active", label: `في الضمان (متبقي ${remDays} يوم)`, details: `الضمان ساري حتى ${endDateStr} — النوع: ${dev.warrantyText}` };
+                const rem = Math.ceil((endTs - now) / 86400000);
+                return { state: "active", label: `في الضمان (متبقي ${rem} يوم)`, details: `الضمان ساري حتى ${endStr} — النوع: ${dev.warrantyText}` };
             }
-            return { state: "expired", label: `انتهى الضمان (${endDateStr})`, details: `انتهى الضمان بتاريخ ${endDateStr} — النوع: ${dev.warrantyText}` };
+            return { state: "expired", label: `انتهى الضمان (${endStr})`, details: `انتهى الضمان بتاريخ ${endStr}` };
         }
         return { state: "active", label: `في الضمان (${dev.warrantyText || 'مفعل'})`, details: dev.warrantyText || '' };
     }
@@ -818,19 +623,16 @@
                 img.onload = () => {
                     const scale = Math.min(1, maxWidth / img.width);
                     const canvas = document.createElement('canvas');
-                    canvas.width = img.width * scale;
-                    canvas.height = img.height * scale;
+                    canvas.width = img.width * scale; canvas.height = img.height * scale;
                     canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
                     resolve(canvas.toDataURL('image/jpeg', quality));
                 };
-                img.onerror = reject;
-                img.src = e.target.result;
+                img.onerror = reject; img.src = e.target.result;
             };
             reader.readAsDataURL(file);
         });
     }
 
-    // ==================== إدخال الأجهزة ====================
     function addDeviceInputRow(containerId = 'devicesContainer') {
         const container = document.getElementById(containerId);
         const nextSerial = peekNextSerial(container.querySelectorAll('.device-input-row').length);
@@ -839,22 +641,10 @@
         row.dataset.photos = "[]";
         row.innerHTML = `
             <div class="form-grid">
-                <div class="input-group">
-                    <label>السيريال التسلسلي (تلقائي وفريد)</label>
-                    <div class="serial-preview-box">${nextSerial}</div>
-                </div>
-                <div class="input-group">
-                    <label>نوع الجهاز (اكتبه بنفسك) *</label>
-                    <input type="text" class="dev-type" placeholder="مثال: شاشة أندرويد 10 بوصة / كاسيت...">
-                </div>
-                <div class="input-group">
-                    <label>عطل الجهاز *</label>
-                    <input type="text" class="dev-fault" placeholder="مثال: لا يعمل / شاشة سوداء">
-                </div>
-                <div class="input-group">
-                    <label>حالة الجهاز عند الاستلام *</label>
-                    <input type="text" class="dev-notes" placeholder="مثال: خدوش بالظهر / بدون كابل">
-                </div>
+                <div class="input-group"><label>السيريال التسلسلي (تلقائي وفريد)</label><div class="serial-preview-box">${nextSerial}</div></div>
+                <div class="input-group"><label>نوع الجهاز (اكتبه بنفسك) *</label><input type="text" class="dev-type" placeholder="مثال: شاشة أندرويد 10 بوصة / كاسيت..."></div>
+                <div class="input-group"><label>عطل الجهاز *</label><input type="text" class="dev-fault" placeholder="مثال: لا يعمل / شاشة سوداء"></div>
+                <div class="input-group"><label>حالة الجهاز عند الاستلام *</label><input type="text" class="dev-notes" placeholder="مثال: خدوش بالظهر / بدون كابل"></div>
             </div>
             <div style="margin-top:6px;">
                 <label style="font-size:12.5px; color:#cbd5e1; font-weight:600; display:block; margin-bottom:4px;">صور الجهاز عند الاستلام (وش وظهر)</label>
@@ -865,24 +655,21 @@
                     <span style="font-size:11.5px; color:#64748b; margin-right:auto;">اضغط + لتصوير الجهاز</span>
                 </div>
             </div>
-            <div style="text-align:left; margin-top:10px;">
-                <button type="button" class="btn btn-danger btn-sm" onclick="removeDeviceRow(this)"><i class="fa-solid fa-trash"></i> حذف هذا الجهاز</button>
-            </div>
+            <div style="text-align:left; margin-top:10px;"><button type="button" class="btn btn-danger btn-sm" onclick="removeDeviceRow(this)"><i class="fa-solid fa-trash"></i> حذف هذا الجهاز</button></div>
         `;
         container.appendChild(row);
         refreshSerialPreviews(containerId);
     }
 
     function removeDeviceRow(btn) {
-        const container = btn.closest('.device-input-card').parentElement;
+        const c = btn.closest('.device-input-card').parentElement;
         btn.closest('.device-input-row').remove();
-        refreshSerialPreviews(container.id);
+        refreshSerialPreviews(c.id);
     }
-
     function refreshSerialPreviews(containerId = 'devicesContainer') {
-        const container = document.getElementById(containerId);
-        if (!container) return;
-        container.querySelectorAll('.device-input-row').forEach((r, idx) => {
+        const c = document.getElementById(containerId);
+        if (!c) return;
+        c.querySelectorAll('.device-input-row').forEach((r, idx) => {
             const box = r.querySelector('.serial-preview-box');
             if (box) box.innerText = peekNextSerial(idx);
         });
@@ -925,35 +712,23 @@
     }
 
     function buildDeviceObjectFromRow(row, nowStr) {
+        const notes = row.querySelector('.dev-notes').value.trim() || "سليم ظاهرياً";
         return {
             serial: generateUniqueSerial(),
             type: row.querySelector('.dev-type').value.trim(),
             fault: row.querySelector('.dev-fault').value.trim(),
-            conditionAtIntake: row.querySelector('.dev-notes').value.trim() || "سليم ظاهرياً",
+            conditionAtIntake: notes,
             photos: JSON.parse(row.dataset.photos || "[]"),
-            status: "قيد الانتظار",
-            cost: 0,
-            costDescription: "",
-            customerApproved: null,
-            approvalTime: null,
-            warrantyActive: false,
-            warrantyText: "",
-            warrantyDays: 0,
-            warrantyStartTs: null,
-            warrantyDate: null,
-            warrantyEndDate: null,
-            isPaid: false,
-            entryDate: nowStr,
-            repairDate: null,
-            repairNotes: "",
-            exitDate: null,
-            createdBy: currentUser.name,
-            createdAt: nowStr,
-            timeline: [{ status: `دخول الجهاز للمركز (حالة الاستلام: ${row.querySelector('.dev-notes').value.trim() || 'سليم'})`, time: nowStr, by: currentUser.name }]
+            status: "قيد الانتظار", cost: 0, costDescription: "",
+            customerApproved: null, approvalTime: null,
+            warrantyActive: false, warrantyText: "", warrantyDays: 0,
+            warrantyStartTs: null, warrantyDate: null, warrantyEndDate: null,
+            isPaid: false, entryDate: nowStr, repairDate: null, repairNotes: "", exitDate: null,
+            createdBy: currentUser.name, createdAt: nowStr,
+            timeline: [{ status: `دخول الجهاز للمركز (حالة الاستلام: ${notes})`, time: nowStr, by: currentUser.name }]
         };
     }
 
-    // ==================== حفظ عميل جديد ====================
     async function saveNewCustomerWithDevices() {
         const name = document.getElementById('custName').value.trim();
         const phone = document.getElementById('custPhone').value.trim();
@@ -961,87 +736,58 @@
         const rows = document.querySelectorAll('#devicesContainer .device-input-row');
         if (!rows.length) return alert("يرجى إضافة جهاز واحد على الأقل!");
         for (let i = 0; i < rows.length; i++) {
-            if (!rows[i].querySelector('.dev-type').value.trim() || !rows[i].querySelector('.dev-fault').value.trim()) {
+            if (!rows[i].querySelector('.dev-type').value.trim() || !rows[i].querySelector('.dev-fault').value.trim())
                 return alert(`يرجى استكمال نوع وعطل الجهاز رقم ${i + 1}!`);
-            }
         }
 
         let customer = customers.find(c => c.phone === phone);
         if (!customer) {
-            customer = {
-                id: Date.now(),
-                trackToken: generateCustomerToken(),
-                name: name,
-                phone: phone,
-                createdAt: new Date().toLocaleString('ar-EG'),
-                createdBy: currentUser.name,
-                devices: []
-            };
+            customer = { id: Date.now(), trackToken: generateCustomerToken(), name, phone, createdAt: new Date().toLocaleString('ar-EG'), createdBy: currentUser.name, devices: [] };
             customers.push(customer);
-        } else {
-            customer.name = name;
-        }
+        } else customer.name = name;
 
         const nowStr = new Date().toLocaleString('ar-EG');
         const addedSerials = [];
-        rows.forEach(row => {
-            const devObj = buildDeviceObjectFromRow(row, nowStr);
-            customer.devices.push(devObj);
-            addedSerials.push(devObj.serial);
-        });
+        rows.forEach(row => { const d = buildDeviceObjectFromRow(row, nowStr); customer.devices.push(d); addedSerials.push(d.serial); });
 
         saveDataToStorage();
-        await saveCustomerToCloud(customer);
+        if (window.MarkazSyncWA) await window.MarkazSyncWA.uploadCustomerCloud(customer);
 
         document.getElementById('custName').value = '';
         document.getElementById('custPhone').value = '';
         document.getElementById('devicesContainer').innerHTML = '';
         addDeviceInputRow('devicesContainer');
-        renderCustomersList();
-        renderBalance();
-
+        renderCustomersList(); renderBalance();
         autoOpenCustomerWelcomeWhatsApp(customer, addedSerials);
     }
 
-    // ==================== إضافة أجهزة لنفس العميل ====================
     function openAddDevicesModalForCustomer(phone) {
-        const cust = findCustomer(phone);
-        if (!cust) return;
+        const cust = findCustomer(phone); if (!cust) return;
         document.getElementById('addDevCustPhone').value = cust.phone;
         document.getElementById('addDevCustName').innerText = `${cust.name} (${cust.phone})`;
         const container = document.getElementById('modalDevicesContainer');
-        container.innerHTML = '';
-        addDeviceInputRow('modalDevicesContainer');
+        container.innerHTML = ''; addDeviceInputRow('modalDevicesContainer');
         document.getElementById('addDevicesModal').classList.remove('hidden');
     }
     function closeAddDevicesModal() { document.getElementById('addDevicesModal').classList.add('hidden'); }
 
     async function saveAdditionalDevicesToCustomer() {
         const phone = document.getElementById('addDevCustPhone').value;
-        const cust = findCustomer(phone);
-        if (!cust) return;
+        const cust = findCustomer(phone); if (!cust) return;
         const rows = document.querySelectorAll('#modalDevicesContainer .device-input-row');
         if (!rows.length) return alert("أضف جهازاً واحداً على الأقل!");
         for (let i = 0; i < rows.length; i++) {
-            if (!rows[i].querySelector('.dev-type').value.trim() || !rows[i].querySelector('.dev-fault').value.trim()) {
-                return alert(`يرجى استكمال نوع وعطل الجهاز رقم ${i + 1}!`);
-            }
+            if (!rows[i].querySelector('.dev-type').value.trim() || !rows[i].querySelector('.dev-fault').value.trim())
+                return alert(`استكمل بيانات الجهاز رقم ${i + 1}!`);
         }
-
         const nowStr = new Date().toLocaleString('ar-EG');
         const addedSerials = [];
-        rows.forEach(row => {
-            const devObj = buildDeviceObjectFromRow(row, nowStr);
-            cust.devices.push(devObj);
-            addedSerials.push(devObj.serial);
-        });
-
+        rows.forEach(row => { const d = buildDeviceObjectFromRow(row, nowStr); cust.devices.push(d); addedSerials.push(d.serial); });
         saveDataToStorage();
-        await saveCustomerToCloud(cust);
+        if (window.MarkazSyncWA) await window.MarkazSyncWA.uploadCustomerCloud(cust);
         closeAddDevicesModal();
         activeCustomerPhone = cust.phone;
-        renderCustomersList();
-        renderBalance();
+        renderCustomersList(); renderBalance();
         autoOpenCustomerWelcomeWhatsApp(cust, addedSerials);
     }
 
@@ -1050,7 +796,6 @@
         catch (e) { alert("مساحة التخزين ممتلئة!"); }
     }
 
-    // ==================== العملاء وتفاصيلهم ====================
     function getStatusBadgeClass(status) {
         if (status.includes("انتظار")) return "b-wait";
         if (status.includes("قيد الإصلاح")) return "b-repair";
@@ -1066,29 +811,14 @@
         const listView = document.getElementById('customersListView');
         const detailView = document.getElementById('customerDetailView');
         if (!listView || !detailView) return;
-
         if (activeCustomerPhone) {
-            listView.classList.add('hidden');
-            detailView.classList.remove('hidden');
-            renderCustomerDetail(activeCustomerPhone);
-            return;
+            listView.classList.add('hidden'); detailView.classList.remove('hidden');
+            renderCustomerDetail(activeCustomerPhone); return;
         }
-
-        listView.classList.remove('hidden');
-        detailView.classList.add('hidden');
+        listView.classList.remove('hidden'); detailView.classList.add('hidden');
         listView.innerHTML = '';
-
-        const matched = customers.filter(cust => !query ||
-            cust.name.toLowerCase().includes(query) || cust.phone.includes(query) ||
-            (cust.trackToken || "").toLowerCase().includes(query) ||
-            cust.devices.some(d => d.serial.toLowerCase().includes(query) || d.type.toLowerCase().includes(query) || d.fault.toLowerCase().includes(query))
-        );
-
-        if (!matched.length) {
-            listView.innerHTML = `<div class="card" style="text-align:center; color:#64748b;">لا يوجد عملاء مطابقون للبحث.</div>`;
-            return;
-        }
-
+        const matched = customers.filter(cust => !query || cust.name.toLowerCase().includes(query) || cust.phone.includes(query) || (cust.trackToken || "").toLowerCase().includes(query) || cust.devices.some(d => d.serial.toLowerCase().includes(query) || d.type.toLowerCase().includes(query) || d.fault.toLowerCase().includes(query)));
+        if (!matched.length) { listView.innerHTML = `<div class="card" style="text-align:center; color:#64748b;">لا يوجد عملاء مطابقون للبحث.</div>`; return; }
         matched.forEach(cust => {
             const activeCount = cust.devices.filter(d => d.status !== "تم الاستلام").length;
             const row = document.createElement('div');
@@ -1104,29 +834,18 @@
                     <button class="btn btn-gold btn-sm" onclick="openAddDevicesModalForCustomer('${cust.phone}')"><i class="fa-solid fa-plus"></i> إضافة جهاز</button>
                     <button class="btn btn-primary btn-sm" onclick="openCustomerDetail('${cust.phone}')"><i class="fa-solid fa-eye"></i> عرض البيانات</button>
                     ${isAdmin() ? `<button class="btn btn-danger btn-sm" onclick="deleteCustomerCompletely('${cust.phone}')"><i class="fa-solid fa-trash"></i> حذف العميل</button>` : ''}
-                </div>
-            `;
+                </div>`;
             listView.appendChild(row);
         });
     }
 
-    function openCustomerDetail(phone) {
-        activeCustomerPhone = phone;
-        expandedDevices = {};
-        renderCustomersList();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-    function closeCustomerDetail() {
-        activeCustomerPhone = null;
-        expandedDevices = {};
-        renderCustomersList();
-    }
+    function openCustomerDetail(phone) { activeCustomerPhone = phone; expandedDevices = {}; renderCustomersList(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    function closeCustomerDetail() { activeCustomerPhone = null; expandedDevices = {}; renderCustomersList(); }
 
     function renderCustomerDetail(phone) {
         const cust = findCustomer(phone);
         const detailView = document.getElementById('customerDetailView');
         if (!cust) return closeCustomerDetail();
-
         detailView.innerHTML = `
             <div class="card">
                 <div class="card-title">
@@ -1145,37 +864,24 @@
                     <button class="btn btn-gold" onclick="openAddDevicesModalForCustomer('${cust.phone}')"><i class="fa-solid fa-plus-circle"></i> إضافة جهاز / أجهزة لنفس العميل</button>
                     <button class="btn btn-success btn-sm" onclick="sendCustomerTrackWhatsApp('${cust.phone}')"><i class="fa-brands fa-whatsapp"></i> إرسال رابط تتبع الأجهزة الحالية</button>
                     <button class="btn btn-muted btn-sm" onclick="copyCustomerTrackLink('${cust.phone}')"><i class="fa-solid fa-link"></i> نسخ رابط العميل</button>
-                    ${isAdmin() ? `
-                    <button class="btn btn-primary btn-sm" onclick="openEditCustomerModal('${cust.phone}')"><i class="fa-solid fa-user-pen"></i> تعديل بيانات العميل</button>
+                    ${isAdmin() ? `<button class="btn btn-primary btn-sm" onclick="openEditCustomerModal('${cust.phone}')"><i class="fa-solid fa-user-pen"></i> تعديل بيانات العميل</button>
                     <button class="btn btn-danger btn-sm" onclick="deleteCustomerCompletely('${cust.phone}')"><i class="fa-solid fa-trash"></i> حذف العميل بالكامل</button>` : ''}
                 </div>
                 <div class="card-title" style="font-size:14.5px;"><span>الأجهزة المسجلة لهذا العميل (${cust.devices.length})</span></div>
                 <div class="devices-list" id="detailDevicesList"></div>
-            </div>
-        `;
+            </div>`;
         const devList = document.getElementById('detailDevicesList');
         cust.devices.forEach(dev => devList.appendChild(createDeviceElement(cust, dev)));
     }
 
-    function toggleDeviceDetails(serial) {
-        expandedDevices[serial] = !expandedDevices[serial];
-        if (activeCustomerPhone) renderCustomerDetail(activeCustomerPhone);
-    }
+    function toggleDeviceDetails(serial) { expandedDevices[serial] = !expandedDevices[serial]; if (activeCustomerPhone) renderCustomerDetail(activeCustomerPhone); }
 
     function createDeviceElement(cust, dev) {
         const el = document.createElement('div');
         el.className = 'device-card';
-        const admin = isAdmin();
-        const wStatus = getWarrantyStatus(dev);
-        const isExpanded = !!expandedDevices[dev.serial];
-
-        const photosHtml = (dev.photos && dev.photos.length)
-            ? `<div class="device-photos-row">` + dev.photos.map(p => `<div class="device-photo-item" onclick="openImageModal('${p}')"><img src="${p}"></div>`).join('') + `</div>` : '';
-
-        const timelineHtml = (dev.timeline || []).slice().reverse().map(t =>
-            `<div class="timeline-item"><strong>${t.status}</strong> — ${t.time} <span style="color:#64748b;">(${t.by})</span></div>`
-        ).join('');
-
+        const admin = isAdmin(), wStatus = getWarrantyStatus(dev), isExpanded = !!expandedDevices[dev.serial];
+        const photosHtml = (dev.photos && dev.photos.length) ? `<div class="device-photos-row">` + dev.photos.map(p => `<div class="device-photo-item" onclick="openImageModal('${p}')"><img src="${p}"></div>`).join('') + `</div>` : '';
+        const timelineHtml = (dev.timeline || []).slice().reverse().map(t => `<div class="timeline-item"><strong>${t.status}</strong> — ${t.time} <span style="color:#64748b;">(${t.by})</span></div>`).join('');
         el.innerHTML = `
             <div class="device-summary-row">
                 <div class="device-summary-main">
@@ -1186,9 +892,7 @@
                     ${dev.warrantyActive ? getWarrantyBadgeHtml(dev) : ''}
                 </div>
                 <div class="device-summary-actions">
-                    <button class="btn btn-primary btn-sm" onclick="toggleDeviceDetails('${dev.serial}')">
-                        <i class="fa-solid ${isExpanded ? 'fa-chevron-up' : 'fa-chevron-down'}"></i> ${isExpanded ? 'إخفاء التفاصيل' : 'عرض التفاصيل'}
-                    </button>
+                    <button class="btn btn-primary btn-sm" onclick="toggleDeviceDetails('${dev.serial}')"><i class="fa-solid ${isExpanded ? 'fa-chevron-up' : 'fa-chevron-down'}"></i> ${isExpanded ? 'إخفاء التفاصيل' : 'عرض التفاصيل'}</button>
                 </div>
             </div>
             <div class="device-details-panel ${isExpanded ? '' : 'hidden'}">
@@ -1219,20 +923,14 @@
                     ${admin ? `<button class="btn btn-muted btn-sm" onclick="printWarrantySticker('${dev.serial}','${dev.type}','${dev.warrantyDate || new Date().toLocaleDateString('ar-EG')}')"><i class="fa-solid fa-print"></i> ستيكر ضمان</button>` : ''}
                     ${admin ? `<button class="btn btn-danger btn-sm" onclick="deleteDeviceFromCustomer('${cust.phone}', '${dev.serial}')"><i class="fa-solid fa-trash"></i> حذف الجهاز</button>` : ''}
                 </div>
-                <div style="margin-top:10px;">
-                    <div style="font-size:12px; color:var(--neon-blue); margin-bottom:4px;">سجل الحركات:</div>
-                    ${timelineHtml}
-                </div>
-            </div>
-        `;
+                <div style="margin-top:10px;"><div style="font-size:12px; color:var(--neon-blue); margin-bottom:4px;">سجل الحركات:</div>${timelineHtml}</div>
+            </div>`;
         return el;
     }
 
-    // ==================== التعديل والحذف ====================
     function openEditCustomerModal(phone) {
         if (!isAdmin()) return alert("للمدير فقط!");
-        const cust = findCustomer(phone);
-        if (!cust) return;
+        const cust = findCustomer(phone); if (!cust) return;
         document.getElementById('editCustOriginalPhone').value = cust.phone;
         document.getElementById('editCustName').value = cust.name;
         document.getElementById('editCustPhone').value = cust.phone;
@@ -1246,58 +944,41 @@
         const newName = document.getElementById('editCustName').value.trim();
         const newPhone = document.getElementById('editCustPhone').value.trim();
         if (!newName || !newPhone) return alert("أدخل الاسم والهاتف!");
-        const cust = findCustomer(oldPhone);
-        if (!cust) return;
+        const cust = findCustomer(oldPhone); if (!cust) return;
         if (newPhone !== oldPhone && customers.some(c => c.phone === newPhone)) return alert("الرقم مسجل لعميل آخر!");
-        cust.name = newName;
-        cust.phone = newPhone;
+        cust.name = newName; cust.phone = newPhone;
         saveDataToStorage();
-        await saveCustomerToCloud(cust);
-        closeEditCustomerModal();
-        activeCustomerPhone = newPhone;
-        renderCustomersList();
-        renderBalance();
-        alert("تم تعديل بيانات العميل بنجاح!");
+        if (window.MarkazSyncWA) await window.MarkazSyncWA.uploadCustomerCloud(cust);
+        closeEditCustomerModal(); activeCustomerPhone = newPhone;
+        renderCustomersList(); renderBalance(); alert("تم التعديل بنجاح!");
     }
 
     async function deleteDeviceFromCustomer(phone, serial) {
         if (!isAdmin()) return alert("للمدير فقط!");
-        const cust = findCustomer(phone);
-        if (!cust) return;
+        const cust = findCustomer(phone); if (!cust) return;
         if (!confirm(`هل أنت متأكد من حذف الجهاز (${serial}) نهائياً؟`)) return;
         cust.devices = cust.devices.filter(d => d.serial !== serial);
         saveDataToStorage();
-        await saveCustomerToCloud(cust);
-        renderCustomersList();
-        renderBalance();
-        alert("تم حذف الجهاز!");
+        if (window.MarkazSyncWA) await window.MarkazSyncWA.uploadCustomerCloud(cust);
+        renderCustomersList(); renderBalance(); alert("تم حذف الجهاز!");
     }
 
     function deleteCustomerCompletely(phone) {
         if (!isAdmin()) return alert("للمدير فقط!");
-        const cust = findCustomer(phone);
-        if (!cust) return;
+        const cust = findCustomer(phone); if (!cust) return;
         if (!confirm(`هل أنت متأكد من حذف العميل (${cust.name}) وجميع أجهزته نهائياً؟`)) return;
         customers = customers.filter(c => c.phone !== phone);
         if (activeCustomerPhone === phone) activeCustomerPhone = null;
-        saveDataToStorage();
-        renderCustomersList();
-        renderBalance();
-        alert("تم حذف العميل!");
+        saveDataToStorage(); renderCustomersList(); renderBalance(); alert("تم حذف العميل!");
     }
 
     function findCustomer(phone) { return customers.find(c => c.phone === phone); }
-    function findDevice(phone, serial) {
-        const c = findCustomer(phone);
-        return c ? c.devices.find(d => d.serial === serial) : null;
-    }
+    function findDevice(phone, serial) { const c = findCustomer(phone); return c ? c.devices.find(d => d.serial === serial) : null; }
     function findCustomerByTrack(trackVal, approveSerial) {
         if (trackVal) {
-            const val = trackVal.trim().toLowerCase();
-            let cust = customers.find(c => (c.trackToken || "").toLowerCase() === val);
-            if (cust) return cust;
-            cust = customers.find(c => c.phone === val);
-            if (cust) return cust;
+            const v = trackVal.trim().toLowerCase();
+            let c = customers.find(x => (x.trackToken || "").toLowerCase() === v) || customers.find(x => x.phone === v);
+            if (c) return c;
         }
         if (approveSerial) {
             const s = approveSerial.trim().toLowerCase();
@@ -1306,11 +987,9 @@
         return null;
     }
 
-    // ==================== التكلفة والإصلاح ====================
     function openCostModal(phone, serial) {
         if (!isAdmin()) return alert("للمدير فقط");
-        const dev = findDevice(phone, serial);
-        if (!dev) return;
+        const dev = findDevice(phone, serial); if (!dev) return;
         document.getElementById('modalPhone').value = phone;
         document.getElementById('modalSerial').value = serial;
         document.getElementById('modalCostDesc').value = dev.costDescription || '';
@@ -1321,27 +1000,17 @@
 
     async function confirmCostAndSendApproval() {
         if (!isAdmin()) return alert("للمدير فقط");
-        const phone = document.getElementById('modalPhone').value;
-        const serial = document.getElementById('modalSerial').value;
-        const desc = document.getElementById('modalCostDesc').value.trim();
-        const amount = parseFloat(document.getElementById('modalCostAmount').value);
-        if (!desc || isNaN(amount) || amount <= 0) return alert("أدخل تفاصيل العطل والتكلفة بشكل صحيح!");
-        const dev = findDevice(phone, serial);
-        const cust = findCustomer(phone);
+        const phone = document.getElementById('modalPhone').value, serial = document.getElementById('modalSerial').value;
+        const desc = document.getElementById('modalCostDesc').value.trim(), amount = parseFloat(document.getElementById('modalCostAmount').value);
+        if (!desc || isNaN(amount) || amount <= 0) return alert("أدخل تفاصيل العطل والتكلفة!");
+        const dev = findDevice(phone, serial), cust = findCustomer(phone);
         if (!dev || !cust) return;
-
-        dev.costDescription = desc;
-        dev.cost = amount;
-        dev.customerApproved = null;
-        dev.approvalTime = null;
+        dev.costDescription = desc; dev.cost = amount; dev.customerApproved = null; dev.approvalTime = null;
         dev.status = "واقف على تكلفة وموافقة";
         dev.timeline.push({ status: `تحديد تكلفة: ${amount} ج.م (${desc})`, time: new Date().toLocaleString('ar-EG'), by: currentUser.name });
-
         saveDataToStorage();
-        await saveCustomerToCloud(cust);
-        closeCostModal();
-        renderCustomersList();
-        renderBalance();
+        if (window.MarkazSyncWA) await window.MarkazSyncWA.uploadCustomerCloud(cust);
+        closeCostModal(); renderCustomersList(); renderBalance();
         sendCostWhatsApp(phone, serial);
     }
 
@@ -1353,8 +1022,7 @@
 
     function openRepairModal(phone, serial, selectEl) {
         if (!isAdmin()) { selectEl.value = findDevice(phone, serial)?.status || "قيد الانتظار"; return; }
-        const dev = findDevice(phone, serial);
-        if (!dev) return;
+        const dev = findDevice(phone, serial); if (!dev) return;
         document.getElementById('repairPhone').value = phone;
         document.getElementById('repairSerial').value = serial;
         document.getElementById('repairWarrantyText').value = dev.warrantyText || "ضمان 3 شهور";
@@ -1364,163 +1032,123 @@
     }
     function setRepairWarranty(txt) {
         document.getElementById('repairWarrantyText').value = txt;
-        const map = { 'ضمان أسبوع': 7, 'ضمان 3 شهور': 90, 'ضمان 6 شهور': 180, 'ضمان سنة': 365 };
-        if (map[txt]) document.getElementById('repairWarrantyDays').value = map[txt];
+        const m = { 'ضمان أسبوع': 7, 'ضمان 3 شهور': 90, 'ضمان 6 شهور': 180, 'ضمان سنة': 365 };
+        if (m[txt]) document.getElementById('repairWarrantyDays').value = m[txt];
     }
     function closeRepairModal() { document.getElementById('repairModal').classList.add('hidden'); renderCustomersList(); }
 
     async function confirmRepairAndSendWhatsApp() {
         if (!isAdmin()) return alert("للمدير فقط");
-        const phone = document.getElementById('repairPhone').value;
-        const serial = document.getElementById('repairSerial').value;
+        const phone = document.getElementById('repairPhone').value, serial = document.getElementById('repairSerial').value;
         const warrantyText = document.getElementById('repairWarrantyText').value.trim();
         const explicitDays = parseInt(document.getElementById('repairWarrantyDays').value, 10) || 0;
         const repairNotes = document.getElementById('repairNotes').value.trim();
         if (!warrantyText) return alert("اكتب تفاصيل الضمان!");
-
-        const dev = findDevice(phone, serial);
-        const cust = findCustomer(phone);
+        const dev = findDevice(phone, serial), cust = findCustomer(phone);
         if (!dev || !cust) return;
-
-        const nowTs = Date.now();
-        const nowStr = new Date(nowTs).toLocaleString('ar-EG');
+        const nowTs = Date.now(), nowStr = new Date(nowTs).toLocaleString('ar-EG');
         const warrantyDays = parseWarrantyToDays(warrantyText, explicitDays);
-        const endDateStr = new Date(nowTs + warrantyDays * 24 * 60 * 60 * 1000).toLocaleDateString('ar-EG');
+        const endDateStr = new Date(nowTs + warrantyDays * 86400000).toLocaleDateString('ar-EG');
 
-        dev.status = "تم الإصلاح";
-        dev.repairDate = nowStr;
-        dev.warrantyActive = true;
-        dev.warrantyText = warrantyText;
-        dev.warrantyDays = warrantyDays;
-        dev.warrantyStartTs = nowTs;
-        dev.warrantyDate = new Date(nowTs).toLocaleDateString('ar-EG');
-        dev.warrantyEndDate = endDateStr;
+        dev.status = "تم الإصلاح"; dev.repairDate = nowStr;
+        dev.warrantyActive = true; dev.warrantyText = warrantyText; dev.warrantyDays = warrantyDays;
+        dev.warrantyStartTs = nowTs; dev.warrantyDate = new Date(nowTs).toLocaleDateString('ar-EG'); dev.warrantyEndDate = endDateStr;
         dev.repairNotes = repairNotes;
         dev.timeline.push({ status: `تم الإصلاح - الضمان: ${warrantyText} (حتى ${endDateStr})`, time: nowStr, by: currentUser.name });
 
         saveDataToStorage();
-        await saveCustomerToCloud(cust);
-        closeRepairModal();
-        renderCustomersList();
-        renderBalance();
+        if (window.MarkazSyncWA) await window.MarkazSyncWA.uploadCustomerCloud(cust);
+        closeRepairModal(); renderCustomersList(); renderBalance();
 
         const trackUrl = buildShortTrackLink(cust);
-        const body = `السلام عليكم ورحمة الله وبركاته أ/ *${cust.name}* 🌟\nيسعدنا إبلاغكم بأنه تم الانتهاء من إصلاح جهازكم بنجاح ✅\n📌 *بيانات الجهاز:*\n🔹 *التسلسل:* ${dev.serial} - 🔹 *النوع:* ${dev.type}\n🔹 *العطل والإصلاح:* ${dev.fault}${dev.costDescription ? ' - ' + dev.costDescription : ''}\n${repairNotes ? `🔹 *ملاحظات:* ${repairNotes}\n` : ''}🛡️ *الضمان:* ${warrantyText} (حتى ${endDateStr})\n🕒 *تاريخ الإصلاح:* ${nowStr}\n🔗 *رابط المتابعة:*\n${trackUrl}\nنتشرف بزيارتكم للاستلام 🌹`;
-        window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(buildFormattedMessage(body))}`, '_blank');
+        if (window.MarkazSyncWA) {
+            const msg = window.MarkazSyncWA.Messages.repairDone(cust, dev, warrantyText, endDateStr, repairNotes, trackUrl);
+            window.MarkazSyncWA.openWhatsApp(cust.phone, msg);
+        }
     }
 
     async function updateDeviceStatusDirect(phone, serial, newStatus) {
         if (!isAdmin()) { alert("للمدير فقط"); renderCustomersList(); return; }
-        const dev = findDevice(phone, serial);
-        const cust = findCustomer(phone);
+        const dev = findDevice(phone, serial), cust = findCustomer(phone);
         if (!dev || !cust) return;
-
         const nowStr = new Date().toLocaleString('ar-EG');
         dev.status = newStatus;
         dev.timeline.push({ status: newStatus, time: nowStr, by: currentUser.name });
-
-        if (newStatus === "تم الاستلام") {
-            dev.exitDate = nowStr;
-            dev.isPaid = true;
-            saveDataToStorage();
-            await saveCustomerToCloud(cust);
-            renderCustomersList();
-            renderBalance();
-
-            const trackUrl = buildShortTrackLink(cust);
-            const body = `السلام عليكم ورحمة الله وبركاته أ/ *${cust.name}* 🌟\nنشكركم على ثقتكم الغالية بنا 🤝\nتم تسليم واستلام جهازكم بالكامل:\n🔹 *التسلسل:* ${dev.serial} - 🔹 *النوع:* ${dev.type}\n🕒 *وقت الاستلام:* ${nowStr}\n💰 *التكلفة:* ${dev.cost > 0 ? dev.cost + ' ج.م' : 'حسب الاتفاق'}\n${dev.warrantyActive ? `🛡️ *الضمان:* ${dev.warrantyText} (حتى ${dev.warrantyEndDate || '-'})\n` : ''}🔗 *رابط المتابعة:*\n${trackUrl}\nنتمنى لكم السلامة 🚗✨`;
-            window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(buildFormattedMessage(body))}`, '_blank');
-            return;
-        }
+        if (newStatus === "تم الاستلام") { dev.exitDate = nowStr; dev.isPaid = true; }
 
         saveDataToStorage();
-        await saveCustomerToCloud(cust);
-        renderCustomersList();
-        renderBalance();
+        if (window.MarkazSyncWA) await window.MarkazSyncWA.uploadCustomerCloud(cust);
+        renderCustomersList(); renderBalance();
+
+        if (newStatus === "تم الاستلام" && window.MarkazSyncWA) {
+            const trackUrl = buildShortTrackLink(cust);
+            const msg = window.MarkazSyncWA.Messages.delivered(cust, dev, trackUrl);
+            window.MarkazSyncWA.openWhatsApp(cust.phone, msg);
+        }
     }
 
-    // ==================== الواتساب ====================
-    function formatWhatsAppPhone(phone) {
-        let p = phone.replace(/\D/g, '');
-        if (p.startsWith('0')) p = '2' + p;
-        return p;
+    // ==================== بناء الروابط وإرسال الواتساب ====================
+    function buildShortTrackLink(cust, approveSerial = null) {
+        if (window.MarkazSyncWA) return window.MarkazSyncWA.buildCustomerLink(SITE_URL, cust, approveSerial);
+        const base = SITE_URL.split('?')[0];
+        return `${base}?track=${encodeURIComponent(cust.trackToken)}` + (approveSerial ? `&approve=${encodeURIComponent(approveSerial)}` : '');
     }
 
     async function autoOpenCustomerWelcomeWhatsApp(cust, serials) {
-        await saveCustomerToCloud(cust);
+        if (!window.MarkazSyncWA) return;
+        await window.MarkazSyncWA.uploadCustomerCloud(cust);
         const trackUrl = buildShortTrackLink(cust);
         const newDevs = cust.devices.filter(d => serials.includes(d.serial));
-        const devLines = newDevs.map(d =>
-            `• جهاز: *${d.type}* - 🔹 سيريال: ${d.serial} - 🔹 العطل: ${d.fault} - 🔹 حالة الاستلام: ${d.conditionAtIntake}`
-        ).join('\n');
-
-        const body = `السلام عليكم ورحمة الله وبركاته أ/ *${cust.name}* 🌟\nأهلاً وسهلاً بكم في *مركز المهندس للصيانة لإلكترونيات السيارات* 🛠️\nيسعدنا استلام أجهزتكم وبدء فحصها بعناية فائقة.\n📋 *الأجهزة المستلمة:*\n${devLines}\n🔗 *رابط المتابعة الموحد:*\n${trackUrl}\n💡 يعرض الرابط الأجهزة الحالية قيد الصيانة تلقائياً.`;
-        window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(buildFormattedMessage(body))}`, '_blank');
+        const msg = window.MarkazSyncWA.Messages.welcome(cust, newDevs, trackUrl);
+        window.MarkazSyncWA.openWhatsApp(cust.phone, msg);
     }
 
     async function sendCustomerTrackWhatsApp(phone) {
-        const cust = findCustomer(phone);
-        if (!cust) return;
-        await saveCustomerToCloud(cust);
+        const cust = findCustomer(phone); if (!cust || !window.MarkazSyncWA) return;
+        await window.MarkazSyncWA.uploadCustomerCloud(cust);
         const trackUrl = buildShortTrackLink(cust);
         const activeDevs = cust.devices.filter(d => d.status !== "تم الاستلام");
-        const devLines = activeDevs.length ? activeDevs.map(d => `• *${d.type}* (${d.serial}) — ${d.status}`).join('\n') : 'لا توجد أجهزة حالية.';
-        const body = `السلام عليكم ورحمة الله وبركاته أ/ *${cust.name}* 🌟\nهذا رابط المتابعة الموحد لأجهزتكم الحالية:\n🔗 ${trackUrl}\n📋 *الأجهزة:*\n${devLines}\nيمكنكم الدخول في أي وقت لمعرفة الحالة والموافقة على التكلفة والضمان.`;
-        window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(buildFormattedMessage(body))}`, '_blank');
+        const msg = window.MarkazSyncWA.Messages.trackList(cust, activeDevs, trackUrl);
+        window.MarkazSyncWA.openWhatsApp(cust.phone, msg);
     }
 
     async function sendTrackingWhatsApp(phone, serial) {
-        const cust = findCustomer(phone);
-        if (!cust) return;
-        await saveCustomerToCloud(cust);
-        const trackUrl = buildShortTrackLink(cust);
+        const cust = findCustomer(phone); if (!cust || !window.MarkazSyncWA) return;
+        await window.MarkazSyncWA.uploadCustomerCloud(cust);
         const dev = cust.devices.find(d => d.serial === serial);
+        const trackUrl = buildShortTrackLink(cust);
         const w = dev ? getWarrantyStatus(dev) : null;
-        const body = `السلام عليكم ورحمة الله وبركاته أ/ *${cust.name}* 🌟\nتحديث بخصوص جهازكم:\n🔹 *التسلسل:* ${serial} | *النوع:* ${dev ? dev.type : '-'}\n🔹 *العطل:* ${dev ? dev.fault : '-'} | *الحالة:* ${dev ? dev.status : '-'}\n${w && dev && dev.warrantyActive ? `🛡️ *الضمان:* ${w.details}\n` : ''}🕒 *الوقت:* ${new Date().toLocaleString('ar-EG')}\n🔗 *رابط المتابعة:*\n${trackUrl}`;
-        window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(buildFormattedMessage(body))}`, '_blank');
+        const msg = window.MarkazSyncWA.Messages.statusUpdate(cust, dev, w && dev.warrantyActive ? w.details : "", trackUrl);
+        window.MarkazSyncWA.openWhatsApp(cust.phone, msg);
     }
 
     async function sendCostWhatsApp(phone, serial) {
-        const cust = findCustomer(phone);
-        const dev = findDevice(phone, serial);
+        const cust = findCustomer(phone), dev = findDevice(phone, serial);
         if (!cust || !dev) return;
         if (dev.cost <= 0) return alert("حدد التكلفة أولاً!");
-        await saveCustomerToCloud(cust);
+        if (window.MarkazSyncWA) await window.MarkazSyncWA.uploadCustomerCloud(cust);
         const approveUrl = buildShortTrackLink(cust, dev.serial);
-        const body = `السلام عليكم ورحمة الله وبركاته أ/ *${cust.name}* 🌟\nبعد فحص جهازكم، إليك التكلفة المطلوبة:\n🔹 *التسلسل:* ${dev.serial} - *الجهاز:* ${dev.type}\n🔹 *العطل والقطعة:* ${dev.costDescription}\n💰 *التكلفة:* *${dev.cost} ج.م*\n⚖️ *يرجى الدخول على رابط الموافقة أو الرفض:*\n${approveUrl}\nبمجرد الموافقة نبدأ الإصلاح فوراً 🌹`;
-        window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(buildFormattedMessage(body))}`, '_blank');
+        const msg = window.MarkazSyncWA.Messages.costRequest(cust, dev, approveUrl);
+        window.MarkazSyncWA.openWhatsApp(cust.phone, msg);
     }
 
     async function copyCustomerTrackLink(phone) {
-        const cust = findCustomer(phone);
-        if (!cust) return;
-        await saveCustomerToCloud(cust);
+        const cust = findCustomer(phone); if (!cust) return;
+        if (window.MarkazSyncWA) await window.MarkazSyncWA.uploadCustomerCloud(cust);
         const trackUrl = buildShortTrackLink(cust);
         navigator.clipboard.writeText(trackUrl);
         alert("تم نسخ رابط تتبع العميل (يعمل على أي تليفون):\n" + trackUrl);
     }
 
-    // ==================== ستيكر الضمان ====================
     function printWarrantySticker(serial, deviceType, date) {
         if (!isAdmin()) return alert("للمدير فقط");
         const win = window.open('', '_blank', 'width=400,height=350');
-        win.document.write(`
-            <html dir="rtl"><head><title>ستيكر ضمان</title>
-            <style>body{font-family:Cairo,Arial,sans-serif;text-align:center;padding:12px;border:2px dashed #000;width:260px;margin:auto;}h3{margin:4px 0;font-size:16px;}.sub{font-size:12px;margin-bottom:6px;}</style></head><body>
-            <h3>مركز المهندس للصيانة</h3>
-            <div class="sub">ضمان معتمد - ${deviceType}</div>
-            <div class="sub">التاريخ: ${date}</div>
-            <svg id="barcode"></svg>
-            <div style="font-size:13px;font-weight:bold;margin-top:4px;">${serial}</div>
-            <div style="font-size:11px;">01153796296</div>
-            <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script>
-            <script>JsBarcode("#barcode", "${serial}", {width:1.5, height:45, displayValue:false}); setTimeout(()=>window.print(), 300);<\/script>
-            </body></html>`);
+        win.document.write(`<html dir="rtl"><head><title>ستيكر ضمان</title><style>body{font-family:Cairo,Arial,sans-serif;text-align:center;padding:12px;border:2px dashed #000;width:260px;margin:auto;}h3{margin:4px 0;font-size:16px;}.sub{font-size:12px;margin-bottom:6px;}</style></head><body><h3>مركز المهندس للصيانة</h3><div class="sub">ضمان معتمد - ${deviceType}</div><div class="sub">التاريخ: ${date}</div><svg id="barcode"></svg><div style="font-size:13px;font-weight:bold;margin-top:4px;">${serial}</div><div style="font-size:11px;">01153796296</div><script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script><script>JsBarcode("#barcode", "${serial}", {width:1.5, height:45, displayValue:false}); setTimeout(()=>window.print(), 300);<\/script></body></html>`);
         win.document.close();
     }
 
-    // ==================== واجهة العميل العامة (تعمل على أي موبايل) ====================
-    async function showCustomerTracking(trackVal, approveSerial) {
+    // ==================== واجهة العميل للتتبع (سحابة + رمز مختصر + محلي) ====================
+    async function showCustomerTracking(trackVal, approveSerial, tinyCode) {
         document.getElementById('loginScreen').classList.add('hidden');
         document.getElementById('mainApp').classList.add('hidden');
         document.getElementById('customerView').classList.remove('hidden');
@@ -1529,8 +1157,14 @@
         content.innerHTML = `<div style="text-align:center; padding:20px; color:var(--neon-blue);"><i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل بيانات جهازك...</div>`;
 
         let cust = findCustomerByTrack(trackVal, approveSerial);
-        if (!cust && trackVal) {
-            cust = await getCustomerFromCloud(trackVal);
+        if (!cust && window.MarkazSyncWA) {
+            cust = await window.MarkazSyncWA.downloadCustomerCloud(trackVal);
+        }
+        if (!cust && tinyCode && window.MarkazSyncWA) {
+            cust = window.MarkazSyncWA.decodeTinyPayload(tinyCode);
+        }
+        if (!cust && trackVal && window.MarkazSyncWA) {
+            cust = window.MarkazSyncWA.decodeTinyPayload(trackVal);
         }
 
         if (!cust) {
@@ -1540,88 +1174,43 @@
 
         const visibleDevices = (cust.devices || []).filter(d => d.status !== "تم الاستلام");
         if (visibleDevices.length === 0) {
-            content.innerHTML = `
-                <div style="text-align:center; padding:20px;">
-                    <div class="serial-badge" style="font-size:15px; padding:5px 14px; margin-bottom:10px;">كود تتبع العميل: ${cust.trackToken}</div>
-                    <div style="font-size:15px; font-weight:700; color:var(--success); margin-top:10px;"><i class="fa-solid fa-circle-check"></i> تم استلام جميع أجهزتكم بالكامل ولا توجد أجهزة حالية.</div>
-                    <div style="margin-top:15px; font-size:12px;">
-                        <a href="${FACEBOOK_LINK}" target="_blank" style="color:var(--neon-blue); text-decoration:none;"><i class="fa-brands fa-facebook"></i> تابعنا على فيسبوك</a>
-                        <div style="color:#94a3b8; margin-top:5px;">للتواصل: ${WHATSAPP_SENDER}</div>
-                    </div>
-                </div>`;
+            content.innerHTML = `<div style="text-align:center; padding:20px;"><div class="serial-badge" style="font-size:15px; padding:5px 14px; margin-bottom:10px;">كود تتبع العميل: ${cust.trackToken}</div><div style="font-size:15px; font-weight:700; color:var(--success); margin-top:10px;"><i class="fa-solid fa-circle-check"></i> تم استلام جميع أجهزتكم بالكامل ولا توجد أجهزة حالية.</div><div style="margin-top:15px; font-size:12px;"><a href="${FACEBOOK_LINK}" target="_blank" style="color:var(--neon-blue); text-decoration:none;"><i class="fa-brands fa-facebook"></i> تابعنا على فيسبوك</a><div style="color:#94a3b8; margin-top:5px;">للتواصل: ${WHATSAPP_SENDER}</div></div></div>`;
             return;
         }
 
         const devicesHtml = visibleDevices.map(dev => {
             const isTargetApproval = approveSerial && dev.serial.toLowerCase() === approveSerial.toLowerCase();
             const wStatus = getWarrantyStatus(dev);
-
             let approvalHtml = '';
             if (dev.cost > 0) {
                 if (dev.customerApproved === null) {
-                    approvalHtml = `
-                        <div style="background:#1e1b4b; border:1px solid var(--gold); padding:10px; border-radius:8px; margin-top:8px;">
-                            <div style="color:var(--gold); font-weight:700; margin-bottom:4px;"><i class="fa-solid fa-bell"></i> مطلوب موافقتك على تكلفة هذا الجهاز:</div>
-                            <div style="font-size:13px;"><strong>العطل / القطعة:</strong> ${dev.costDescription}</div>
-                            <div style="font-size:15px; font-weight:900; margin:6px 0; color:#fff;">التكلفة: ${dev.cost} ج.م</div>
-                            <div style="display:flex; gap:8px; margin-top:8px;">
-                                <button class="btn btn-success btn-sm" style="flex:1;" onclick="customerApprove('${cust.trackToken}','${dev.serial}', true, '${cust.name}', '${cust.phone}')">موافق على التكلفة</button>
-                                <button class="btn btn-danger btn-sm" style="flex:1;" onclick="customerApprove('${cust.trackToken}','${dev.serial}', false, '${cust.name}', '${cust.phone}')">رفض التكلفة</button>
-                            </div>
-                        </div>`;
+                    approvalHtml = `<div style="background:#1e1b4b; border:1px solid var(--gold); padding:10px; border-radius:8px; margin-top:8px;"><div style="color:var(--gold); font-weight:700; margin-bottom:4px;"><i class="fa-solid fa-bell"></i> مطلوب موافقتك على تكلفة هذا الجهاز:</div><div style="font-size:13px;"><strong>العطل / القطعة:</strong> ${dev.costDescription}</div><div style="font-size:15px; font-weight:900; margin:6px 0; color:#fff;">التكلفة: ${dev.cost} ج.م</div><div style="display:flex; gap:8px; margin-top:8px;"><button class="btn btn-success btn-sm" style="flex:1;" onclick="customerApprove('${cust.trackToken}','${dev.serial}', true, '${cust.name}', '${cust.phone}', ${dev.cost})">موافق على التكلفة</button><button class="btn btn-danger btn-sm" style="flex:1;" onclick="customerApprove('${cust.trackToken}','${dev.serial}', false, '${cust.name}', '${cust.phone}', ${dev.cost})">رفض التكلفة</button></div></div>`;
                 } else if (dev.customerApproved === true) {
                     approvalHtml = `<div style="color:var(--success); font-weight:700; font-size:13px; margin-top:6px;"><i class="fa-solid fa-check-circle"></i> تمت موافقتك على التكلفة (${dev.cost} ج.م)</div>`;
                 } else {
                     approvalHtml = `<div style="color:var(--danger); font-weight:700; font-size:13px; margin-top:6px;"><i class="fa-solid fa-xmark-circle"></i> تم رفض التكلفة</div>`;
                 }
             }
-
-            const photosHtml = (dev.photos && dev.photos.length)
-                ? `<div class="device-photos-row">` + dev.photos.map(p => `<div class="device-photo-item" onclick="openImageModal('${p}')"><img src="${p}"></div>`).join('') + `</div>` : '';
-
-            const timelineHtml = (dev.timeline || []).slice().reverse().map(t =>
-                `<div class="timeline-item"><strong>${t.status}</strong> — ${t.time}</div>`
-            ).join('');
-
-            return `
-                <div class="device-card ${isTargetApproval ? 'highlight-approval' : ''}">
-                    <div class="device-identity-bar">
-                        <span class="serial-badge">رقم الجهاز: ${dev.serial}</span>
-                        <span class="device-type-label">${dev.type}</span>
-                    </div>
-                    <div class="device-head">
-                        <span class="badge ${getStatusBadgeClass(dev.status)}">${dev.status}</span>
-                        ${getWarrantyBadgeHtml(dev)}
-                    </div>
-                    <div class="meta-grid">
-                        <span><strong>العطل:</strong> ${dev.fault}</span>
-                        <span><strong>حالة الاستلام:</strong> ${dev.conditionAtIntake || '-'}</span>
-                        <span><strong>تاريخ الدخول:</strong> ${dev.entryDate || dev.createdAt}</span>
-                        ${dev.repairDate ? `<span><strong>تاريخ الإصلاح:</strong> ${dev.repairDate}</span>` : ''}
-                    </div>
-                    ${photosHtml}
-                    ${approvalHtml}
-                    ${dev.warrantyActive ? `
-                        <div style="margin-top:8px; padding:8px; background:${wStatus.state === 'active' ? 'rgba(34,197,94,0.14)' : 'rgba(239,68,68,0.14)'}; border:1px solid ${wStatus.state === 'active' ? 'var(--success)' : 'var(--danger)'}; border-radius:8px; text-align:center;">
-                            <i class="fa-solid fa-shield-halved" style="color:${wStatus.state === 'active' ? 'var(--success)' : 'var(--danger)'};"></i>
-                            <strong style="color:${wStatus.state === 'active' ? 'var(--success)' : 'var(--danger)'};"> ${wStatus.label}</strong>
-                            <div style="font-size:11.5px;">${wStatus.details}</div>
-                        </div>` : ''}
-                    <div style="margin-top:10px;">
-                        <div style="font-size:11.5px; color:var(--neon-blue); margin-bottom:4px;">مراحل الصيانة:</div>
-                        ${timelineHtml}
-                    </div>
-                </div>`;
+            const photosHtml = (dev.photos && dev.photos.length) ? `<div class="device-photos-row">` + dev.photos.map(p => `<div class="device-photo-item" onclick="openImageModal('${p}')"><img src="${p}"></div>`).join('') + `</div>` : '';
+            const timelineHtml = (dev.timeline || []).slice().reverse().map(t => `<div class="timeline-item"><strong>${t.status}</strong> — ${t.time}</div>`).join('');
+            return `<div class="device-card ${isTargetApproval ? 'highlight-approval' : ''}">
+                <div class="device-identity-bar"><span class="serial-badge">رقم الجهاز: ${dev.serial}</span><span class="device-type-label">${dev.type}</span></div>
+                <div class="device-head"><span class="badge ${getStatusBadgeClass(dev.status)}">${dev.status}</span>${getWarrantyBadgeHtml(dev)}</div>
+                <div class="meta-grid">
+                    <span><strong>العطل:</strong> ${dev.fault}</span>
+                    <span><strong>حالة الاستلام:</strong> ${dev.conditionAtIntake || '-'}</span>
+                    <span><strong>تاريخ الدخول:</strong> ${dev.entryDate || dev.createdAt}</span>
+                    ${dev.repairDate ? `<span><strong>تاريخ الإصلاح:</strong> ${dev.repairDate}</span>` : ''}
+                </div>
+                ${photosHtml}${approvalHtml}
+                ${dev.warrantyActive ? `<div style="margin-top:8px; padding:8px; background:${wStatus.state === 'active' ? 'rgba(34,197,94,0.14)' : 'rgba(239,68,68,0.14)'}; border:1px solid ${wStatus.state === 'active' ? 'var(--success)' : 'var(--danger)'}; border-radius:8px; text-align:center;"><i class="fa-solid fa-shield-halved" style="color:${wStatus.state === 'active' ? 'var(--success)' : 'var(--danger)'};"></i><strong style="color:${wStatus.state === 'active' ? 'var(--success)' : 'var(--danger)'};"> ${wStatus.label}</strong><div style="font-size:11.5px;">${wStatus.details}</div></div>` : ''}
+                <div style="margin-top:10px;"><div style="font-size:11.5px; color:var(--neon-blue); margin-bottom:4px;">مراحل الصيانة:</div>${timelineHtml}</div>
+            </div>`;
         }).join('');
 
         content.innerHTML = `
-            <div style="text-align:center; margin-bottom:12px;">
-                <span class="serial-badge" style="font-size:15px; padding:5px 14px;">كود تتبع العميل: ${cust.trackToken}</span>
-            </div>
-            <div style="margin-bottom:12px; font-size:14px;">
-                <div><strong>اسم العميل:</strong> ${cust.name}</div>
-                <div><strong>الأجهزة الحالية قيد المتابعة:</strong> ${visibleDevices.length}</div>
-            </div>
+            <div style="text-align:center; margin-bottom:12px;"><span class="serial-badge" style="font-size:15px; padding:5px 14px;">كود تتبع العميل: ${cust.trackToken}</span></div>
+            <div style="margin-bottom:12px; font-size:14px;"><div><strong>اسم العميل:</strong> ${cust.name}</div><div><strong>الأجهزة الحالية قيد المتابعة:</strong> ${visibleDevices.length}</div></div>
             ${devicesHtml}
             <div style="margin-top:14px; text-align:center; font-size:12px;">
                 <a href="${FACEBOOK_LINK}" target="_blank" style="color:var(--neon-blue); text-decoration:none;"><i class="fa-brands fa-facebook"></i> تابعنا على فيسبوك</a>
@@ -1630,63 +1219,50 @@
             </div>`;
 
         if (approveSerial) {
-            const targetEl = content.querySelector('.highlight-approval');
-            if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            const t = content.querySelector('.highlight-approval');
+            if (t) t.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
     }
 
-    async function customerApprove(trackToken, serial, isApproved, custName, custPhone) {
+    async function customerApprove(trackToken, serial, isApproved, custName, custPhone, cost) {
         for (const c of customers) {
             const d = c.devices.find(x => x.serial === serial);
             if (d) {
                 const nowStr = new Date().toLocaleString('ar-EG');
-                d.customerApproved = isApproved;
-                d.approvalTime = nowStr;
+                d.customerApproved = isApproved; d.approvalTime = nowStr;
                 d.status = isApproved ? "قيد الإصلاح" : "واقف على قطع غيار";
-                d.timeline.push({
-                    status: isApproved ? `موافقة العميل على التكلفة (${d.cost} ج.م)` : `رفض العميل للتكلفة (${d.cost} ج.م)`,
-                    time: nowStr, by: "العميل"
-                });
+                d.timeline.push({ status: isApproved ? `موافقة العميل على التكلفة (${d.cost} ج.م)` : `رفض العميل للتكلفة (${d.cost} ج.م)`, time: nowStr, by: "العميل" });
                 saveDataToStorage();
-                await saveCustomerToCloud(c);
+                if (window.MarkazSyncWA) await window.MarkazSyncWA.uploadCustomerCloud(c);
                 showCustomerTracking(c.trackToken, serial);
-
-                const adminMsg = `🔔 *إشعار فوري*\n${isApproved ? '✅ *موافقة عميل على التكلفة*' : '❌ *رفض عميل للتكلفة*'}\n👤 *العميل:* ${c.name} - 📱 ${c.phone}\n🔹 *السيريال:* ${d.serial} - ${d.type}\n💰 *التكلفة:* ${d.cost} ج.م\n🕒 ${nowStr}`;
-                window.open(`https://wa.me/${formatWhatsAppPhone(ADMIN_PHONE)}?text=${encodeURIComponent(adminMsg)}`, '_blank');
+                const adminMsg = window.MarkazSyncWA.Messages.adminApproval(c.name, c.phone, d.serial, d.type, d.costDescription, d.cost, isApproved);
+                window.MarkazSyncWA.openWhatsApp(ADMIN_PHONE, adminMsg);
                 return;
             }
         }
-        const nowStr = new Date().toLocaleString('ar-EG');
-        const adminMsg = `🔔 *إشعار فوري*\n${isApproved ? '✅ *موافقة عميل*' : '❌ *رفض عميل*'}\n👤 *العميل:* ${custName || '-'} - 📱 ${custPhone || '-'}\n🔹 *السيريال:* ${serial}\n🕒 ${nowStr}`;
-        window.open(`https://wa.me/${formatWhatsAppPhone(ADMIN_PHONE)}?text=${encodeURIComponent(adminMsg)}`, '_blank');
-        alert(isApproved ? "تم تسجيل موافقتك!" : "تم تسجيل الرفض!");
+        const adminMsg = window.MarkazSyncWA.Messages.adminApproval(custName || "-", custPhone || "-", serial, "-", "-", cost || 0, isApproved);
+        window.MarkazSyncWA.openWhatsApp(ADMIN_PHONE, adminMsg);
+        alert(isApproved ? "تم تسجيل موافقتك وسيتم إبلاغ المركز فوراً!" : "تم تسجيل الرفض!");
     }
 
     // ==================== الموظفين والرصيد والنسخ ====================
     function addStaffAccount() {
         if (!isAdmin()) return;
-        const u = document.getElementById('newStaffUser').value.trim();
-        const p = document.getElementById('newStaffPass').value.trim();
+        const u = document.getElementById('newStaffUser').value.trim(), p = document.getElementById('newStaffPass').value.trim();
         if (!u || !p) return alert("أدخل البيانات!");
         if (users.find(x => x.username === u)) return alert("موجود مسبقاً!");
         users.push({ username: u, password: p, role: "staff", name: u });
         localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
-        document.getElementById('newStaffUser').value = '';
-        document.getElementById('newStaffPass').value = '';
-        renderStaffList();
-        alert("تم إنشاء حساب الموظف!");
+        document.getElementById('newStaffUser').value = ''; document.getElementById('newStaffPass').value = '';
+        renderStaffList(); alert("تم إنشاء حساب الموظف!");
     }
 
     function renderStaffList() {
-        const tbody = document.getElementById('staffListBody');
-        if (!tbody) return;
+        const tbody = document.getElementById('staffListBody'); if (!tbody) return;
         tbody.innerHTML = '';
         users.forEach(u => {
             const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td data-label="اسم المستخدم">${u.username}</td>
-                <td data-label="الصلاحية">${u.name} — ${u.role === 'admin' ? 'مدير عام' : 'موظف (تسجيل فقط)'}</td>
-                <td data-label="إجراء">${u.role !== 'admin' ? `<button class="btn btn-danger btn-sm" onclick="deleteStaff('${u.username}')">حذف</button>` : 'غير قابل للحذف'}</td>`;
+            tr.innerHTML = `<td data-label="اسم المستخدم">${u.username}</td><td data-label="الصلاحية">${u.name} — ${u.role === 'admin' ? 'مدير عام' : 'موظف (تسجيل فقط)'}</td><td data-label="إجراء">${u.role !== 'admin' ? `<button class="btn btn-danger btn-sm" onclick="deleteStaff('${u.username}')">حذف</button>` : 'غير قابل للحذف'}</td>`;
             tbody.appendChild(tr);
         });
     }
@@ -1699,21 +1275,13 @@
     }
 
     function renderBalance() {
-        const tbody = document.getElementById('balanceTableBody');
-        const totalEl = document.getElementById('totalBalanceDisplay');
+        const tbody = document.getElementById('balanceTableBody'), totalEl = document.getElementById('totalBalanceDisplay');
         if (!tbody) return;
-        let total = 0;
-        tbody.innerHTML = '';
+        let total = 0; tbody.innerHTML = '';
         customers.forEach(c => c.devices.forEach(d => {
             if (d.isPaid && d.cost > 0) total += d.cost;
             const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td data-label="العميل">${c.name} (${c.phone})</td>
-                <td data-label="الجهاز / التسلسل">${d.type} — ${d.serial}</td>
-                <td data-label="التكلفة">${d.cost > 0 ? d.cost + ' ج.م' : 'غير محددة'}</td>
-                <td data-label="الحالة"><span class="badge ${getStatusBadgeClass(d.status)}">${d.status}</span></td>
-                <td data-label="سجله الموظف">${d.createdBy}</td>
-                <td data-label="تاريخ الخروج">${d.exitDate || '-'}</td>`;
+            tr.innerHTML = `<td data-label="العميل">${c.name} (${c.phone})</td><td data-label="الجهاز / التسلسل">${d.type} — ${d.serial}</td><td data-label="التكلفة">${d.cost > 0 ? d.cost + ' ج.م' : 'غير محددة'}</td><td data-label="الحالة"><span class="badge ${getStatusBadgeClass(d.status)}">${d.status}</span></td><td data-label="سجله الموظف">${d.createdBy}</td><td data-label="تاريخ الخروج">${d.exitDate || '-'}</td>`;
             tbody.appendChild(tr);
         }));
         totalEl.innerText = total;
@@ -1722,26 +1290,17 @@
     function exportBackup() {
         const blob = new Blob([JSON.stringify({ customers, users }, null, 2)], { type: "application/json" });
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `markaz_backup_${new Date().toISOString().slice(0,10)}.json`;
-        a.click();
+        a.href = URL.createObjectURL(blob); a.download = `markaz_backup_${new Date().toISOString().slice(0,10)}.json`; a.click();
     }
 
     function importBackup(e) {
         if (!isAdmin()) return alert("للمدير فقط");
-        const file = e.target.files[0];
-        if (!file) return;
+        const file = e.target.files[0]; if (!file) return;
         const reader = new FileReader();
         reader.onload = ev => {
             try {
                 const data = JSON.parse(ev.target.result);
-                if (data.customers) {
-                    customers = data.customers;
-                    saveDataToStorage();
-                    renderCustomersList();
-                    renderBalance();
-                    alert("تم استعادة البيانات!");
-                }
+                if (data.customers) { customers = data.customers; saveDataToStorage(); renderCustomersList(); renderBalance(); alert("تم الاستعادة!"); }
             } catch { alert("ملف غير صالح!"); }
         };
         reader.readAsText(file);
@@ -1759,7 +1318,7 @@
         initSystem();
         const urlParams = new URLSearchParams(window.location.search);
         const savedSess = sessionStorage.getItem('markaz_logged_user');
-        if (savedSess && !urlParams.get('track') && !urlParams.get('approve')) {
+        if (savedSess && !urlParams.get('track') && !urlParams.get('approve') && !(window.location.hash || "").includes('p=')) {
             currentUser = JSON.parse(savedSess);
             enterMainApp();
         }
