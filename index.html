@@ -250,7 +250,7 @@
 </head>
 <body>
 
-<div class="version-badge" id="versionBadgeLogin">V3.7</div>
+<div class="version-badge" id="versionBadgeLogin">V3.8</div>
 
 <!-- ==================== 1. شاشة الدخول ==================== -->
 <div id="loginScreen">
@@ -293,7 +293,7 @@
 
     <div class="login-footer">
         <span>جودة .. خبرة .. ثقة — مركز المهندس للصيانة</span>
-        <span class="version-badge-inline" id="versionBadgeFooter">V3.7</span>
+        <span class="version-badge-inline" id="versionBadgeFooter">V3.8</span>
     </div>
 </div>
 
@@ -316,7 +316,7 @@
             <div>
                 <div class="header-title">
                     مركز المهندس للصيانة
-                    <span class="version-badge-inline" id="versionBadgeHeader">V3.7</span>
+                    <span class="version-badge-inline" id="versionBadgeHeader">V3.8</span>
                 </div>
                 <div class="header-user" id="currentUserLabel"></div>
             </div>
@@ -471,7 +471,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script>
-    const APP_VERSION = "V3.7";
+    const APP_VERSION = "V3.8";
     const ADMIN_PHONE = "01153796296";
     const WHATSAPP_SENDER = "01153796296";
     const FACEBOOK_LINK = "https://www.facebook.com/share/18HQKhfNTY/";
@@ -486,76 +486,92 @@
     const STORAGE_SAVED_LOGIN = "markaz_saved_login_v1";
 
     const STATUS_LIST = ["قيد الانتظار","قيد الإصلاح","واقف على قطع غيار","واقف على تكلفة وموافقة","تم الإصلاح","تم الاستلام"];
+    const STATUS_CODE_MAP = {
+        0: "قيد الانتظار",
+        1: "قيد الإصلاح",
+        2: "واقف على قطع غيار",
+        3: "واقف على تكلفة وموافقة",
+        4: "تم الإصلاح",
+        5: "تم الاستلام"
+    };
+    const STATUS_TO_CODE = {
+        "قيد الانتظار": 0,
+        "قيد الإصلاح": 1,
+        "واقف على قطع غيار": 2,
+        "واقف على تكلفة وموافقة": 3,
+        "تم الإصلاح": 4,
+        "تم الاستلام": 5
+    };
+
     let currentUser = null, customers = [], users = [], activeCustomerPhone = null, expandedDevices = {};
 
-    // ==================== ترميز/فك ترميز البيانات المختصرة للينك ====================
-    function encodeCustomerToUrlCode(cust, approveSerial = null) {
-        // نأخذ فقط الأجهزة غير المستلمة (أو الكل لو مفيش) لتقليل حجم الرابط جداً
-        const devices = (cust.devices || []).filter(d => d.status !== "تم الاستلام");
-        const compact = {
-            t: cust.trackToken,
-            n: cust.name,
-            p: cust.phone,
-            a: approveSerial || "",
-            d: devices.map(d => [
+    // ==================== ضغط البيانات الرقمي (أصغر حجم ممكن) ====================
+    function encodeUltraCompact(cust, approveSerial = null) {
+        const activeDevs = (cust.devices || []).filter(d => d.status !== "تم الاستلام");
+        const list = activeDevs.map(d => {
+            const stCode = STATUS_TO_CODE[d.status] ?? 0;
+            const appCode = d.customerApproved === null ? 0 : (d.customerApproved ? 1 : 2);
+            // مصفوفة صغيرة جداً: [سيريال, نوع, عطل, حالة_الاستلام, كود_الحالة, تكلفة, وصف_التكلفة, كود_الموافقة, نص_الضمان, بداية_الضمان, أيام_الضمان]
+            return [
                 d.serial,
                 d.type,
                 d.fault,
                 d.conditionAtIntake || "",
-                d.status,
+                stCode,
                 d.cost || 0,
                 d.costDescription || "",
-                d.customerApproved === null ? -1 : (d.customerApproved ? 1 : 0),
-                d.approvalTime || "",
-                d.warrantyActive ? 1 : 0,
-                d.warrantyText || "",
+                appCode,
+                d.warrantyActive ? (d.warrantyText || "ضمان") : "",
                 d.warrantyStartTs || 0,
-                d.warrantyDays || 0,
-                d.warrantyDate || "",
-                d.warrantyEndDate || "",
-                d.entryDate || d.createdAt || "",
-                d.repairDate || "",
-                d.exitDate || ""
-            ])
+                d.warrantyDays || 0
+            ];
+        });
+
+        const payload = {
+            c: cust.trackToken,
+            n: cust.name,
+            p: cust.phone,
+            a: approveSerial || "",
+            d: list
         };
-        const json = JSON.stringify(compact);
+
+        const json = JSON.stringify(payload);
         const utf8 = unescape(encodeURIComponent(json));
         return btoa(utf8).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     }
 
-    function decodeCustomerFromUrlCode(code) {
+    function decodeUltraCompact(code) {
         try {
             if (!code) return null;
             const b64 = code.replace(/-/g, '+').replace(/_/g, '/');
             const json = decodeURIComponent(escape(atob(b64)));
-            const c = JSON.parse(json);
-            if (!c || !c.t) return null;
+            const obj = JSON.parse(json);
+            if (!obj || !obj.c) return null;
             return {
-                trackToken: c.t,
-                name: c.n,
-                phone: c.p,
-                approveSerial: c.a || null,
-                devices: (c.d || []).map(arr => ({
+                trackToken: obj.c,
+                name: obj.n,
+                phone: obj.p,
+                approveSerial: obj.a || null,
+                devices: (obj.d || []).map(arr => ({
                     serial: arr[0],
                     type: arr[1],
                     fault: arr[2],
                     conditionAtIntake: arr[3],
-                    status: arr[4],
-                    cost: arr[5],
-                    costDescription: arr[6],
-                    customerApproved: arr[7] === -1 ? null : (arr[7] === 1),
-                    approvalTime: arr[8],
-                    warrantyActive: arr[9] === 1,
-                    warrantyText: arr[10],
-                    warrantyStartTs: arr[11],
-                    warrantyDays: arr[12],
-                    warrantyDate: arr[13],
-                    warrantyEndDate: arr[14],
-                    entryDate: arr[15],
-                    repairDate: arr[16],
-                    exitDate: arr[17],
+                    status: STATUS_CODE_MAP[arr[4]] || "قيد الانتظار",
+                    cost: arr[5] || 0,
+                    costDescription: arr[6] || "",
+                    customerApproved: arr[7] === 0 ? null : (arr[7] === 1),
+                    warrantyActive: !!arr[8],
+                    warrantyText: arr[8] || "",
+                    warrantyStartTs: arr[9] || null,
+                    warrantyDays: arr[10] || 0,
+                    warrantyDate: arr[9] ? new Date(arr[9]).toLocaleDateString('ar-EG') : null,
+                    warrantyEndDate: (arr[9] && arr[10]) ? new Date(arr[9] + arr[10] * 86400000).toLocaleDateString('ar-EG') : null,
+                    entryDate: new Date().toLocaleDateString('ar-EG'),
+                    repairDate: null,
+                    exitDate: null,
                     photos: [],
-                    timeline: [{ status: "الحالة الحالية: " + arr[4], time: arr[15] || "محدث", by: "المركز" }]
+                    timeline: [{ status: STATUS_CODE_MAP[arr[4]] || "قيد الانتظار", time: "آخر تحديث من المركز", by: "المركز" }]
                 }))
             };
         } catch (e) {
@@ -563,11 +579,10 @@
         }
     }
 
-    // بناء الرابط القصير المحمول بالبيانات
-    function buildPortableCustomerLink(cust, approveSerial = null) {
+    function buildShortCustomerLink(cust, approveSerial = null) {
         const base = SITE_URL.split('?')[0];
-        const code = encodeCustomerToUrlCode(cust, approveSerial);
-        return `${base}?t=${encodeURIComponent(cust.trackToken)}#p=${code}`;
+        const code = encodeUltraCompact(cust, approveSerial);
+        return `${base}?c=${code}`;
     }
 
     // ==================== رسائل الواتساب المنسقة ====================
@@ -613,13 +628,13 @@
 
         const urlParams = new URLSearchParams(window.location.search);
         const hashParams = new URLSearchParams((window.location.hash || "").replace(/^#/, ""));
+        const compactCode = urlParams.get('c') || hashParams.get('c') || hashParams.get('p');
         const trackVal = urlParams.get('track') || urlParams.get('t');
         const approveSerial = urlParams.get('approve');
-        const urlCode = hashParams.get('p');
 
-        if (trackVal || approveSerial || urlCode) {
+        if (compactCode || trackVal || approveSerial) {
             document.getElementById('versionBadgeLogin').classList.add('hidden');
-            showCustomerTracking(trackVal, approveSerial, urlCode);
+            showCustomerTracking(trackVal, approveSerial, compactCode);
         }
     }
 
@@ -1060,18 +1075,6 @@
 
     function findCustomer(phone) { return customers.find(c => c.phone === phone); }
     function findDevice(phone, serial) { const c = findCustomer(phone); return c ? c.devices.find(d => d.serial === serial) : null; }
-    function findCustomerByTrack(trackVal, approveSerial) {
-        if (trackVal) {
-            const v = trackVal.trim().toLowerCase();
-            let c = customers.find(x => (x.trackToken || "").toLowerCase() === v) || customers.find(x => x.phone === v);
-            if (c) return c;
-        }
-        if (approveSerial) {
-            const s = approveSerial.trim().toLowerCase();
-            for (const c of customers) if (c.devices.some(d => d.serial.toLowerCase() === s)) return c;
-        }
-        return null;
-    }
 
     function openCostModal(phone, serial) {
         if (!isAdmin()) return alert("للمدير فقط");
@@ -1144,7 +1147,7 @@
         saveDataToStorage();
         closeRepairModal(); renderCustomersList(); renderBalance();
 
-        const trackUrl = buildPortableCustomerLink(cust);
+        const trackUrl = buildShortCustomerLink(cust);
         const body = `السلام عليكم ورحمة الله وبركاته أ/ *${cust.name}* 🌟\nيسعدنا إبلاغكم بأنه تم الانتهاء من إصلاح جهازكم بنجاح واختبار جودته بعناية فائقة ✅\n🔹 *رقم الجهاز:* ${dev.serial} - *النوع:* ${dev.type}\n🔹 *العطل والإصلاح:* ${dev.fault}${dev.costDescription ? ' - ' + dev.costDescription : ''}\n${repairNotes ? `🔹 *ملاحظات:* ${repairNotes}\n` : ''}🛡️ *الضمان:* ${warrantyText} (حتى ${endDateStr})\n🕒 *تاريخ الإصلاح:* ${nowStr}\n🔗 *رابط المتابعة:*\n${trackUrl}\nنتشرف بزيارتكم للاستلام 🌹`;
         window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(buildFormattedMessage(body))}`, '_blank');
     }
@@ -1162,15 +1165,15 @@
         renderCustomersList(); renderBalance();
 
         if (newStatus === "تم الاستلام") {
-            const trackUrl = buildPortableCustomerLink(cust);
+            const trackUrl = buildShortCustomerLink(cust);
             const body = `السلام عليكم ورحمة الله وبركاته أ/ *${cust.name}* 🌟\nنشكركم على ثقتكم الغالية بنا 🤝\nتم تسليم واستلام جهازكم بالكامل:\n🔹 *التسلسل:* ${dev.serial} - *النوع:* ${dev.type}\n🕒 *وقت الاستلام:* ${nowStr}\n💰 *التكلفة:* ${dev.cost > 0 ? dev.cost + ' ج.م' : 'حسب الاتفاق'}\n${dev.warrantyActive ? `🛡️ *الضمان:* ${dev.warrantyText} (حتى ${dev.warrantyEndDate || '-'})\n` : ''}🔗 *رابط المتابعة:*\n${trackUrl}\nنتمنى لكم السلامة 🚗✨`;
             window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(buildFormattedMessage(body))}`, '_blank');
         }
     }
 
-    // ==================== إرسال رسائل الواتساب ====================
+    // ==================== رسائل الواتساب ====================
     function autoOpenCustomerWelcomeWhatsApp(cust, serials) {
-        const trackUrl = buildPortableCustomerLink(cust);
+        const trackUrl = buildShortCustomerLink(cust);
         const newDevs = cust.devices.filter(d => serials.includes(d.serial));
         const devLines = newDevs.map(d =>
             `• جهاز: *${d.type}* - 🔹 سيريال: ${d.serial} - 🔹 العطل: ${d.fault} - 🔹 حالة الاستلام: ${d.conditionAtIntake}`
@@ -1181,7 +1184,7 @@
 
     function sendCustomerTrackWhatsApp(phone) {
         const cust = findCustomer(phone); if (!cust) return;
-        const trackUrl = buildPortableCustomerLink(cust);
+        const trackUrl = buildShortCustomerLink(cust);
         const activeDevs = cust.devices.filter(d => d.status !== "تم الاستلام");
         const devLines = activeDevs.length ? activeDevs.map(d => `• *${d.type}* (${d.serial}) — ${d.status}`).join('\n') : 'لا توجد أجهزة حالية.';
         const body = `السلام عليكم ورحمة الله وبركاته أ/ *${cust.name}* 🌟\nهذا رابط المتابعة الموحد لأجهزتكم الحالية:\n🔗 ${trackUrl}\n📋 *الأجهزة:*\n${devLines}\nيمكنكم الدخول في أي وقت لمعرفة الحالة والموافقة على التكلفة والضمان.`;
@@ -1190,7 +1193,7 @@
 
     function sendTrackingWhatsApp(phone, serial) {
         const cust = findCustomer(phone); if (!cust) return;
-        const trackUrl = buildPortableCustomerLink(cust);
+        const trackUrl = buildShortCustomerLink(cust);
         const dev = cust.devices.find(d => d.serial === serial);
         const w = dev ? getWarrantyStatus(dev) : null;
         const body = `السلام عليكم ورحمة الله وبركاته أ/ *${cust.name}* 🌟\nتحديث بخصوص جهازكم:\n🔹 *التسلسل:* ${serial} | *النوع:* ${dev ? dev.type : '-'}\n🔹 *العطل:* ${dev ? dev.fault : '-'} | *الحالة:* ${dev ? dev.status : '-'}\n${w && dev && dev.warrantyActive ? `🛡️ *الضمان:* ${w.details}\n` : ''}🕒 *الوقت:* ${new Date().toLocaleString('ar-EG')}\n🔗 *رابط المتابعة:*\n${trackUrl}`;
@@ -1201,16 +1204,16 @@
         const cust = findCustomer(phone), dev = findDevice(phone, serial);
         if (!cust || !dev) return;
         if (dev.cost <= 0) return alert("حدد التكلفة أولاً!");
-        const approveUrl = buildPortableCustomerLink(cust, dev.serial);
+        const approveUrl = buildShortCustomerLink(cust, dev.serial);
         const body = `السلام عليكم ورحمة الله وبركاته أ/ *${cust.name}* 🌟\nبعد فحص جهازكم، إليك التكلفة المطلوبة:\n🔹 *التسلسل:* ${dev.serial} - *الجهاز:* ${dev.type}\n🔹 *العطل والقطعة:* ${dev.costDescription}\n💰 *التكلفة:* *${dev.cost} ج.م*\n⚖️ *اضغط للموافقة أو الرفض:*\n${approveUrl}\nبمجرد الموافقة نبدأ الإصلاح فوراً 🌹`;
         window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(buildFormattedMessage(body))}`, '_blank');
     }
 
     function copyCustomerTrackLink(phone) {
         const cust = findCustomer(phone); if (!cust) return;
-        const trackUrl = buildPortableCustomerLink(cust);
+        const trackUrl = buildShortCustomerLink(cust);
         navigator.clipboard.writeText(trackUrl);
-        alert("تم نسخ رابط تتبع العميل (يعمل على أي تليفون):\n" + trackUrl);
+        alert("تم نسخ رابط تتبع العميل (قصير ويعمل على أي تليفون):\n" + trackUrl);
     }
 
     function printWarrantySticker(serial, deviceType, date) {
@@ -1220,8 +1223,8 @@
         win.document.close();
     }
 
-    // ==================== واجهة العميل للتتبع (تقرأ من اللينك مباشرة) ====================
-    function showCustomerTracking(trackVal, approveSerial, urlCode) {
+    // ==================== واجهة العميل للتتبع ====================
+    function showCustomerTracking(trackVal, approveSerial, compactCode) {
         document.getElementById('loginScreen').classList.add('hidden');
         document.getElementById('mainApp').classList.add('hidden');
         document.getElementById('customerView').classList.remove('hidden');
@@ -1230,18 +1233,17 @@
         let cust = null;
         let activeApprove = approveSerial || null;
 
-        // 1. فك التشفير من الكود المدمج في الرابط (يعمل على أي موبايل بدون إنترنت سحابي)
-        if (urlCode) {
-            const decoded = decodeCustomerFromUrlCode(urlCode);
+        if (compactCode) {
+            const decoded = decodeUltraCompact(compactCode);
             if (decoded) {
                 cust = decoded;
                 if (!activeApprove && decoded.approveSerial) activeApprove = decoded.approveSerial;
             }
         }
 
-        // 2. البحث المحلي كاحتياطي
         if (!cust && trackVal) {
-            cust = findCustomerByTrack(trackVal, activeApprove);
+            const v = trackVal.trim().toLowerCase();
+            cust = customers.find(x => (x.trackToken || "").toLowerCase() === v) || customers.find(x => x.phone === v);
         }
 
         if (!cust) {
@@ -1279,8 +1281,8 @@
                             <div style="font-size:13px;"><strong>العطل / القطعة:</strong> ${dev.costDescription}</div>
                             <div style="font-size:15px; font-weight:900; margin:6px 0; color:#fff;">التكلفة: ${dev.cost} ج.م</div>
                             <div style="display:flex; gap:8px; margin-top:8px;">
-                                <button class="btn btn-success btn-sm" style="flex:1;" onclick="customerApprove('${cust.trackToken}','${dev.serial}', true, '${cust.name}', '${cust.phone}', ${dev.cost})">موافق على التكلفة</button>
-                                <button class="btn btn-danger btn-sm" style="flex:1;" onclick="customerApprove('${cust.trackToken}','${dev.serial}', false, '${cust.name}', '${cust.phone}', ${dev.cost})">رفض التكلفة</button>
+                                <button class="btn btn-success btn-sm" style="flex:1;" onclick="customerApprove('${dev.serial}', true, '${cust.name}', '${cust.phone}', ${dev.cost})">موافق على التكلفة</button>
+                                <button class="btn btn-danger btn-sm" style="flex:1;" onclick="customerApprove('${dev.serial}', false, '${cust.name}', '${cust.phone}', ${dev.cost})">رفض التكلفة</button>
                             </div>
                         </div>`;
                 } else if (dev.customerApproved === true) {
@@ -1347,33 +1349,14 @@
         }
     }
 
-    function customerApprove(trackToken, serial, isApproved, custName, custPhone, cost) {
-        // تحديث محلي إن وجد
-        for (const c of customers) {
-            const d = c.devices.find(x => x.serial === serial);
-            if (d) {
-                const nowStr = new Date().toLocaleString('ar-EG');
-                d.customerApproved = isApproved;
-                d.approvalTime = nowStr;
-                d.status = isApproved ? "قيد الإصلاح" : "واقف على قطع غيار";
-                d.timeline.push({
-                    status: isApproved ? `موافقة العميل على التكلفة (${d.cost} ج.م)` : `رفض العميل للتكلفة (${d.cost} ج.م)`,
-                    time: nowStr, by: "العميل"
-                });
-                saveDataToStorage();
-                showCustomerTracking(c.trackToken, serial);
-                break;
-            }
-        }
-
+    function customerApprove(serial, isApproved, custName, custPhone, cost) {
         const nowStr = new Date().toLocaleString('ar-EG');
         const adminMsg = `╭━━━━━━━━━━━━━━━━━━━━━━╮\n 🔔 *إشعار فوري لإدارة المركز* 🔔\n╰━━━━━━━━━━━━━━━━━━━━━━╯\n${isApproved ? '✅ *عميل وافق على التكلفة*' : '❌ *عميل رفض التكلفة*'}\n👤 *العميل:* ${custName || '-'} - 📱 *الهاتف:* ${custPhone || '-'}\n🔹 *السيريال:* ${serial}\n💰 *التكلفة:* ${cost || 0} ج.م\n🕒 *وقت الرد:* ${nowStr}\n*مركز المهندس للصيانة* 🛠️`;
         window.open(`https://wa.me/${formatWhatsAppPhone(ADMIN_PHONE)}?text=${encodeURIComponent(adminMsg)}`, '_blank');
 
-        // تحديث واجهة العميل فوراً بحالة الموافقة
-        const badgeBtn = document.querySelector(`button[onclick*="'${serial}', true"]`)?.parentElement;
-        if (badgeBtn) {
-            badgeBtn.innerHTML = isApproved
+        const btnBox = document.querySelector(`button[onclick*="'${serial}', true"]`)?.parentElement;
+        if (btnBox) {
+            btnBox.innerHTML = isApproved
                 ? `<div style="color:var(--success); font-weight:700;"><i class="fa-solid fa-check-circle"></i> تمت موافقتك على التكلفة وسيتم إبلاغ المركز فوراً</div>`
                 : `<div style="color:var(--danger); font-weight:700;"><i class="fa-solid fa-xmark-circle"></i> تم تسجيل رفضك وسيتم إبلاغ المركز</div>`;
         }
@@ -1452,7 +1435,7 @@
         initSystem();
         const urlParams = new URLSearchParams(window.location.search);
         const savedSess = sessionStorage.getItem('markaz_logged_user');
-        if (savedSess && !urlParams.get('track') && !urlParams.get('t') && !urlParams.get('approve') && !(window.location.hash || "").includes('p=')) {
+        if (savedSess && !urlParams.get('c') && !urlParams.get('track') && !urlParams.get('t') && !urlParams.get('approve')) {
             currentUser = JSON.parse(savedSess);
             enterMainApp();
         }
