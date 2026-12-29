@@ -250,7 +250,7 @@
 </head>
 <body>
 
-<div class="version-badge" id="versionBadgeLogin">V4.5</div>
+<div class="version-badge" id="versionBadgeLogin">V4.6</div>
 
 <!-- ==================== 1. شاشة الدخول ==================== -->
 <div id="loginScreen">
@@ -293,7 +293,7 @@
 
     <div class="login-footer">
         <span>جودة .. خبرة .. ثقة — مركز المهندس للصيانة</span>
-        <span class="version-badge-inline" id="versionBadgeFooter">V4.5</span>
+        <span class="version-badge-inline" id="versionBadgeFooter">V4.6</span>
     </div>
 </div>
 
@@ -316,7 +316,7 @@
             <div>
                 <div class="header-title">
                     مركز المهندس للصيانة
-                    <span class="version-badge-inline" id="versionBadgeHeader">V4.5</span>
+                    <span class="version-badge-inline" id="versionBadgeHeader">V4.6</span>
                 </div>
                 <div class="header-user" id="currentUserLabel"></div>
             </div>
@@ -471,7 +471,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script>
-    const APP_VERSION = "V4.5";
+    const APP_VERSION = "V4.6";
     const ADMIN_PHONE = "01153796296";
     const WHATSAPP_SENDER = "01153796296";
     const FACEBOOK_LINK = "https://www.facebook.com/share/18HQKhfNTY/";
@@ -491,8 +491,7 @@
 
     let currentUser = null, customers = [], users = [], activeCustomerPhone = null, expandedDevices = {};
 
-    // ==================== رابط ذكي محمول بالبيانات الأساسية (يعمل على أي موبايل) ====================
-    // نحتفظ بحجم صغير جداً عن طريق اختصار الأسماء والبيانات الأساسية + LZString
+    // ==================== الضغط الذكي للبيانات في اللينك (مع الصور المصغرة) ====================
     function encodeSmartLink(cust, approveSerial = null) {
         const activeDevs = (cust.devices || []).filter(d => d.status !== "تم الاستلام");
         const cNum = (cust.trackToken || "").replace(/\D/g, "");
@@ -511,7 +510,8 @@
                 d.cost || 0,
                 d.costDescription || "",
                 d.warrantyActive ? (d.warrantyText || "ضمان") : "",
-                d.warrantyDays || 0
+                d.warrantyDays || 0,
+                (d.photos || []).slice(0, 2) // أول صورتين (وش وظهر) لتقليل الحجم
             ])
         ];
         const json = JSON.stringify(arr);
@@ -552,7 +552,8 @@
                 warrantyDate: d[8] ? new Date().toLocaleDateString('ar-EG') : null,
                 warrantyEndDate: (d[8] && d[9]) ? new Date(Date.now() + d[9] * 86400000).toLocaleDateString('ar-EG') : null,
                 entryDate: new Date().toLocaleDateString('ar-EG'),
-                repairDate: null, exitDate: null, photos: [],
+                repairDate: null, exitDate: null,
+                photos: Array.isArray(d[10]) ? d[10] : [],
                 timeline: [{ status: ST_NAME[d[4]] || "قيد الانتظار", time: "تحديث", by: "المركز" }]
             }));
             return {
@@ -573,42 +574,42 @@
         return `${base}?c=${code}`;
     }
 
-    // ==================== الرسائل الرسمية ====================
+    // ==================== الرسائل الرسمية مع رابط الفيسبوك ====================
     function formatWhatsAppPhone(phone) {
         let p = String(phone || "").replace(/\D/g, '');
         if (p.startsWith('0')) p = '2' + p;
         return p;
     }
 
-    // رسالة استلام الأجهزة (جميع الأجهزة داخل رسالة واحدة مرتبة)
+    // رسالة استلام جميع الأجهزة (مع رابط الفيسبوك في النهاية)
     function buildReceiveMessage(cust, devices, trackUrl) {
         let devsBlock = "";
         devices.forEach((d, idx) => {
             devsBlock += `\n📦 الجهاز رقم (${idx + 1}):\n🔹 رقم طلب الصيانة: ${d.serial}\n🔹 نوع الجهاز: ${d.type}\n🔹 الرقم التسلسلي: ${d.serial}\n🔹 العطل المسجل: ${d.fault}\n🔹 حالة الجهاز عند الاستلام: ${d.conditionAtIntake || "سليم"}\n`;
         });
 
-        return `🛠️ مركز المهندس للصيانة 🛠️\n\nالسلام عليكم ورحمة الله وبركاته 🌹\n\nعميلنا العزيز أ/ ${cust.name}، أهلاً وسهلاً بحضرتك\n\nيسعدنا إبلاغكم بأنه تم استلام أجهزتكم بنجاح، وتسجيل جميع بياناتها لدينا\n${devsBlock}\n🔍 سيتم إبلاغكم بنتيجة الفحص والتفاصيل الخاصة بالصيانة والتكلفة، قبل البدء في أي أعمال إصلاح.\n\n🔗 رابط متابعة جميع الأجهزة:\n${trackUrl}\n\nنشكركم على ثقتكم الغالية، ونسعد دائماً بخدمتكم ❤️\n\nمركز المهندس للصيانة\nجودة .. خبرة .. ثقة 🌹`;
+        return `🛠️ مركز المهندس للصيانة 🛠️\n\nالسلام عليكم ورحمة الله وبركاته 🌹\n\nعميلنا العزيز أ/ ${cust.name}، أهلاً وسهلاً بحضرتك\n\nيسعدنا إبلاغكم بأنه تم استلام أجهزتكم بنجاح، وتسجيل جميع بياناتها لدينا\n${devsBlock}\n🔍 سيتم إبلاغكم بنتيجة الفحص والتفاصيل الخاصة بالصيانة والتكلفة، قبل البدء في أي أعمال إصلاح.\n\n🔗 رابط متابعة جميع الأجهزة:\n${trackUrl}\n\n📘 صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n\nنشكركم على ثقتكم الغالية، ونسعد دائماً بخدمتكم ❤️\n\nمركز المهندس للصيانة\nجودة .. خبرة .. ثقة 🌹`;
     }
 
+    // رسالة تحديد تكلفة الصيانة (رابط الفيسبوك في آخر الرسالة)
     function buildCostMessage(cust, dev, approveUrl) {
-        return `🛠️ مركز المهندس للصيانة 🛠️\n\nعميلنا العزيز 🌹\n\nيسعدنا إبلاغكم بأنه بعد الانتهاء من الفحص الفني لجهازكم، تم تحديد العطل والأعمال المطلوبة لإتمام عملية الإصلاح.\n\n🔧 تفاصيل الفحص والصيانة:\n\n📦 رقم طلب الصيانة: ${dev.serial}\n📱 نوع الجهاز: ${dev.type}\n⚙️ العطل المكتشف: ${dev.fault}\n🛠️ الأعمال المطلوبة: ${dev.costDescription}\n\n💰 تكلفة الصيانة: ${dev.cost} جنيه\n\n📌 نرجو من حضرتكم مراجعة تفاصيل التكلفة وإفادتنا بالموافقة على تنفيذ أعمال الصيانة.\n\nلن يتم البدء في الإصلاح إلا بعد موافقتكم.\n\n🔗 لمتابعة حالة الجهاز والموافقة أو الرفض:\n${approveUrl}\n\nنحرص دائماً على الشفافية والوضوح في جميع مراحل الصيانة، ونسعد بثقتكم بنا ❤️\n\nمركز المهندس للصيانة\nجودة .. خبرة .. ثقة 🌹`;
+        return `🛠️ مركز المهندس للصيانة 🛠️\n\nعميلنا العزيز 🌹\n\nيسعدنا إبلاغكم بأنه بعد الانتهاء من الفحص الفني لجهازكم، تم تحديد العطل والأعمال المطلوبة لإتمام عملية الإصلاح.\n\n🔧 تفاصيل الفحص والصيانة:\n\n📦 رقم طلب الصيانة: ${dev.serial}\n📱 نوع الجهاز: ${dev.type}\n⚙️ العطل المكتشف: ${dev.fault}\n🛠️ الأعمال المطلوبة: ${dev.costDescription}\n\n💰 تكلفة الصيانة: ${dev.cost} جنيه\n\n📌 نرجو من حضرتكم مراجعة تفاصيل التكلفة وإفادتنا بالموافقة على تنفيذ أعمال الصيانة.\n\nلن يتم البدء في الإصلاح إلا بعد موافقتكم.\n\n🔗 لمتابعة حالة الجهاز والموافقة أو الرفض:\n${approveUrl}\n\n📘 صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n\nنحرص دائماً على الشفافية والوضوح في جميع مراحل الصيانة، ونسعد بثقتكم بنا ❤️\n\nمركز المهندس للصيانة\nجودة .. خبرة .. ثقة 🌹`;
     }
 
-    function buildRepairStartMessage(cust, dev, trackUrl) {
-        return `🛠️ مركز المهندس للصيانة 🛠️\n\nعميلنا العزيز 🌹\n\nيسعدنا إبلاغكم بأنه تمت الموافقة على أعمال الصيانة الخاصة بجهازكم، وبدأ فريقنا الفني في تنفيذ الإجراءات اللازمة لإصلاح العطل وفقاً لنتائج الفحص الفني.\n\n📦 رقم طلب الصيانة: ${dev.serial}\n📱 نوع الجهاز: ${dev.type}\n🔧 أعمال الصيانة: ${dev.costDescription || dev.fault}\n\nنعمل بكل دقة واهتمام لضمان تقديم أفضل نتيجة ممكنة، مع إجراء الاختبارات الفنية اللازمة بعد الانتهاء من الإصلاح.\n\n🔗 رابط متابعة الجهاز:\n${trackUrl}\n\nشكراً لثقتكم بنا، ونسعد دائماً بأن نكون اختياركم الأول ❤️\n\nمركز المهندس للصيانة\nجودة .. خبرة .. ثقة 🌹`;
-    }
-
+    // رسالة الانتهاء من الإصلاح (مع رابط الفيسبوك)
     function buildRepairDoneMessage(cust, dev, warrantyText, endDateStr, repairNotes, trackUrl) {
-        return `🛠️ مركز المهندس للصيانة 🛠️\n\nعميلنا العزيز 🌹\n\nيسعدنا إبلاغكم بأنه تم الانتهاء من أعمال الصيانة الخاصة بجهازكم بنجاح، وإتمام الاختبارات الفنية اللازمة للتأكد من كفاءة الجهاز بعد الإصلاح.\n\n📦 بيانات الجهاز:\n\n🔹 رقم طلب الصيانة: ${dev.serial}\n🔹 نوع الجهاز: ${dev.type}\n🔹 العطل السابق: ${dev.fault}\n🔹 أعمال الإصلاح: ${dev.costDescription || dev.fault}${repairNotes ? ' - ' + repairNotes : ''}\n🛡️ الضمان: ${warrantyText} (حتى ${endDateStr})\n\n✅ تم الانتهاء من أعمال الصيانة.\n✅ تم إجراء الاختبارات الفنية.\n✅ الجهاز جاهز للتسليم.\n\n📌 يمكنكم الآن التواصل معنا لتنسيق موعد استلام الجهاز.\n\n🔗 رابط متابعة الجهاز:\n${trackUrl}\n\nنتمنى أن تنال خدمتنا رضاكم، ونشكركم على ثقتكم الغالية ❤️\n\nمركز المهندس للصيانة\nثقتكم مسؤوليتنا ورضاكم هدفنا 🌹`;
+        return `🛠️ مركز المهندس للصيانة 🛠️\n\nعميلنا العزيز 🌹\n\nيسعدنا إبلاغكم بأنه تم الانتهاء من أعمال الصيانة الخاصة بجهازكم بنجاح، وإتمام الاختبارات الفنية اللازمة للتأكد من كفاءة الجهاز بعد الإصلاح.\n\n📦 بيانات الجهاز:\n\n🔹 رقم طلب الصيانة: ${dev.serial}\n🔹 نوع الجهاز: ${dev.type}\n🔹 العطل السابق: ${dev.fault}\n🔹 أعمال الإصلاح: ${dev.costDescription || dev.fault}${repairNotes ? ' - ' + repairNotes : ''}\n🛡️ الضمان: ${warrantyText} (حتى ${endDateStr})\n\n✅ تم الانتهاء من أعمال الصيانة.\n✅ تم إجراء الاختبارات الفنية.\n✅ الجهاز جاهز للتسليم.\n\n📌 يمكنكم الآن التواصل معنا لتنسيق موعد استلام الجهاز.\n\n🔗 رابط متابعة الجهاز:\n${trackUrl}\n\n📘 صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n\nنتمنى أن تنال خدمتنا رضاكم، ونشكركم على ثقتكم الغالية ❤️\n\nمركز المهندس للصيانة\nثقتكم مسؤوليتنا ورضاكم هدفنا 🌹`;
     }
 
+    // رسالة تسليم الجهاز (مع رابط الفيسبوك)
     function buildDeliveredMessage(cust, dev, nowStr, trackUrl) {
-        return `🛠️ مركز المهندس للصيانة 🛠️\n\nعميلنا العزيز 🌹\n\n✅ تم استلام جهازكم بنجاح بعد الانتهاء من أعمال الصيانة والفحص الفني.\n\n📦 بيانات التسليم:\n\n🔹 رقم طلب الصيانة: ${dev.serial}\n🔹 نوع الجهاز: ${dev.type}\n🔹 اسم العميل: ${cust.name}\n🔹 تاريخ التسليم: ${nowStr}\n🔹 التكلفة: ${dev.cost > 0 ? dev.cost + ' جنيه' : 'حسب الاتفاق'}\n🔹 حالة الطلب: تم التسليم بنجاح ✅\n\nنشكركم على اختيار مركز المهندس للصيانة، ونعتز بثقتكم الغالية بنا.\n\nنسعد دائماً بخدمتكم، ونتطلع إلى أن تكون تجربتكم معنا دائماً عند حسن ظنكم.\n\n📞 للاستفسار والتواصل: ${WHATSAPP_SENDER}\n\n🌹 مركز المهندس للصيانة\nجودة .. خبرة .. ثقة\n\n❤️ شكراً لثقتكم بنا، ونتمنى لكم دوام التوفيق.`;
+        return `🛠️ مركز المهندس للصيانة 🛠️\n\nعميلنا العزيز 🌹\n\n✅ تم استلام جهازكم بنجاح بعد الانتهاء من أعمال الصيانة والفحص الفني.\n\n📦 بيانات التسليم:\n\n🔹 رقم طلب الصيانة: ${dev.serial}\n🔹 نوع الجهاز: ${dev.type}\n🔹 اسم العميل: ${cust.name}\n🔹 تاريخ التسليم: ${nowStr}\n🔹 التكلفة: ${dev.cost > 0 ? dev.cost + ' جنيه' : 'حسب الاتفاق'}\n🔹 حالة الطلب: تم التسليم بنجاح ✅\n\nنشكركم على اختيار مركز المهندس للصيانة، ونعتز بثقتكم الغالية بنا.\n\nنسعد دائماً بخدمتكم، ونتطلع إلى أن تكون تجربتكم معنا دائماً عند حسن ظنكم.\n\n📞 للاستفسار والتواصل: ${WHATSAPP_SENDER}\n📘 صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n\n🌹 مركز المهندس للصيانة\nجودة .. خبرة .. ثقة\n\n❤️ شكراً لثقتكم بنا، ونتمنى لكم دوام التوفيق.`;
     }
 
-    function buildAdminApprovalNotice(custName, custPhone, serial, deviceType, costDesc, cost, isApproved) {
+    // إشعار المدير بموافقة/رفض العميل (بدون رقم الهاتف)
+    function buildAdminApprovalNotice(custName, serial, deviceType, costDesc, cost, isApproved) {
         const nowStr = new Date().toLocaleString('ar-EG');
-        return `${isApproved ? '✅ *إشعار موافقة عميل*' : '❌ *إشعار رفض عميل للتكلفة*'}\n\nمن *مركز المهندس للصيانة*\n👤 *العميل:* ${custName || '-'}\n📱 *الهاتف:* ${custPhone || '-'}\n🔹 *السيريال:* ${serial}\n🔹 *الجهاز:* ${deviceType || '-'}\n🔹 *العطل/القطعة:* ${costDesc || '-'}\n💰 *التكلفة:* ${cost || 0} ج.م\n📌 *القرار:* ${isApproved ? 'العميل وافق على التكلفة' : 'العميل رفض التكلفة'}\n🕒 *وقت الرد:* ${nowStr}`;
+        return `${isApproved ? '✅ *إشعار موافقة عميل*' : '❌ *إشعار رفض عميل للتكلفة*'}\n\nمن *مركز المهندس للصيانة*\n👤 *العميل:* ${custName || '-'}\n🔹 *السيريال / رقم الطلب:* ${serial}\n🔹 *الجهاز:* ${deviceType || '-'}\n🔹 *العطل/القطعة:* ${costDesc || '-'}\n💰 *التكلفة:* ${cost || 0} ج.م\n📌 *القرار:* ${isApproved ? 'العميل وافق على التكلفة' : 'العميل رفض التكلفة'}\n🕒 *وقت الرد:* ${nowStr}`;
     }
 
     function applyVersionLabels() {
@@ -736,7 +737,7 @@
         return `<span class="w-badge w-none">بدون ضمان</span>`;
     }
 
-    function compressImage(file, maxWidth = 650, quality = 0.7) {
+    function compressImage(file, maxWidth = 420, quality = 0.6) {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
             reader.onload = e => {
@@ -813,7 +814,7 @@
         const card = input.closest('.device-input-row');
         let photos = JSON.parse(card.dataset.photos || "[]");
         for (const f of Array.from(input.files || [])) {
-            try { photos.push(await compressImage(f, 650, 0.7)); } catch (e) {}
+            try { photos.push(await compressImage(f, 420, 0.6)); } catch (e) {}
         }
         card.dataset.photos = JSON.stringify(photos);
         input.value = '';
@@ -896,7 +897,6 @@
         addDeviceInputRow('devicesContainer');
         renderCustomersList(); renderBalance();
 
-        // إرسال رسالة واحدة تشمل جميع الأجهزة
         const trackUrl = buildShortLink(customer);
         const msg = buildReceiveMessage(customer, addedDevs, trackUrl);
         window.open(`https://wa.me/${formatWhatsAppPhone(customer.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
@@ -1202,9 +1202,7 @@
         if (newStatus === "قيد الإصلاح") {
             dev.isPaid = false;
             saveDataToStorage(); renderCustomersList(); renderBalance();
-            const trackUrl = buildShortLink(cust);
-            const msg = buildRepairStartMessage(cust, dev, trackUrl);
-            window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
+            // لا يتم إرسال أي رسالة عند تحديد "قيد الإصلاح"
             return;
         }
 
@@ -1227,7 +1225,7 @@
         const devLines = activeDevs.length
             ? activeDevs.map(d => `• *${d.type}* (${d.serial}) — الحالة: ${d.status}`).join('\n')
             : 'لا توجد أجهزة حالية قيد الصيانة.';
-        const msg = `🛠️ مركز المهندس للصيانة 🛠️\n\nالسلام عليكم ورحمة الله وبركاته أ/ ${cust.name} 🌹\n\nهذا رابط المتابعة الموحد لأجهزتكم الحالية:\n📋 الأجهزة:\n${devLines}\n\n🔗 رابط المتابعة:\n${trackUrl}\n\nنشكركم على ثقتكم الغالية ❤️`;
+        const msg = `🛠️ مركز المهندس للصيانة 🛠️\n\nالسلام عليكم ورحمة الله وبركاته أ/ ${cust.name} 🌹\n\nهذا رابط المتابعة الموحد لأجهزتكم الحالية:\n📋 الأجهزة:\n${devLines}\n\n🔗 رابط المتابعة:\n${trackUrl}\n\n📘 صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n\nنشكركم على ثقتكم الغالية ❤️`;
         window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
@@ -1236,7 +1234,7 @@
         const trackUrl = buildShortLink(cust);
         const dev = cust.devices.find(d => d.serial === serial);
         const w = dev ? getWarrantyStatus(dev) : null;
-        const msg = `🛠️ مركز المهندس للصيانة 🛠️\n\nالسلام عليكم ورحمة الله وبركاته أ/ ${cust.name} 🌹\n\nتحديث بخصوص جهازكم:\n🔹 رقم طلب الصيانة: ${serial}\n🔹 نوع الجهاز: ${dev ? dev.type : '-'}\n🔹 العطل: ${dev ? dev.fault : '-'}\n🔹 الحالة الحالية: ${dev ? dev.status : '-'}\n${w && dev && dev.warrantyActive ? `🛡️ الضمان: ${w.details}\n` : ''}🕒 وقت التحديث: ${new Date().toLocaleString('ar-EG')}\n\n🔗 رابط متابعة الجهاز:\n${trackUrl}\n\nجودة .. خبرة .. ثقة 🌹`;
+        const msg = `🛠️ مركز المهندس للصيانة 🛠️\n\nالسلام عليكم ورحمة الله وبركاته أ/ ${cust.name} 🌹\n\nتحديث بخصوص جهازكم:\n🔹 رقم طلب الصيانة: ${serial}\n🔹 نوع الجهاز: ${dev ? dev.type : '-'}\n🔹 العطل: ${dev ? dev.fault : '-'}\n🔹 الحالة الحالية: ${dev ? dev.status : '-'}\n${w && dev && dev.warrantyActive ? `🛡️ الضمان: ${w.details}\n` : ''}🕒 وقت التحديث: ${new Date().toLocaleString('ar-EG')}\n\n🔗 رابط متابعة الجهاز:\n${trackUrl}\n\n📘 صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n\nجودة .. خبرة .. ثقة 🌹`;
         window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
@@ -1330,7 +1328,7 @@
                             </div>
                         </div>`;
                 } else if (dev.customerApproved === true) {
-                    approvalHtml = `<div style="color:var(--success); font-weight:700; font-size:13px; margin-top:6px;"><i class="fa-solid fa-check-circle"></i> تمت موافقتك على التكلفة (${dev.cost} ج.م)</div>`;
+                    approvalHtml = `<div style="color:var(--success); font-weight:700; font-size:13px; margin-top:6px;"><i class="fa-solid fa-check-circle"></i> تمت موافقتك على التكلفة (${dev.cost} ج.م) — لن تظهر الأزرار مرة أخرى</div>`;
                 } else {
                     approvalHtml = `<div style="color:var(--danger); font-weight:700; font-size:13px; margin-top:6px;"><i class="fa-solid fa-xmark-circle"></i> تم رفض التكلفة</div>`;
                 }
@@ -1342,7 +1340,7 @@
             return `
                 <div class="device-card ${isTargetApproval ? 'highlight-approval' : ''}">
                     <div class="device-identity-bar">
-                        <span class="serial-badge">رقم الجهاز: ${dev.serial}</span>
+                        <span class="serial-badge">رقم الجهاز / الطلب: ${dev.serial}</span>
                         <span class="device-type-label">${dev.type}</span>
                     </div>
                     <div class="device-head">
@@ -1394,7 +1392,6 @@
     }
 
     function customerApprove(serial, isApproved, custName, custPhone, cost) {
-        // تحديث بيانات العميل محلياً إن وجد
         for (const c of customers) {
             const d = c.devices.find(x => x.serial === serial);
             if (d) {
@@ -1411,14 +1408,14 @@
             }
         }
 
-        const adminMsg = buildAdminApprovalNotice(custName, custPhone, serial, "جهاز", "", cost, isApproved);
+        const adminMsg = buildAdminApprovalNotice(custName, serial, "جهاز", "", cost, isApproved);
         window.open(`https://wa.me/${formatWhatsAppPhone(ADMIN_PHONE)}?text=${encodeURIComponent(adminMsg)}`, '_blank');
 
         const btnBox = document.querySelector(`button[onclick*="'${serial}', true"]`)?.parentElement;
         if (btnBox) {
             btnBox.innerHTML = isApproved
-                ? `<div style="color:var(--success); font-weight:700;"><i class="fa-solid fa-check-circle"></i> تمت موافقتك على التكلفة وسيتم إبلاغ المركز فوراً</div>`
-                : `<div style="color:var(--danger); font-weight:700;"><i class="fa-solid fa-xmark-circle"></i> تم تسجيل رفضك وسيتم إبلاغ المركز</div>`;
+                ? `<div style="color:var(--success); font-weight:700;"><i class="fa-solid fa-check-circle"></i> تمت موافقتك على التكلفة — لن تظهر الأزرار مرة أخرى</div>`
+                : `<div style="color:var(--danger); font-weight:700;"><i class="fa-solid fa-xmark-circle"></i> تم تسجيل رفضك</div>`;
         }
     }
 
