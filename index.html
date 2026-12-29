@@ -27,6 +27,15 @@
         }
         .hidden { display: none !important; }
 
+        #toast {
+            position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+            background: rgba(16,24,36,0.96); color: #fff; border: 1.5px solid var(--success);
+            padding: 10px 18px; border-radius: 10px; font-size: 14px; font-weight: 700;
+            z-index: 3000; box-shadow: 0 6px 20px rgba(0,0,0,0.55); display: none; text-align: center;
+            max-width: 90%; direction: rtl;
+        }
+        #toast.error { border-color: var(--danger); }
+
         .version-badge {
             position: fixed; top: 14px; right: 14px; z-index: 500;
             background: rgba(245, 184, 0, 0.12); border: 1px solid rgba(245, 184, 0, 0.55);
@@ -39,7 +48,6 @@
             border-radius: 14px; direction: ltr; display: inline-block; margin-right: 6px;
         }
 
-        /* أزرار عامة */
         .btn {
             padding: 10px 14px; border: none; border-radius: 8px;
             font-weight: 700; font-size: 14px; cursor: pointer; transition: 0.2s;
@@ -53,7 +61,7 @@
         .btn-sm { padding: 6px 10px; font-size: 12.5px; border-radius: 6px; }
         .btn-block { width: 100%; }
 
-        /* ==================== بوابة العميل ==================== */
+        /* بوابة العميل */
         #customerPortal { padding: 16px; min-height: 100vh; }
         .portal-topbar {
             max-width: 650px; margin: 0 auto 18px;
@@ -142,7 +150,7 @@
         }
         .empty-state { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 30px 16px; text-align: center; }
 
-        /* ==================== شاشة الدخول ==================== */
+        /* شاشة الدخول */
         #loginScreen {
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             min-height: 100vh; padding: 24px 16px; text-align: center;
@@ -192,7 +200,7 @@
         .login-footer { margin-top: 22px; font-size: 12px; color: #64748b; display: flex; align-items: center; gap: 8px; justify-content: center; }
         #loginError { color: var(--danger); font-size: 13px; margin-top: 10px; text-align: center; font-weight: 600; }
 
-        /* ==================== لوحة التحكم ==================== */
+        /* لوحة التحكم */
         header {
             background: #0b101d; border-bottom: 2px solid rgba(0,168,255,0.35);
             padding: 10px 16px; display: flex; justify-content: space-between; align-items: center;
@@ -206,6 +214,7 @@
         .header-logo img { width: 100%; height: 100%; object-fit: cover; }
         .header-title { font-weight: 900; font-size: 16px; color: var(--gold); }
         .header-user { font-size: 11.5px; color: var(--neon-blue); }
+        #cloudStatus { font-size: 11px; font-weight: 700; color: var(--muted); }
         .nav-tabs { display: flex; background: #0d1322; overflow-x: auto; border-bottom: 1px solid var(--card-border); }
         .nav-tab {
             flex: 1; padding: 11px 12px; text-align: center; cursor: pointer;
@@ -290,7 +299,9 @@
 </head>
 <body>
 
-<!-- ==================== 1. بوابة العميل (الصفحة الافتراضية) ==================== -->
+<div id="toast"></div>
+
+<!-- بوابة العميل -->
 <div id="customerPortal">
     <div class="portal-topbar">
         <div class="brand-box">
@@ -299,7 +310,7 @@
             </div>
             <div>
                 <div class="brand-title">مركز المهندس للصيانة</div>
-                <div class="brand-sub">بوابة متابعة حالة الأجهزة <span class="version-badge-inline">V4.9</span></div>
+                <div class="brand-sub">بوابة متابعة حالة الأجهزة <span class="version-badge-inline">V5.0</span></div>
             </div>
         </div>
         <button class="btn btn-muted btn-sm" id="adminEntryBtn" onclick="handleAdminEntryClick()">
@@ -307,7 +318,6 @@
         </button>
     </div>
 
-    <!-- شاشة إدخال الكود -->
     <div id="codeScreen" class="code-card">
         <h2><i class="fa-solid fa-magnifying-glass"></i> متابعة حالة جهازك</h2>
         <p>أدخل كود التتبع الخاص بك مرة واحدة فقط، وسيتم حفظه على هذا الجهاز لعرض حالة جميع أجهزتك الحالية تلقائياً.</p>
@@ -320,7 +330,6 @@
         <div id="codeError" class="error-box hidden"></div>
     </div>
 
-    <!-- واجهة الأجهزة -->
     <div id="trackingArea" class="hidden">
         <div class="customer-header-card">
             <div class="customer-header-top">
@@ -348,7 +357,7 @@
     </div>
 </div>
 
-<!-- ==================== 2. شاشة دخول المركز (مدير/موظف) ==================== -->
+<!-- شاشة دخول المركز -->
 <div id="loginScreen" class="hidden">
     <div class="login-logo">
         <img src="logo.jpg" onerror="this.style.display='none'; document.getElementById('phLogo').style.display='block';" alt="Logo">
@@ -386,11 +395,11 @@
     </div>
     <div class="login-footer">
         <span>جودة .. خبرة .. ثقة — مركز المهندس للصيانة</span>
-        <span class="version-badge-inline">V4.9</span>
+        <span class="version-badge-inline">V5.0</span>
     </div>
 </div>
 
-<!-- ==================== 3. لوحة تحكم المركز ==================== -->
+<!-- لوحة تحكم المركز -->
 <div id="mainApp" class="hidden">
     <header>
         <div class="header-right">
@@ -398,8 +407,9 @@
                 <img src="logo.jpg" onerror="this.style.display='none'; this.parentElement.innerHTML='<i class=\'fa-solid fa-screwdriver-wrench\' style=\'color:gold\'></i>';">
             </div>
             <div>
-                <div class="header-title">مركز المهندس للصيانة <span class="version-badge-inline">V4.9</span></div>
+                <div class="header-title">مركز المهندس للصيانة <span class="version-badge-inline">V5.0</span></div>
                 <div class="header-user" id="currentUserLabel"></div>
+                <div id="cloudStatus"></div>
             </div>
         </div>
         <button class="btn btn-danger btn-sm" onclick="logout()"><i class="fa-solid fa-power-off"></i> خروج</button>
@@ -543,7 +553,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <script>
-    const APP_VERSION = "V4.9";
+    const APP_VERSION = "V5.0";
     const ADMIN_PHONE = "01153796296";
     const WHATSAPP_SENDER = "01153796296";
     const FACEBOOK_LINK = "https://www.facebook.com/share/18HQKhfNTY/";
@@ -587,13 +597,38 @@
     let currentPublicCustomer = null;
     let portalListenerRef = null;
     let adminListenerRef = null;
+    let lastLocalSaveTs = 0;
 
-    // ==================== دوال مساعدة عامة ====================
+    // ==================== أدوات مساعدة ====================
+    let toastTimer = null;
+    function showToast(msg, isError = false) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.innerText = msg;
+        el.className = isError ? 'error' : '';
+        el.style.display = 'block';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3000);
+    }
+
+    function setCloudStatus(connected) {
+        const el = document.getElementById('cloudStatus');
+        if (!el) return;
+        if (connected) {
+            el.innerText = '☁ متصل بالسحابة';
+            el.style.color = '#4ade80';
+        } else {
+            el.innerText = '⚠ وضع محلي (السحابة غير متصلة)';
+            el.style.color = '#f59e0b';
+        }
+    }
+
     function normalizeCode(raw) {
         let v = (raw || "").trim().toUpperCase();
         if (!v) return "";
-        if (v.startsWith("CUST-") || v.startsWith("ME-")) return v;
-        if (/^\d{10,15}$/.test(v)) return v; // رقم هاتف
+        if (v.startsWith("CUST-")) return v;
+        if (v.startsWith("ME-")) return v;
+        if (/^\d{10,15}$/.test(v)) return v;
         if (/^\d+$/.test(v)) return "CUST-" + v;
         return v;
     }
@@ -659,6 +694,10 @@
         return `<span class="w-badge w-none">بدون ضمان</span>`;
     }
 
+    function sanitizeForFirebase(obj) {
+        try { return JSON.parse(JSON.stringify(obj)); } catch (e) { return null; }
+    }
+
     function normalizeCloudCustomer(c, key) {
         if (!c) return null;
         const copy = Object.assign({}, c);
@@ -674,6 +713,181 @@
         });
         copy.devices = devs;
         return copy;
+    }
+
+    function findLocalCustomerByCode(code) {
+        const upper = String(code || '').trim().toUpperCase();
+        const rawNum = upper.replace(/^CUST-/, '');
+        for (const c of customers) {
+            if (!c) continue;
+            const tok = String(c.trackToken || '').toUpperCase();
+            if (tok === upper) return c;
+            if (tok === ('CUST-' + rawNum)) return c;
+            if (String(c.phone || '').trim() === String(code || '').trim()) return c;
+            if ((c.devices || []).some(d => String(d.serial || '').toUpperCase() === upper)) return c;
+        }
+        return null;
+    }
+
+    function mergeCloudCustomersIntoLocal(cloudVal) {
+        let changed = false;
+        const cloudKeys = Object.keys(cloudVal || {});
+        cloudKeys.forEach(k => {
+            const cc = normalizeCloudCustomer(cloudVal[k], k);
+            if (!cc) return;
+            const token = (cc.trackToken || k).toUpperCase();
+            const idx = customers.findIndex(c => String(c.trackToken || '').toUpperCase() === token);
+            if (idx === -1) {
+                customers.push(cc);
+                changed = true;
+                return;
+            }
+            const localCust = customers[idx];
+            const localTs = Number(localCust.updatedAt || 0);
+            const cloudTs = Number(cc.updatedAt || 0);
+            if (cloudTs > localTs) {
+                customers[idx] = cc;
+                changed = true;
+            } else if (cloudTs === localTs) {
+                if (cloudTs > 0 && JSON.stringify(localCust) !== JSON.stringify(cc)) {
+                    customers[idx] = cc;
+                    changed = true;
+                }
+            }
+        });
+        return changed;
+    }
+
+    function pushAllLocalToCloud() {
+        if (!db) return Promise.resolve();
+        const updates = {};
+        customers.forEach(c => {
+            if (!c || !c.trackToken) return;
+            c.updatedAt = Date.now();
+            const clean = sanitizeForFirebase(c);
+            if (clean) updates[c.trackToken] = clean;
+        });
+        if (Object.keys(updates).length === 0) return Promise.resolve();
+        lastLocalSaveTs = Date.now();
+        saveDataToStorage();
+        return db.ref("markaz/customers").update(updates).catch(e => { console.warn("pushAll error", e); });
+    }
+
+    function pushLocalNewerAndMissing(cloudVal) {
+        if (!db) return Promise.resolve();
+        const cloud = cloudVal || {};
+        const updates = {};
+        customers.forEach(c => {
+            if (!c || !c.trackToken) return;
+            const key = c.trackToken;
+            const cloudC = cloud[key];
+            if (!cloudC) {
+                c.updatedAt = Date.now();
+                const clean = sanitizeForFirebase(c);
+                if (clean) updates[key] = clean;
+            } else {
+                const localTs = Number(c.updatedAt || 0);
+                const cloudTs = Number(cloudC.updatedAt || 0);
+                if (localTs > cloudTs) {
+                    const clean = sanitizeForFirebase(c);
+                    if (clean) updates[key] = clean;
+                }
+            }
+        });
+        if (Object.keys(updates).length === 0) return Promise.resolve();
+        lastLocalSaveTs = Date.now();
+        saveDataToStorage();
+        return db.ref("markaz/customers").update(updates).catch(e => { console.warn("pushNewer error", e); });
+    }
+
+    function saveCustomerToCloud(cust) {
+        if (!cust || !cust.trackToken) return Promise.resolve(false);
+        cust.updatedAt = Date.now();
+        saveDataToStorage();
+        if (!db) return Promise.resolve(false);
+        try {
+            const clean = sanitizeForFirebase(cust);
+            if (!clean) return Promise.resolve(false);
+            lastLocalSaveTs = Date.now();
+            return db.ref("markaz/customers/" + cust.trackToken).set(clean)
+                .then(() => { setCloudStatus(true); return true; })
+                .catch(err => {
+                    console.warn("Cloud save failed:", err);
+                    setCloudStatus(false);
+                    return false;
+                });
+        } catch (e) {
+            console.warn(e);
+            return Promise.resolve(false);
+        }
+    }
+
+    function attachAdminCloudListener() {
+        if (!db) return;
+        if (adminListenerRef) adminListenerRef.off();
+        adminListenerRef = db.ref("markaz/customers");
+        adminListenerRef.on("value", snap => {
+            if (Date.now() - lastLocalSaveTs < 1500) return;
+            setCloudStatus(true);
+            const v = snap.val();
+            if (!v) {
+                if (customers.length > 0) pushAllLocalToCloud();
+                return;
+            }
+            const keys = Object.keys(v);
+            if (keys.length === 0) {
+                if (customers.length > 0) pushAllLocalToCloud();
+                return;
+            }
+            const changed = mergeCloudCustomersIntoLocal(v);
+            if (changed) {
+                updateCountersFromCustomers();
+                saveDataToStorage();
+                if (!document.getElementById('mainApp').classList.contains('hidden')) {
+                    renderCustomersList();
+                    renderBalance();
+                    if (activeCustomerPhone) renderCustomerDetail(activeCustomerPhone);
+                }
+            }
+        }, err => {
+            console.warn("Listener error:", err);
+            setCloudStatus(false);
+        });
+    }
+
+    function syncInitialCustomersToCloudThenListen() {
+        renderCustomersList();
+        renderBalance();
+        if (!db) {
+            setCloudStatus(false);
+            return;
+        }
+        if (adminListenerRef) { adminListenerRef.off(); adminListenerRef = null; }
+
+        db.ref("markaz/customers").once("value").then(snap => {
+            const val = snap.val() || {};
+            const cloudKeys = Object.keys(val);
+            if (cloudKeys.length === 0) {
+                if (customers.length > 0) {
+                    pushAllLocalToCloud();
+                }
+            } else {
+                mergeCloudCustomersIntoLocal(val);
+                pushLocalNewerAndMissing(val);
+                updateCountersFromCustomers();
+                saveDataToStorage();
+                renderCustomersList();
+                renderBalance();
+            }
+            setCloudStatus(true);
+            attachAdminCloudListener();
+        }).catch(err => {
+            console.warn("Initial cloud sync error:", err);
+            setCloudStatus(false);
+            renderCustomersList();
+            renderBalance();
+            attachAdminCloudListener();
+        });
     }
 
     // ==================== بوابة العميل ====================
@@ -750,66 +964,103 @@
         showCodeScreen();
     }
 
+    function withTimeout(promise, ms) {
+        return Promise.race([
+            promise,
+            new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))
+        ]);
+    }
+
     function loadCustomerByCode(code) {
-        if (!db) { showCodeScreen("تعذر الاتصال بقاعدة البيانات"); return; }
-        if (portalListenerRef) { portalListenerRef.off(); portalListenerRef = null; }
         const token = normalizeCode(code);
         if (!token) { showCodeScreen("يرجى إدخال كود صحيح"); return; }
+        if (portalListenerRef) { portalListenerRef.off(); portalListenerRef = null; }
 
-        const content = document.getElementById('devicesContainer');
-        content.innerHTML = `<div style="text-align:center; padding:20px; color:var(--neon-blue);"><i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل بيانات الأجهزة...</div>`;
+        const local = findLocalCustomerByCode(token);
 
-        db.ref("markaz/customers/" + token).once("value").then(snap => {
-            let data = snap.val();
-            if (data) return { customer: data, key: token };
-
-            // بحث احتياطي في كل العملاء
-            return db.ref("markaz/customers").once("value").then(allSnap => {
-                const all = allSnap.val() || {};
-                let foundCust = null, foundKey = null;
-                const upperCode = token.toUpperCase();
-                Object.keys(all).forEach(k => {
-                    if (foundCust) return;
-                    const c = normalizeCloudCustomer(all[k], k);
-                    if (!c) return;
-                    if (String(c.trackToken || '').toUpperCase() === upperCode) { foundCust = c; foundKey = k; return; }
-                    if (String(c.phone || '').trim() === code.trim()) { foundCust = c; foundKey = k; return; }
-                    if (Array.isArray(c.devices)) {
-                        const dev = c.devices.find(d => String(d.serial || '').toUpperCase() === upperCode);
-                        if (dev) { foundCust = c; foundKey = k; }
-                    }
-                });
-                if (foundCust) return { customer: foundCust, key: foundKey };
-                return null;
-            });
-        }).then(result => {
-            if (!result || !result.customer) {
-                showCodeScreen("كود التتبع غير صحيح أو لا توجد أجهزة مسجلة بهذا الكود");
-                return;
-            }
-            const actualKey = result.key;
-            const custNorm = normalizeCloudCustomer(result.customer, actualKey);
-            const canonical = custNorm.trackToken || actualKey;
-            localStorage.setItem(SAVED_CODE_KEY, canonical);
-
-            currentPublicCustomer = custNorm;
+        if (local) {
+            currentPublicCustomer = local;
             document.getElementById('codeScreen').classList.add('hidden');
             document.getElementById('trackingArea').classList.remove('hidden');
             renderTracking();
+        } else {
+            document.getElementById('codeScreen').classList.add('hidden');
+            document.getElementById('trackingArea').classList.remove('hidden');
+            const content = document.getElementById('devicesContainer');
+            content.innerHTML = `<div style="text-align:center; padding:20px; color:var(--neon-blue);"><i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل بيانات الأجهزة...</div>`;
+        }
 
-            portalListenerRef = db.ref("markaz/customers/" + actualKey);
-            portalListenerRef.on("value", liveSnap => {
-                const fresh = normalizeCloudCustomer(liveSnap.val(), actualKey);
-                if (fresh) {
-                    currentPublicCustomer = fresh;
-                    if (fresh.trackToken) localStorage.setItem(SAVED_CODE_KEY, fresh.trackToken);
-                    renderTracking();
+        if (!db) {
+            if (!local) showCodeScreen("تعذر الاتصال بقاعدة البيانات. تأكد من إنشاء Realtime Database.");
+            return;
+        }
+
+        const tryFetch = async () => {
+            let result = null;
+            let failed = false;
+            try {
+                const snap = await withTimeout(db.ref("markaz/customers/" + token).once("value"), 8000);
+                if (snap.val()) {
+                    result = { customer: normalizeCloudCustomer(snap.val(), token), key: token };
+                } else {
+                    const allSnap = await withTimeout(db.ref("markaz/customers").once("value"), 8000);
+                    const all = allSnap.val() || {};
+                    for (const k of Object.keys(all)) {
+                        const c = normalizeCloudCustomer(all[k], k);
+                        if (!c) continue;
+                        if (String(c.trackToken || '').toUpperCase() === token.toUpperCase() ||
+                            String(c.phone || '').trim() === code.trim() ||
+                            (c.devices || []).some(d => String(d.serial || '').toUpperCase() === token.toUpperCase())) {
+                            result = { customer: c, key: k };
+                            break;
+                        }
+                    }
                 }
-            });
-        }).catch(err => {
-            console.warn(err);
-            showCodeScreen("حدث خطأ أثناء الاتصال، يرجى المحاولة لاحقاً");
-        });
+            } catch (e) {
+                console.warn("Cloud fetch error:", e);
+                failed = true;
+            }
+
+            if (result && result.customer) {
+                const cloudCust = result.customer;
+                const actualKey = result.key || cloudCust.trackToken;
+                const canonical = cloudCust.trackToken || actualKey;
+                localStorage.setItem(SAVED_CODE_KEY, canonical);
+
+                if (!currentPublicCustomer) {
+                    currentPublicCustomer = cloudCust;
+                    document.getElementById('codeScreen').classList.add('hidden');
+                    document.getElementById('trackingArea').classList.remove('hidden');
+                    renderTracking();
+                } else {
+                    const localTs = Number(currentPublicCustomer.updatedAt || 0);
+                    const cloudTs = Number(cloudCust.updatedAt || 0);
+                    if (cloudTs >= localTs) {
+                        currentPublicCustomer = cloudCust;
+                        renderTracking();
+                    }
+                }
+
+                if (portalListenerRef) portalListenerRef.off();
+                portalListenerRef = db.ref("markaz/customers/" + actualKey);
+                portalListenerRef.on("value", liveSnap => {
+                    const fresh = normalizeCloudCustomer(liveSnap.val(), actualKey);
+                    if (fresh) {
+                        const curTs = Number((currentPublicCustomer && currentPublicCustomer.updatedAt) || 0);
+                        const newTs = Number(fresh.updatedAt || 0);
+                        if (!currentPublicCustomer || newTs >= curTs) {
+                            currentPublicCustomer = fresh;
+                            if (fresh.trackToken) localStorage.setItem(SAVED_CODE_KEY, fresh.trackToken);
+                            renderTracking();
+                        }
+                    }
+                });
+            } else if (!local) {
+                if (failed) showCodeScreen("تعذر الاتصال بالسحابة. حاول مرة أخرى أو تأكد من إنشاء Realtime Database.");
+                else showCodeScreen("كود التتبع غير صحيح أو لا توجد أجهزة مسجلة بهذا الكود");
+            }
+        };
+        tryFetch();
     }
 
     function renderTracking() {
@@ -819,7 +1070,6 @@
         document.getElementById('custNameLabel').innerText = "أهلاً: " + (cust.name || "عميلنا العزيز");
         document.getElementById('custCodeLabel').innerText = cust.trackToken || "-";
 
-        // كل الأجهزة ما عدا "تم الاستلام" (بما فيها تم الإصلاح)
         const devices = (cust.devices || []).filter(d => d && d.status !== "تم الاستلام");
 
         document.getElementById('custDevicesCount').innerText = devices.length
@@ -904,14 +1154,18 @@
     }
 
     async function customerApprove(serial, isApproved) {
-        if (!db || !currentPublicCustomer || !currentPublicCustomer.trackToken) return;
+        if (!currentPublicCustomer) return;
         const token = currentPublicCustomer.trackToken;
-        const nowStr = new Date().toLocaleString('ar-EG');
+        if (!token) return;
+
+        const nowTs = Date.now();
+        const nowStr = new Date(nowTs).toLocaleString('ar-EG');
         const dev = (currentPublicCustomer.devices || []).find(x => x.serial === serial);
         if (!dev) return;
 
         const costVal = dev.cost || 0;
         const desc = dev.costDescription || '';
+
         dev.customerApproved = isApproved;
         dev.approvalTime = nowStr;
         dev.status = isApproved ? "قيد الإصلاح" : "واقف على قطع غيار";
@@ -921,10 +1175,7 @@
             time: nowStr,
             by: "العميل"
         });
-
-        try {
-            await db.ref("markaz/customers/" + token).set(currentPublicCustomer);
-        } catch (e) { console.warn("Update error:", e); }
+        currentPublicCustomer.updatedAt = nowTs;
 
         // تحديث محلي إن وجد
         const localC = customers.find(c => c.trackToken === token);
@@ -935,16 +1186,32 @@
                 ld.approvalTime = nowStr;
                 ld.status = dev.status;
                 ld.timeline = dev.timeline;
-                saveDataToStorage();
+            }
+            localC.updatedAt = nowTs;
+            saveDataToStorage();
+        }
+
+        // تحديث Firebase
+        if (db) {
+            try {
+                lastLocalSaveTs = Date.now();
+                const clean = sanitizeForFirebase(currentPublicCustomer);
+                if (clean) await db.ref("markaz/customers/" + token).set(clean);
+                setCloudStatus(true);
+            } catch (e) {
+                console.warn("Update error:", e);
+                showToast("تعذر حفظ الموافقة في السحابة", true);
             }
         }
 
         const adminMsg = buildAdminApprovalNotice(currentPublicCustomer.name, serial, dev.type, desc, costVal, isApproved);
         window.open(`https://wa.me/${formatWhatsAppPhone(ADMIN_PHONE)}?text=${encodeURIComponent(adminMsg)}`, '_blank');
+
         renderTracking();
+        showToast(isApproved ? "تم تسجيل موافقتك على التكلفة ✅" : "تم تسجيل رفضك للتكلفة");
     }
 
-    // ==================== المصادقة ولوحة التحكم ====================
+    // ==================== لوحة التحكم ====================
     function togglePassVisibility() {
         const i = document.getElementById('loginPass');
         i.type = i.type === 'password' ? 'text' : 'password';
@@ -965,6 +1232,7 @@
         sessionStorage.setItem('markaz_logged_user', JSON.stringify(found));
         localStorage.setItem(STORAGE_SAVED_LOGIN, JSON.stringify({ username: u, password: p }));
         enterMainApp();
+        showToast("تم تسجيل الدخول بنجاح ✅");
     }
 
     function enterMainApp() {
@@ -977,9 +1245,7 @@
 
         document.getElementById('devicesContainer').innerHTML = '';
         addDeviceInputRow('devicesContainer');
-        renderCustomersList();
         renderStaffList();
-        renderBalance();
         syncInitialCustomersToCloudThenListen();
     }
 
@@ -989,54 +1255,27 @@
         showCustomerPortal(true);
     }
 
-    function syncInitialCustomersToCloudThenListen() {
-        if (!db) {
-            renderCustomersList(); renderBalance();
-            return;
-        }
-        if (adminListenerRef) { adminListenerRef.off(); adminListenerRef = null; }
-
-        db.ref("markaz/customers").once("value").then(snap => {
-            const val = snap.val() || {};
-            const keys = Object.keys(val);
-            if (keys.length === 0 && customers.length > 0) {
-                customers.forEach(c => { if (c.trackToken) db.ref("markaz/customers/" + c.trackToken).set(c); });
-            }
-            adminListenerRef = db.ref("markaz/customers");
-            adminListenerRef.on("value", snap2 => {
-                const v = snap2.val() || {};
-                const cloudCustomers = Object.keys(v).map(k => normalizeCloudCustomer(v[k], k)).filter(Boolean);
-                customers = cloudCustomers;
-                updateCountersFromCustomers();
-                saveDataToStorage();
-                if (!document.getElementById('mainApp').classList.contains('hidden')) {
-                    renderCustomersList();
-                    renderBalance();
-                }
-            });
-        }).catch(err => {
-            console.warn("Initial cloud sync failed", err);
-        });
-    }
-
     async function syncFromFirebase(showAlert = false) {
         if (!db) {
-            if (showAlert) alert("تعذر الاتصال بـ Firebase");
+            if (showAlert) showToast("تعذر الاتصال بـ Firebase", true);
             return;
         }
         try {
             const snap = await db.ref("markaz/customers").once("value");
             const val = snap.val() || {};
-            const cloudCustomers = Object.keys(val).map(k => normalizeCloudCustomer(val[k], k)).filter(Boolean);
-            customers = cloudCustomers;
+            if (Object.keys(val).length) mergeCloudCustomersIntoLocal(val);
+            await pushLocalNewerAndMissing(val);
             updateCountersFromCustomers();
             saveDataToStorage();
             renderCustomersList();
             renderBalance();
-            if (showAlert) alert("تم تحديث البيانات من السحابة بنجاح ✅");
+            if (activeCustomerPhone) renderCustomerDetail(activeCustomerPhone);
+            setCloudStatus(true);
+            if (showAlert) showToast("تم تحديث البيانات من السحابة ✅");
         } catch (e) {
             console.warn(e);
-            if (showAlert) alert("تعذر تحديث البيانات من السحابة");
+            setCloudStatus(false);
+            if (showAlert) showToast("تعذر تحديث البيانات من السحابة", true);
         }
     }
 
@@ -1055,16 +1294,9 @@
         localStorage.setItem(STORAGE_SERIAL, String(maxSer));
     }
 
-    // ==================== الأجهزة والرابط ====================
     function buildShortLink(cust) {
         const base = SITE_URL.split('?')[0];
         return `${base}?c=${encodeURIComponent(cust.trackToken)}`;
-    }
-
-    function saveCustomerToCloud(cust) {
-        if (!db || !cust || !cust.trackToken) return;
-        try { db.ref("markaz/customers/" + cust.trackToken).set(cust); }
-        catch (e) { console.warn("Cloud save failed:", e); }
     }
 
     function peekNextSerial(offset = 0) {
@@ -1104,6 +1336,7 @@
 
     function addDeviceInputRow(containerId = 'devicesContainer') {
         const container = document.getElementById(containerId);
+        if (!container) return;
         const nextSerial = peekNextSerial(container.querySelectorAll('.device-input-row').length);
         const row = document.createElement('div');
         row.className = 'device-input-card device-input-row';
@@ -1210,12 +1443,14 @@
     function saveNewCustomerWithDevices() {
         const name = document.getElementById('custName').value.trim();
         const phone = document.getElementById('custPhone').value.trim();
-        if (!name || !phone) return alert("يرجى إدخال اسم العميل ورقم الواتساب أولاً!");
+        if (!name || !phone) { showToast("يرجى إدخال اسم العميل ورقم الواتساب أولاً!", true); return; }
         const rows = document.querySelectorAll('#devicesContainer .device-input-row');
-        if (!rows.length) return alert("يرجى إضافة جهاز واحد على الأقل!");
+        if (!rows.length) { showToast("يرجى إضافة جهاز واحد على الأقل!", true); return; }
         for (let i = 0; i < rows.length; i++) {
-            if (!rows[i].querySelector('.dev-type').value.trim() || !rows[i].querySelector('.dev-fault').value.trim())
-                return alert(`يرجى استكمال نوع وعطل الجهاز رقم ${i + 1}!`);
+            if (!rows[i].querySelector('.dev-type').value.trim() || !rows[i].querySelector('.dev-fault').value.trim()) {
+                showToast(`يرجى استكمال نوع وعطل الجهاز رقم ${i + 1}!`, true);
+                return;
+            }
         }
         let customer = customers.find(c => c.phone === phone);
         if (!customer) {
@@ -1226,6 +1461,7 @@
         const nowStr = new Date().toLocaleString('ar-EG');
         const addedDevs = [];
         rows.forEach(row => { const d = buildDeviceObjectFromRow(row, nowStr); customer.devices.push(d); addedDevs.push(d); });
+        customer.updatedAt = Date.now();
         saveDataToStorage();
         saveCustomerToCloud(customer);
 
@@ -1233,7 +1469,10 @@
         document.getElementById('custPhone').value = '';
         document.getElementById('devicesContainer').innerHTML = '';
         addDeviceInputRow('devicesContainer');
-        renderCustomersList(); renderBalance();
+        renderCustomersList();
+        renderBalance();
+
+        showToast(`تم حفظ العميل والأجهزة بنجاح ✅ (كود التتبع: ${customer.trackToken})`);
 
         const trackUrl = buildShortLink(customer);
         const msg = buildReceiveMessage(customer, addedDevs, trackUrl);
@@ -1254,20 +1493,26 @@
         const phone = document.getElementById('addDevCustPhone').value;
         const cust = findCustomer(phone); if (!cust) return;
         const rows = document.querySelectorAll('#modalDevicesContainer .device-input-row');
-        if (!rows.length) return alert("أضف جهازاً واحداً على الأقل!");
+        if (!rows.length) { showToast("أضف جهازاً واحداً على الأقل!", true); return; }
         for (let i = 0; i < rows.length; i++) {
-            if (!rows[i].querySelector('.dev-type').value.trim() || !rows[i].querySelector('.dev-fault').value.trim())
-                return alert(`استكمل بيانات الجهاز رقم ${i + 1}!`);
+            if (!rows[i].querySelector('.dev-type').value.trim() || !rows[i].querySelector('.dev-fault').value.trim()) {
+                showToast(`استكمل بيانات الجهاز رقم ${i + 1}!`, true);
+                return;
+            }
         }
         const nowStr = new Date().toLocaleString('ar-EG');
         const addedDevs = [];
         rows.forEach(row => { const d = buildDeviceObjectFromRow(row, nowStr); cust.devices.push(d); addedDevs.push(d); });
+        cust.updatedAt = Date.now();
         saveDataToStorage();
         saveCustomerToCloud(cust);
         closeAddDevicesModal();
         activeCustomerPhone = cust.phone;
-        renderCustomersList(); renderBalance();
+        renderCustomersList();
+        renderBalance();
+        if (activeCustomerPhone) renderCustomerDetail(activeCustomerPhone);
 
+        showToast(`تمت إضافة ${addedDevs.length} جهاز بنجاح ✅`);
         const trackUrl = buildShortLink(cust);
         const msg = buildReceiveMessage(cust, addedDevs, trackUrl);
         window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
@@ -1278,7 +1523,6 @@
         catch (e) { console.warn("Local storage full"); }
     }
 
-    // ==================== العملاء وتفاصيلهم في لوحة التحكم ====================
     function findCustomer(phone) { return customers.find(c => c.phone === phone); }
     function findDevice(phone, serial) {
         const c = findCustomer(phone);
@@ -1296,7 +1540,7 @@
         }
         listView.classList.remove('hidden'); detailView.classList.add('hidden');
         listView.innerHTML = '';
-        const matched = customers.filter(cust => !query || cust.name.toLowerCase().includes(query) || cust.phone.includes(query) || (cust.trackToken || "").toLowerCase().includes(query) || (cust.devices || []).some(d => String(d.serial).toLowerCase().includes(query) || String(d.type).toLowerCase().includes(query) || String(d.fault).toLowerCase().includes(query)));
+        const matched = customers.filter(cust => !query || String(cust.name).toLowerCase().includes(query) || String(cust.phone).includes(query) || String(cust.trackToken || '').toLowerCase().includes(query) || (cust.devices || []).some(d => String(d.serial).toLowerCase().includes(query) || String(d.type).toLowerCase().includes(query) || String(d.fault).toLowerCase().includes(query)));
         if (!matched.length) { listView.innerHTML = `<div class="card" style="text-align:center; color:#64748b;">لا يوجد عملاء مطابقون للبحث.</div>`; return; }
         matched.forEach(cust => {
             const activeCount = (cust.devices || []).filter(d => d.status !== "تم الاستلام").length;
@@ -1425,14 +1669,16 @@
         const oldPhone = document.getElementById('editCustOriginalPhone').value;
         const newName = document.getElementById('editCustName').value.trim();
         const newPhone = document.getElementById('editCustPhone').value.trim();
-        if (!newName || !newPhone) return alert("أدخل الاسم والهاتف!");
+        if (!newName || !newPhone) { showToast("أدخل الاسم والهاتف!", true); return; }
         const cust = findCustomer(oldPhone); if (!cust) return;
-        if (newPhone !== oldPhone && customers.some(c => c.phone === newPhone)) return alert("الرقم مسجل لعميل آخر!");
+        if (newPhone !== oldPhone && customers.some(c => c.phone === newPhone)) { showToast("الرقم مسجل لعميل آخر!", true); return; }
         cust.name = newName; cust.phone = newPhone;
+        cust.updatedAt = Date.now();
         saveDataToStorage();
         saveCustomerToCloud(cust);
         closeEditCustomerModal(); activeCustomerPhone = newPhone;
-        renderCustomersList(); renderBalance(); alert("تم التعديل بنجاح!");
+        renderCustomersList(); renderBalance();
+        showToast("تم التعديل بنجاح ✅");
     }
 
     function deleteDeviceFromCustomer(phone, serial) {
@@ -1440,9 +1686,12 @@
         const cust = findCustomer(phone); if (!cust) return;
         if (!confirm(`هل أنت متأكد من حذف الجهاز (${serial}) نهائياً؟`)) return;
         cust.devices = (cust.devices || []).filter(d => d.serial !== serial);
+        cust.updatedAt = Date.now();
         saveDataToStorage();
         saveCustomerToCloud(cust);
-        renderCustomersList(); renderBalance(); alert("تم حذف الجهاز!");
+        renderCustomersList(); renderBalance();
+        if (activeCustomerPhone) renderCustomerDetail(activeCustomerPhone);
+        showToast("تم حذف الجهاز ✅");
     }
 
     function deleteCustomerCompletely(phone) {
@@ -1453,11 +1702,11 @@
         customers = customers.filter(c => c.phone !== phone);
         if (activeCustomerPhone === phone) activeCustomerPhone = null;
         saveDataToStorage();
-        if (db && token) db.ref("markaz/customers/" + token).remove();
-        renderCustomersList(); renderBalance(); alert("تم حذف العميل!");
+        if (db && token) db.ref("markaz/customers/" + token).remove().catch(e => console.warn(e));
+        renderCustomersList(); renderBalance();
+        showToast("تم حذف العميل ✅");
     }
 
-    // ==================== التكلفة والإصلاح والحالة ====================
     function openCostModal(phone, serial) {
         if (!isAdmin()) return alert("للمدير فقط");
         const dev = findDevice(phone, serial); if (!dev) return;
@@ -1473,16 +1722,18 @@
         if (!isAdmin()) return alert("للمدير فقط");
         const phone = document.getElementById('modalPhone').value, serial = document.getElementById('modalSerial').value;
         const desc = document.getElementById('modalCostDesc').value.trim(), amount = parseFloat(document.getElementById('modalCostAmount').value);
-        if (!desc || isNaN(amount) || amount <= 0) return alert("أدخل تفاصيل العطل والتكلفة!");
+        if (!desc || isNaN(amount) || amount <= 0) { showToast("أدخل تفاصيل العطل والتكلفة!", true); return; }
         const dev = findDevice(phone, serial), cust = findCustomer(phone);
         if (!dev || !cust) return;
         dev.costDescription = desc; dev.cost = amount; dev.customerApproved = null; dev.approvalTime = null;
         dev.status = "واقف على تكلفة وموافقة";
         dev.timeline = dev.timeline || [];
         dev.timeline.push({ status: `تحديد تكلفة: ${amount} ج.م (${desc})`, time: new Date().toLocaleString('ar-EG'), by: currentUser.name });
+        cust.updatedAt = Date.now();
         saveDataToStorage();
         saveCustomerToCloud(cust);
         closeCostModal(); renderCustomersList(); renderBalance();
+        if (activeCustomerPhone) renderCustomerDetail(activeCustomerPhone);
         sendCostWhatsApp(phone, serial);
     }
 
@@ -1515,7 +1766,7 @@
         const warrantyText = document.getElementById('repairWarrantyText').value.trim();
         const explicitDays = parseInt(document.getElementById('repairWarrantyDays').value, 10) || 0;
         const repairNotes = document.getElementById('repairNotes').value.trim();
-        if (!warrantyText) return alert("اكتب تفاصيل الضمان!");
+        if (!warrantyText) { showToast("اكتب تفاصيل الضمان!", true); return; }
         const dev = findDevice(phone, serial), cust = findCustomer(phone);
         if (!dev || !cust) return;
         const nowTs = Date.now(), nowStr = new Date(nowTs).toLocaleString('ar-EG');
@@ -1528,9 +1779,11 @@
         dev.repairNotes = repairNotes;
         dev.timeline = dev.timeline || [];
         dev.timeline.push({ status: `تم الإصلاح - الضمان: ${warrantyText} (حتى ${endDateStr})`, time: nowStr, by: currentUser.name });
+        cust.updatedAt = Date.now();
         saveDataToStorage();
         saveCustomerToCloud(cust);
         closeRepairModal(); renderCustomersList(); renderBalance();
+        if (activeCustomerPhone) renderCustomerDetail(activeCustomerPhone);
 
         const trackUrl = buildShortLink(cust);
         const msg = buildRepairDoneMessage(cust, dev, warrantyText, endDateStr, repairNotes, trackUrl);
@@ -1545,23 +1798,30 @@
         dev.status = newStatus;
         dev.timeline = dev.timeline || [];
         dev.timeline.push({ status: newStatus, time: nowStr, by: currentUser.name });
+        cust.updatedAt = Date.now();
 
         if (newStatus === "قيد الإصلاح") {
             dev.isPaid = false;
             saveDataToStorage(); saveCustomerToCloud(cust); renderCustomersList(); renderBalance();
-            return; // لا إرسال رسالة عند قيد الإصلاح
+            if (activeCustomerPhone) renderCustomerDetail(activeCustomerPhone);
+            showToast("تم تحديث الحالة إلى قيد الإصلاح ✅");
+            return;
         }
 
         if (newStatus === "تم الاستلام") {
             dev.exitDate = nowStr; dev.isPaid = true;
             saveDataToStorage(); saveCustomerToCloud(cust); renderCustomersList(); renderBalance();
+            if (activeCustomerPhone) renderCustomerDetail(activeCustomerPhone);
             const trackUrl = buildShortLink(cust);
             const msg = buildDeliveredMessage(cust, dev, nowStr, trackUrl);
             window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
+            showToast("تم تسجيل الاستلام ✅");
             return;
         }
 
         saveDataToStorage(); saveCustomerToCloud(cust); renderCustomersList(); renderBalance();
+        if (activeCustomerPhone) renderCustomerDetail(activeCustomerPhone);
+        showToast(`تم تغيير حالة الجهاز إلى: ${newStatus}`);
     }
 
     // ==================== رسائل الواتساب ====================
@@ -1626,8 +1886,11 @@
         const cust = findCustomer(phone); if (!cust) return;
         saveCustomerToCloud(cust);
         const trackUrl = buildShortLink(cust);
-        navigator.clipboard.writeText(trackUrl);
-        alert("تم نسخ رابط تتبع العميل:\n" + trackUrl);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(trackUrl).then(() => showToast("تم نسخ رابط تتبع العميل ✅")).catch(() => alert(trackUrl));
+        } else {
+            alert(trackUrl);
+        }
     }
 
     function printWarrantySticker(serial, deviceType, date) {
@@ -1641,12 +1904,13 @@
     function addStaffAccount() {
         if (!isAdmin()) return;
         const u = document.getElementById('newStaffUser').value.trim(), p = document.getElementById('newStaffPass').value.trim();
-        if (!u || !p) return alert("أدخل البيانات!");
-        if (users.find(x => x.username === u)) return alert("موجود مسبقاً!");
+        if (!u || !p) { showToast("أدخل البيانات!", true); return; }
+        if (users.find(x => x.username === u)) { showToast("موجود مسبقاً!", true); return; }
         users.push({ username: u, password: p, role: "staff", name: u });
         localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
         document.getElementById('newStaffUser').value = ''; document.getElementById('newStaffPass').value = '';
-        renderStaffList(); alert("تم إنشاء حساب الموظف!");
+        renderStaffList();
+        showToast("تم إنشاء حساب الموظف ✅");
     }
 
     function renderStaffList() {
@@ -1694,12 +1958,13 @@
                 const data = JSON.parse(ev.target.result);
                 if (data.customers) {
                     customers = data.customers;
+                    customers.forEach(c => { c.updatedAt = Date.now(); });
                     saveDataToStorage();
-                    customers.forEach(c => saveCustomerToCloud(c));
+                    pushAllLocalToCloud();
                     renderCustomersList(); renderBalance();
-                    alert("تم الاستعادة!");
+                    showToast("تم استعادة البيانات ✅");
                 }
-            } catch { alert("ملف غير صالح!"); }
+            } catch { showToast("ملف غير صالح!", true); }
         };
         reader.readAsText(file);
     }
@@ -1712,7 +1977,7 @@
         if (tabId === 'tabCustomers') renderCustomersList();
     }
 
-    // ==================== التهيئة عند فتح الصفحة ====================
+    // ==================== التهيئة ====================
     function initApp() {
         const savedUsers = localStorage.getItem(STORAGE_USERS);
         if (!savedUsers) {
@@ -1721,8 +1986,17 @@
         } else {
             users = JSON.parse(savedUsers);
         }
+        if (!users.some(u => u.username === 'mohamed3368' && u.role === 'admin')) {
+            users.push({ username: "mohamed3368", password: "emmc3368", role: "admin", name: "المهندس محمد (المدير)" });
+            localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
+        }
 
-        customers = localStorage.getItem(STORAGE_DATA) ? JSON.parse(localStorage.getItem(STORAGE_DATA)) : [];
+        try {
+            customers = localStorage.getItem(STORAGE_DATA) ? JSON.parse(localStorage.getItem(STORAGE_DATA)) : [];
+        } catch (e) { customers = []; }
+        if (!Array.isArray(customers)) customers = [];
+        customers = customers.map(c => normalizeCloudCustomer(c, c && c.trackToken ? c.trackToken : '')).filter(Boolean);
+
         if (!localStorage.getItem(STORAGE_SERIAL)) localStorage.setItem(STORAGE_SERIAL, "1000");
         if (!localStorage.getItem(STORAGE_CUST_TOKEN)) localStorage.setItem(STORAGE_CUST_TOKEN, "500");
 
