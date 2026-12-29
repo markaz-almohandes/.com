@@ -250,7 +250,7 @@
 </head>
 <body>
 
-<div class="version-badge" id="versionBadgeLogin">V4.4</div>
+<div class="version-badge" id="versionBadgeLogin">V4.5</div>
 
 <!-- ==================== 1. شاشة الدخول ==================== -->
 <div id="loginScreen">
@@ -293,7 +293,7 @@
 
     <div class="login-footer">
         <span>جودة .. خبرة .. ثقة — مركز المهندس للصيانة</span>
-        <span class="version-badge-inline" id="versionBadgeFooter">V4.4</span>
+        <span class="version-badge-inline" id="versionBadgeFooter">V4.5</span>
     </div>
 </div>
 
@@ -316,7 +316,7 @@
             <div>
                 <div class="header-title">
                     مركز المهندس للصيانة
-                    <span class="version-badge-inline" id="versionBadgeHeader">V4.4</span>
+                    <span class="version-badge-inline" id="versionBadgeHeader">V4.5</span>
                 </div>
                 <div class="header-user" id="currentUserLabel"></div>
             </div>
@@ -471,7 +471,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script>
-    const APP_VERSION = "V4.4";
+    const APP_VERSION = "V4.5";
     const ADMIN_PHONE = "01153796296";
     const WHATSAPP_SENDER = "01153796296";
     const FACEBOOK_LINK = "https://www.facebook.com/share/18HQKhfNTY/";
@@ -491,19 +491,27 @@
 
     let currentUser = null, customers = [], users = [], activeCustomerPhone = null, expandedDevices = {};
 
-    // ==================== نفس نظام الرابط الحالي تماماً (بدون تغيير) ====================
-    function encodeUltraTiny(cust, approveSerial = null) {
+    // ==================== رابط ذكي محمول بالبيانات الأساسية (يعمل على أي موبايل) ====================
+    // نحتفظ بحجم صغير جداً عن طريق اختصار الأسماء والبيانات الأساسية + LZString
+    function encodeSmartLink(cust, approveSerial = null) {
         const activeDevs = (cust.devices || []).filter(d => d.status !== "تم الاستلام");
         const cNum = (cust.trackToken || "").replace(/\D/g, "");
         const arr = [
             cNum,
+            cust.name,
+            cust.phone,
             approveSerial ? approveSerial.replace(/\D/g, "") : 0,
             activeDevs.map(d => [
                 (d.serial || "").replace(/\D/g, ""),
+                d.type,
+                d.fault,
+                d.conditionAtIntake || "",
                 ST_CODE[d.status] ?? 0,
                 d.customerApproved === null ? 0 : (d.customerApproved ? 1 : 2),
                 d.cost || 0,
-                d.warrantyActive ? (d.warrantyDays || 30) : 0
+                d.costDescription || "",
+                d.warrantyActive ? (d.warrantyText || "ضمان") : "",
+                d.warrantyDays || 0
             ])
         ];
         const json = JSON.stringify(arr);
@@ -514,7 +522,7 @@
         }
     }
 
-    function decodeUltraTiny(code) {
+    function decodeSmartLink(code) {
         try {
             if (!code) return null;
             let json = null;
@@ -527,30 +535,30 @@
             const arr = JSON.parse(json);
             if (!Array.isArray(arr)) return null;
             const custNum = arr[0];
-            const appDevNum = arr[1] || null;
-            const devs = (arr[2] || []).map(d => ({
+            const appDevNum = arr[3] || null;
+            const devs = (arr[4] || []).map(d => ({
                 serial: "ME-" + d[0],
-                type: "جهاز",
-                fault: "تفاصيل العطل",
-                conditionAtIntake: "سليم",
-                status: ST_NAME[d[1]] || "قيد الانتظار",
-                customerApproved: d[2] === 0 ? null : (d[2] === 1),
-                cost: d[3] || 0,
-                costDescription: "",
-                warrantyActive: d[4] > 0,
-                warrantyDays: d[4] || 0,
-                warrantyText: d[4] > 0 ? "ضمان " + d[4] + " يوم" : "",
-                warrantyStartTs: d[4] > 0 ? Date.now() : null,
-                warrantyDate: d[4] > 0 ? new Date().toLocaleDateString('ar-EG') : null,
-                warrantyEndDate: d[4] > 0 ? new Date(Date.now() + d[4] * 86400000).toLocaleDateString('ar-EG') : null,
+                type: d[1] || "جهاز",
+                fault: d[2] || "تفاصيل العطل",
+                conditionAtIntake: d[3] || "سليم",
+                status: ST_NAME[d[4]] || "قيد الانتظار",
+                customerApproved: d[5] === 0 ? null : (d[5] === 1),
+                cost: d[6] || 0,
+                costDescription: d[7] || "",
+                warrantyActive: !!d[8],
+                warrantyText: d[8] || "",
+                warrantyDays: d[9] || 0,
+                warrantyStartTs: d[8] ? Date.now() : null,
+                warrantyDate: d[8] ? new Date().toLocaleDateString('ar-EG') : null,
+                warrantyEndDate: (d[8] && d[9]) ? new Date(Date.now() + d[9] * 86400000).toLocaleDateString('ar-EG') : null,
                 entryDate: new Date().toLocaleDateString('ar-EG'),
                 repairDate: null, exitDate: null, photos: [],
-                timeline: [{ status: ST_NAME[d[1]] || "قيد الانتظار", time: "تحديث", by: "المركز" }]
+                timeline: [{ status: ST_NAME[d[4]] || "قيد الانتظار", time: "تحديث", by: "المركز" }]
             }));
             return {
                 trackToken: "CUST-" + custNum,
-                name: "العميل",
-                phone: "",
+                name: arr[1] || "العميل",
+                phone: arr[2] || "",
                 approveSerial: appDevNum ? "ME-" + appDevNum : null,
                 devices: devs
             };
@@ -561,7 +569,7 @@
 
     function buildShortLink(cust, approveSerial = null) {
         const base = SITE_URL.split('?')[0];
-        const code = encodeUltraTiny(cust, approveSerial);
+        const code = encodeSmartLink(cust, approveSerial);
         return `${base}?c=${code}`;
     }
 
@@ -572,45 +580,35 @@
         return p;
     }
 
-    // رسالة استلام الجهاز (المحدثة كما طلبت)
-    function buildReceiveMessage(cust, dev, trackUrl) {
-        return `🛠️ مركز المهندس للصيانة 🛠️\n\nالسلام عليكم ورحمة الله وبركاته 🌹\n\nعميلنا العزيز أ/ ${cust.name}، أهلاً وسهلاً بحضرتك\n\nيسعدنا إبلاغكم بأنه تم استلام جهازكم بنجاح، وتسجيل جميع بياناته لدينا\n\n📦 بيانات الجهاز:\n\n🔹 رقم طلب الصيانة: ${dev.serial}\n🔹 نوع الجهاز: ${dev.type}\n🔹 الرقم التسلسلي: ${dev.serial}\n🔹 العطل المسجل: ${dev.fault}\n🔹 حالة الجهاز عند الاستلام: ${dev.conditionAtIntake || "سليم"}\n\n🔍 سيتم إبلاغكم بنتيجة الفحص والتفاصيل الخاصة بالصيانة والتكلفة، قبل البدء في أي أعمال إصلاح.\n\n🔗 رابط متابعة الجهاز:\n${trackUrl}\n\nنشكركم على ثقتكم الغالية، ونسعد دائماً بخدمتكم ❤️\n\nمركز المهندس للصيانة\nجودة .. خبرة .. ثقة 🌹`;
+    // رسالة استلام الأجهزة (جميع الأجهزة داخل رسالة واحدة مرتبة)
+    function buildReceiveMessage(cust, devices, trackUrl) {
+        let devsBlock = "";
+        devices.forEach((d, idx) => {
+            devsBlock += `\n📦 الجهاز رقم (${idx + 1}):\n🔹 رقم طلب الصيانة: ${d.serial}\n🔹 نوع الجهاز: ${d.type}\n🔹 الرقم التسلسلي: ${d.serial}\n🔹 العطل المسجل: ${d.fault}\n🔹 حالة الجهاز عند الاستلام: ${d.conditionAtIntake || "سليم"}\n`;
+        });
+
+        return `🛠️ مركز المهندس للصيانة 🛠️\n\nالسلام عليكم ورحمة الله وبركاته 🌹\n\nعميلنا العزيز أ/ ${cust.name}، أهلاً وسهلاً بحضرتك\n\nيسعدنا إبلاغكم بأنه تم استلام أجهزتكم بنجاح، وتسجيل جميع بياناتها لدينا\n${devsBlock}\n🔍 سيتم إبلاغكم بنتيجة الفحص والتفاصيل الخاصة بالصيانة والتكلفة، قبل البدء في أي أعمال إصلاح.\n\n🔗 رابط متابعة جميع الأجهزة:\n${trackUrl}\n\nنشكركم على ثقتكم الغالية، ونسعد دائماً بخدمتكم ❤️\n\nمركز المهندس للصيانة\nجودة .. خبرة .. ثقة 🌹`;
     }
 
-    // رسالة تحديد تكلفة الصيانة
     function buildCostMessage(cust, dev, approveUrl) {
-        return `🛠️ مركز المهندس للصيانة 🛠️\n\nعميلنا العزيز 🌹\n\nيسعدنا إبلاغكم بأنه بعد الانتهاء من الفحص الفني لجهازكم، تم تحديد العطل والأعمال المطلوبة لإتمام عملية الإصلاح.\n\n🔧 تفاصيل الفحص والصيانة:\n\n📦 رقم طلب الصيانة: ${dev.serial}\n📱 نوع الجهاز: ${dev.type}\n⚙️ العطل المكتشف: ${dev.fault}\n🛠️ الأعمال المطلوبة: ${dev.costDescription}\n\n💰 تكلفة الصيانة: ${dev.cost} جنيه\n\n📌 نرجو من حضرتكم مراجعة تفاصيل التكلفة وإفادتنا بالموافقة على تنفيذ أعمال الصيانة.\n\nلن يتم البدء في الإصلاح إلا بعد موافقتكم.\n\n🔗 لمتابعة حالة الجهاز:\n${approveUrl}\n\nنحرص دائماً على الشفافية والوضوح في جميع مراحل الصيانة، ونسعد بثقتكم بنا ❤️\n\nمركز المهندس للصيانة\nجودة .. خبرة .. ثقة 🌹`;
+        return `🛠️ مركز المهندس للصيانة 🛠️\n\nعميلنا العزيز 🌹\n\nيسعدنا إبلاغكم بأنه بعد الانتهاء من الفحص الفني لجهازكم، تم تحديد العطل والأعمال المطلوبة لإتمام عملية الإصلاح.\n\n🔧 تفاصيل الفحص والصيانة:\n\n📦 رقم طلب الصيانة: ${dev.serial}\n📱 نوع الجهاز: ${dev.type}\n⚙️ العطل المكتشف: ${dev.fault}\n🛠️ الأعمال المطلوبة: ${dev.costDescription}\n\n💰 تكلفة الصيانة: ${dev.cost} جنيه\n\n📌 نرجو من حضرتكم مراجعة تفاصيل التكلفة وإفادتنا بالموافقة على تنفيذ أعمال الصيانة.\n\nلن يتم البدء في الإصلاح إلا بعد موافقتكم.\n\n🔗 لمتابعة حالة الجهاز والموافقة أو الرفض:\n${approveUrl}\n\nنحرص دائماً على الشفافية والوضوح في جميع مراحل الصيانة، ونسعد بثقتكم بنا ❤️\n\nمركز المهندس للصيانة\nجودة .. خبرة .. ثقة 🌹`;
     }
 
-    // رسالة بدء أعمال الإصلاح
     function buildRepairStartMessage(cust, dev, trackUrl) {
         return `🛠️ مركز المهندس للصيانة 🛠️\n\nعميلنا العزيز 🌹\n\nيسعدنا إبلاغكم بأنه تمت الموافقة على أعمال الصيانة الخاصة بجهازكم، وبدأ فريقنا الفني في تنفيذ الإجراءات اللازمة لإصلاح العطل وفقاً لنتائج الفحص الفني.\n\n📦 رقم طلب الصيانة: ${dev.serial}\n📱 نوع الجهاز: ${dev.type}\n🔧 أعمال الصيانة: ${dev.costDescription || dev.fault}\n\nنعمل بكل دقة واهتمام لضمان تقديم أفضل نتيجة ممكنة، مع إجراء الاختبارات الفنية اللازمة بعد الانتهاء من الإصلاح.\n\n🔗 رابط متابعة الجهاز:\n${trackUrl}\n\nشكراً لثقتكم بنا، ونسعد دائماً بأن نكون اختياركم الأول ❤️\n\nمركز المهندس للصيانة\nجودة .. خبرة .. ثقة 🌹`;
     }
 
-    // رسالة الانتهاء من الإصلاح
     function buildRepairDoneMessage(cust, dev, warrantyText, endDateStr, repairNotes, trackUrl) {
         return `🛠️ مركز المهندس للصيانة 🛠️\n\nعميلنا العزيز 🌹\n\nيسعدنا إبلاغكم بأنه تم الانتهاء من أعمال الصيانة الخاصة بجهازكم بنجاح، وإتمام الاختبارات الفنية اللازمة للتأكد من كفاءة الجهاز بعد الإصلاح.\n\n📦 بيانات الجهاز:\n\n🔹 رقم طلب الصيانة: ${dev.serial}\n🔹 نوع الجهاز: ${dev.type}\n🔹 العطل السابق: ${dev.fault}\n🔹 أعمال الإصلاح: ${dev.costDescription || dev.fault}${repairNotes ? ' - ' + repairNotes : ''}\n🛡️ الضمان: ${warrantyText} (حتى ${endDateStr})\n\n✅ تم الانتهاء من أعمال الصيانة.\n✅ تم إجراء الاختبارات الفنية.\n✅ الجهاز جاهز للتسليم.\n\n📌 يمكنكم الآن التواصل معنا لتنسيق موعد استلام الجهاز.\n\n🔗 رابط متابعة الجهاز:\n${trackUrl}\n\nنتمنى أن تنال خدمتنا رضاكم، ونشكركم على ثقتكم الغالية ❤️\n\nمركز المهندس للصيانة\nثقتكم مسؤوليتنا ورضاكم هدفنا 🌹`;
     }
 
-    // رسالة تسليم الجهاز
     function buildDeliveredMessage(cust, dev, nowStr, trackUrl) {
         return `🛠️ مركز المهندس للصيانة 🛠️\n\nعميلنا العزيز 🌹\n\n✅ تم استلام جهازكم بنجاح بعد الانتهاء من أعمال الصيانة والفحص الفني.\n\n📦 بيانات التسليم:\n\n🔹 رقم طلب الصيانة: ${dev.serial}\n🔹 نوع الجهاز: ${dev.type}\n🔹 اسم العميل: ${cust.name}\n🔹 تاريخ التسليم: ${nowStr}\n🔹 التكلفة: ${dev.cost > 0 ? dev.cost + ' جنيه' : 'حسب الاتفاق'}\n🔹 حالة الطلب: تم التسليم بنجاح ✅\n\nنشكركم على اختيار مركز المهندس للصيانة، ونعتز بثقتكم الغالية بنا.\n\nنسعد دائماً بخدمتكم، ونتطلع إلى أن تكون تجربتكم معنا دائماً عند حسن ظنكم.\n\n📞 للاستفسار والتواصل: ${WHATSAPP_SENDER}\n\n🌹 مركز المهندس للصيانة\nجودة .. خبرة .. ثقة\n\n❤️ شكراً لثقتكم بنا، ونتمنى لكم دوام التوفيق.`;
     }
 
-    // إشعار موافقة/رفض العميل للمدير
     function buildAdminApprovalNotice(custName, custPhone, serial, deviceType, costDesc, cost, isApproved) {
         const nowStr = new Date().toLocaleString('ar-EG');
         return `${isApproved ? '✅ *إشعار موافقة عميل*' : '❌ *إشعار رفض عميل للتكلفة*'}\n\nمن *مركز المهندس للصيانة*\n👤 *العميل:* ${custName || '-'}\n📱 *الهاتف:* ${custPhone || '-'}\n🔹 *السيريال:* ${serial}\n🔹 *الجهاز:* ${deviceType || '-'}\n🔹 *العطل/القطعة:* ${costDesc || '-'}\n💰 *التكلفة:* ${cost || 0} ج.م\n📌 *القرار:* ${isApproved ? 'العميل وافق على التكلفة' : 'العميل رفض التكلفة'}\n🕒 *وقت الرد:* ${nowStr}`;
-    }
-
-    // إرسال رسالة مستقلة لكل جهاز عند الاستلام
-    function openSeparateReceiveMessages(cust, devices, trackUrl) {
-        devices.forEach((d, index) => {
-            setTimeout(() => {
-                const msg = buildReceiveMessage(cust, d, trackUrl);
-                window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
-            }, index * 900);
-        });
     }
 
     function applyVersionLabels() {
@@ -756,7 +754,6 @@
         });
     }
 
-    // ==================== كارت إدخال الجهاز مع اختيار المقاس/النوع ====================
     function addDeviceInputRow(containerId = 'devicesContainer') {
         const container = document.getElementById(containerId);
         const nextSerial = peekNextSerial(container.querySelectorAll('.device-input-row').length);
@@ -853,7 +850,6 @@
         const baseType = row.querySelector('.dev-type').value.trim();
         const choiceEl = row.querySelector('.dev-choice');
         const choiceVal = choiceEl ? choiceEl.value.trim() : "";
-        // لو "اختياري" (فاضي) مش هيضيف أي حاجة على البيانات
         const finalType = choiceVal ? `${baseType} - ${choiceVal}` : baseType;
 
         return {
@@ -900,8 +896,10 @@
         addDeviceInputRow('devicesContainer');
         renderCustomersList(); renderBalance();
 
+        // إرسال رسالة واحدة تشمل جميع الأجهزة
         const trackUrl = buildShortLink(customer);
-        openSeparateReceiveMessages(customer, addedDevs, trackUrl);
+        const msg = buildReceiveMessage(customer, addedDevs, trackUrl);
+        window.open(`https://wa.me/${formatWhatsAppPhone(customer.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
     function openAddDevicesModalForCustomer(phone) {
@@ -932,7 +930,8 @@
         renderCustomersList(); renderBalance();
 
         const trackUrl = buildShortLink(cust);
-        openSeparateReceiveMessages(cust, addedDevs, trackUrl);
+        const msg = buildReceiveMessage(cust, addedDevs, trackUrl);
+        window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
     function saveDataToStorage() {
@@ -1275,7 +1274,7 @@
         let activeApprove = approveSerial || null;
 
         if (compactCode) {
-            const decoded = decodeUltraTiny(compactCode);
+            const decoded = decodeSmartLink(compactCode);
             if (decoded) {
                 cust = decoded;
                 if (!activeApprove && decoded.approveSerial) activeApprove = decoded.approveSerial;
@@ -1395,6 +1394,23 @@
     }
 
     function customerApprove(serial, isApproved, custName, custPhone, cost) {
+        // تحديث بيانات العميل محلياً إن وجد
+        for (const c of customers) {
+            const d = c.devices.find(x => x.serial === serial);
+            if (d) {
+                const nowStr = new Date().toLocaleString('ar-EG');
+                d.customerApproved = isApproved;
+                d.approvalTime = nowStr;
+                d.status = isApproved ? "قيد الإصلاح" : "واقف على قطع غيار";
+                d.timeline.push({
+                    status: isApproved ? `موافقة العميل على التكلفة (${d.cost} ج.م)` : `رفض العميل للتكلفة (${d.cost} ج.م)`,
+                    time: nowStr, by: "العميل"
+                });
+                saveDataToStorage();
+                break;
+            }
+        }
+
         const adminMsg = buildAdminApprovalNotice(custName, custPhone, serial, "جهاز", "", cost, isApproved);
         window.open(`https://wa.me/${formatWhatsAppPhone(ADMIN_PHONE)}?text=${encodeURIComponent(adminMsg)}`, '_blank');
 
