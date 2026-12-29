@@ -6,6 +6,7 @@
     <title>مركز المهندس للصيانة | markaz-almohandes.com</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js"></script>
     <style>
         :root {
             --bg-dark: #080b12;
@@ -249,7 +250,7 @@
 </head>
 <body>
 
-<div class="version-badge" id="versionBadgeLogin">V4.1</div>
+<div class="version-badge" id="versionBadgeLogin">V4.2</div>
 
 <!-- ==================== 1. شاشة الدخول ==================== -->
 <div id="loginScreen">
@@ -292,7 +293,7 @@
 
     <div class="login-footer">
         <span>جودة .. خبرة .. ثقة — مركز المهندس للصيانة</span>
-        <span class="version-badge-inline" id="versionBadgeFooter">V4.1</span>
+        <span class="version-badge-inline" id="versionBadgeFooter">V4.2</span>
     </div>
 </div>
 
@@ -315,7 +316,7 @@
             <div>
                 <div class="header-title">
                     مركز المهندس للصيانة
-                    <span class="version-badge-inline" id="versionBadgeHeader">V4.1</span>
+                    <span class="version-badge-inline" id="versionBadgeHeader">V4.2</span>
                 </div>
                 <div class="header-user" id="currentUserLabel"></div>
             </div>
@@ -470,7 +471,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script>
-    const APP_VERSION = "V4.1";
+    const APP_VERSION = "V4.2";
     const ADMIN_PHONE = "01153796296";
     const WHATSAPP_SENDER = "01153796296";
     const FACEBOOK_LINK = "https://www.facebook.com/share/18HQKhfNTY/";
@@ -490,13 +491,9 @@
 
     let currentUser = null, customers = [], users = [], activeCustomerPhone = null, expandedDevices = {};
 
-    // ==================== ضغط البيانات لتقليل اللينك لأقل من 50 حرفاً ====================
-    // نستخدم صيغة مختصرة جداً: كود العميل الرقمي + قائمة أجهزة [رقم السيريال, كود الحالة, كود الموافقة, التكلفة, كود الضمان]
-    // ثم نطبق LZ-String إذا كانت مكتبة متاحة، أو Base62 يدوي.
+    // ==================== نفس نظام الرابط الحالي تماماً (بدون أي تغيير) ====================
     function encodeUltraTiny(cust, approveSerial = null) {
         const activeDevs = (cust.devices || []).filter(d => d.status !== "تم الاستلام");
-        // حذف كل النصوص الطويلة (الاسم، النوع، العطل، الملاحظات) لأنها قد توجد محلياً أو تُختصر
-        // نضع فقط ما يحتاجه العميل من السيرفر: كود العميل + الأجهزة (سيريال/حالة/تكلفة/موافقة/ضمان)
         const cNum = (cust.trackToken || "").replace(/\D/g, "");
         const arr = [
             cNum,
@@ -510,7 +507,6 @@
             ])
         ];
         const json = JSON.stringify(arr);
-        // تشفير Base62 بدل Base64 لتوفير الحروف الخاصة
         try {
             return LZString.compressToBase64(json).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
         } catch (e) {
@@ -534,7 +530,7 @@
             const appDevNum = arr[1] || null;
             const devs = (arr[2] || []).map(d => ({
                 serial: "ME-" + d[0],
-                type: "جهاز", // سيتم استبدالها لاحقاً من الذاكرة المحلية إن وجدت
+                type: "جهاز",
                 fault: "تفاصيل العطل",
                 conditionAtIntake: "سليم",
                 status: ST_NAME[d[1]] || "قيد الانتظار",
@@ -569,15 +565,30 @@
         return `${base}?c=${code}`;
     }
 
-    // ==================== رسائل الواتساب ====================
+    // ==================== رسائل الواتساب (تنسيق جديد: كل جهاز في رسالة مستقلة) ====================
     const MSG_HEADER = `╭━━━━━━━━━━━━━━━━━━━━━━╮\n 🛠️ *مركز المهندس للصيانة* 🛠️\n ✨ لإلكترونيات وصيانة السيارات ✨\n╰━━━━━━━━━━━━━━━━━━━━━━╯`;
+
     const MSG_FOOTER = `━━━━━━━━━━━━━━━━━━━━━━\n🌹 *جودة .. خبرة .. ثقة*\n📘 صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n📞 للتواصل والاستفسار: ${WHATSAPP_SENDER}\n💙 *نسعد بخدمتكم دائماً ونعتز بثقتكم*`;
 
-    function buildFormattedMessage(body) { return `${MSG_HEADER}\n${body}\n${MSG_FOOTER}`; }
+    function buildFormattedMessage(body) {
+        return `${MSG_HEADER}\n\n${body}\n\n${MSG_FOOTER}`;
+    }
+
     function formatWhatsAppPhone(phone) {
         let p = String(phone || "").replace(/\D/g, '');
         if (p.startsWith('0')) p = '2' + p;
         return p;
+    }
+
+    // فتح رسالة واتساب منفصلة لكل جهاز
+    function openSeparateDeviceMessages(cust, devices, trackUrl) {
+        devices.forEach((d, index) => {
+            setTimeout(() => {
+                const body = `السلام عليكم ورحمة الله وبركاته أ/ *${cust.name}* 🌟\n\nأهلاً وسهلاً بكم في *مركز المهندس للصيانة* 🛠️\nتم استلام جهازكم وبدء فحصه بعناية فائقة.\n\n━━━━━━━━━━━━━━━━━━━━━━\n📦 *بيانات الجهاز (${index + 1})*\n\n🔹 *رقم الجهاز التسلسلي:* ${d.serial}\n🔹 *نوع الجهاز:* ${d.type}\n🔹 *العطل المبدئي:* ${d.fault}\n🔹 *حالة الجهاز عند الاستلام:* ${d.conditionAtIntake || "سليم"}\n\n🔗 *رابط متابعة هذا الجهاز (وكذلك باقي أجهزتكم):*\n${trackUrl}`;
+                const msg = buildFormattedMessage(body);
+                window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
+            }, index * 900);
+        });
     }
 
     function applyVersionLabels() {
@@ -837,8 +848,8 @@
         } else customer.name = name;
 
         const nowStr = new Date().toLocaleString('ar-EG');
-        const addedSerials = [];
-        rows.forEach(row => { const d = buildDeviceObjectFromRow(row, nowStr); customer.devices.push(d); addedSerials.push(d.serial); });
+        const addedDevs = [];
+        rows.forEach(row => { const d = buildDeviceObjectFromRow(row, nowStr); customer.devices.push(d); addedDevs.push(d); });
 
         saveDataToStorage();
         document.getElementById('custName').value = '';
@@ -846,7 +857,10 @@
         document.getElementById('devicesContainer').innerHTML = '';
         addDeviceInputRow('devicesContainer');
         renderCustomersList(); renderBalance();
-        autoOpenCustomerWelcomeWhatsApp(customer, addedSerials);
+
+        // إرسال كل جهاز في رسالة واتساب مستقلة وواضحة
+        const trackUrl = buildShortLink(customer);
+        openSeparateDeviceMessages(customer, addedDevs, trackUrl);
     }
 
     function openAddDevicesModalForCustomer(phone) {
@@ -869,13 +883,15 @@
                 return alert(`استكمل بيانات الجهاز رقم ${i + 1}!`);
         }
         const nowStr = new Date().toLocaleString('ar-EG');
-        const addedSerials = [];
-        rows.forEach(row => { const d = buildDeviceObjectFromRow(row, nowStr); cust.devices.push(d); addedSerials.push(d.serial); });
+        const addedDevs = [];
+        rows.forEach(row => { const d = buildDeviceObjectFromRow(row, nowStr); cust.devices.push(d); addedDevs.push(d); });
         saveDataToStorage();
         closeAddDevicesModal();
         activeCustomerPhone = cust.phone;
         renderCustomersList(); renderBalance();
-        autoOpenCustomerWelcomeWhatsApp(cust, addedSerials);
+
+        const trackUrl = buildShortLink(cust);
+        openSeparateDeviceMessages(cust, addedDevs, trackUrl);
     }
 
     function saveDataToStorage() {
@@ -1131,7 +1147,7 @@
         closeRepairModal(); renderCustomersList(); renderBalance();
 
         const trackUrl = buildShortLink(cust);
-        const body = `السلام عليكم ورحمة الله وبركاته أ/ *${cust.name}* 🌟\nيسعدنا إبلاغكم بأنه تم الانتهاء من إصلاح جهازكم بنجاح واختبار جودته بعناية فائقة ✅\n🔹 *رقم الجهاز:* ${dev.serial} - *النوع:* ${dev.type}\n🔹 *العطل والإصلاح:* ${dev.fault}${dev.costDescription ? ' - ' + dev.costDescription : ''}\n${repairNotes ? `🔹 *ملاحظات:* ${repairNotes}\n` : ''}🛡️ *الضمان:* ${warrantyText} (حتى ${endDateStr})\n🕒 *تاريخ الإصلاح:* ${nowStr}\n🔗 *رابط المتابعة:*\n${trackUrl}\nنتشرف بزيارتكم للاستلام 🌹`;
+        const body = `السلام عليكم ورحمة الله وبركاته أ/ *${cust.name}* 🌟\n\nيسعدنا إبلاغكم بأنه تم الانتهاء من إصلاح جهازكم بنجاح واختبار جودته بعناية فائقة ✅\n\n━━━━━━━━━━━━━━━━━━━━━━\n📦 *بيانات الجهاز والإصلاح:*\n\n🔹 *رقم الجهاز التسلسلي:* ${dev.serial}\n🔹 *نوع الجهاز:* ${dev.type}\n🔹 *العطل وتفاصيل الإصلاح:* ${dev.fault}${dev.costDescription ? ' - ' + dev.costDescription : ''}\n${repairNotes ? `🔹 *ملاحظات فنية:* ${repairNotes}\n` : ''}🛡️ *الضمان المعتمد:* ${warrantyText}\n📅 *الضمان ساري حتى:* ${endDateStr}\n🕒 *تاريخ ووقت الإصلاح:* ${nowStr}\n\n🔗 *رابط متابعة الجهاز والضمان:*\n${trackUrl}\n\nنتشرف بزيارتكم لاستلام الجهاز في أي وقت يناسبكم 🌹`;
         window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(buildFormattedMessage(body))}`, '_blank');
     }
 
@@ -1149,27 +1165,19 @@
 
         if (newStatus === "تم الاستلام") {
             const trackUrl = buildShortLink(cust);
-            const body = `السلام عليكم ورحمة الله وبركاته أ/ *${cust.name}* 🌟\nنشكركم على ثقتكم الغالية بنا 🤝\nتم تسليم واستلام جهازكم بالكامل:\n🔹 *التسلسل:* ${dev.serial} - *النوع:* ${dev.type}\n🕒 *وقت الاستلام:* ${nowStr}\n💰 *التكلفة:* ${dev.cost > 0 ? dev.cost + ' ج.م' : 'حسب الاتفاق'}\n${dev.warrantyActive ? `🛡️ *الضمان:* ${dev.warrantyText} (حتى ${dev.warrantyEndDate || '-'})\n` : ''}🔗 *رابط المتابعة:*\n${trackUrl}\nنتمنى لكم السلامة 🚗✨`;
+            const body = `السلام عليكم ورحمة الله وبركاته أ/ *${cust.name}* 🌟\n\nنشكركم على ثقتكم الغالية بنا 🤝\nتم تسليم واستلام جهازكم بالكامل:\n\n━━━━━━━━━━━━━━━━━━━━━━\n📦 *بيانات الاستلام:*\n\n🔹 *رقم الجهاز التسلسلي:* ${dev.serial}\n🔹 *نوع الجهاز:* ${dev.type}\n🕒 *تاريخ ووقت الاستلام:* ${nowStr}\n💰 *التكلفة النهائية:* ${dev.cost > 0 ? dev.cost + ' ج.م' : 'حسب الاتفاق'}\n${dev.warrantyActive ? `🛡️ *الضمان الساري:* ${dev.warrantyText} (حتى ${dev.warrantyEndDate || '-'})\n` : ''}\n🔗 *رابط متابعة أجهزتكم والضمان:*\n${trackUrl}\n\nنتمنى لكم السلامة دائماً على الطريق 🚗✨`;
             window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(buildFormattedMessage(body))}`, '_blank');
         }
-    }
-
-    function autoOpenCustomerWelcomeWhatsApp(cust, serials) {
-        const trackUrl = buildShortLink(cust);
-        const newDevs = cust.devices.filter(d => serials.includes(d.serial));
-        const devLines = newDevs.map(d =>
-            `• جهاز: *${d.type}* - 🔹 سيريال: ${d.serial} - 🔹 العطل: ${d.fault} - 🔹 حالة الاستلام: ${d.conditionAtIntake}`
-        ).join('\n');
-        const body = `السلام عليكم ورحمة الله وبركاته أ/ *${cust.name}* 🌟\nأهلاً وسهلاً بكم في *مركز المهندس للصيانة لإلكترونيات السيارات* 🛠️\nيسعدنا استلام أجهزتكم وبدء فحصها بعناية فائقة.\n📋 *الأجهزة المستلمة:*\n${devLines}\n🔗 *رابط المتابعة الموحد:*\n${trackUrl}\n💡 الرابط يعمل على أي موبايل ويعرض الأجهزة الحالية قيد الصيانة.`;
-        window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(buildFormattedMessage(body))}`, '_blank');
     }
 
     function sendCustomerTrackWhatsApp(phone) {
         const cust = findCustomer(phone); if (!cust) return;
         const trackUrl = buildShortLink(cust);
         const activeDevs = cust.devices.filter(d => d.status !== "تم الاستلام");
-        const devLines = activeDevs.length ? activeDevs.map(d => `• *${d.type}* (${d.serial}) — ${d.status}`).join('\n') : 'لا توجد أجهزة حالية.';
-        const body = `السلام عليكم ورحمة الله وبركاته أ/ *${cust.name}* 🌟\nهذا رابط المتابعة الموحد لأجهزتكم الحالية:\n🔗 ${trackUrl}\n📋 *الأجهزة:*\n${devLines}\nيمكنكم الدخول في أي وقت لمعرفة الحالة والموافقة على التكلفة والضمان.`;
+        const devLines = activeDevs.length
+            ? activeDevs.map(d => `• *${d.type}* (${d.serial}) — الحالة: ${d.status}`).join('\n')
+            : 'لا توجد أجهزة حالية قيد الصيانة.';
+        const body = `السلام عليكم ورحمة الله وبركاته أ/ *${cust.name}* 🌟\n\nهذا رابط المتابعة الموحد لأجهزتكم الحالية لدى *مركز المهندس للصيانة*:\n\n📋 *الأجهزة الحالية:*\n${devLines}\n\n🔗 *رابط المتابعة:*\n${trackUrl}\n\nيمكنكم الدخول في أي وقت لمعرفة الحالة والموافقة على التكلفة وبيانات الضمان.`;
         window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(buildFormattedMessage(body))}`, '_blank');
     }
 
@@ -1178,7 +1186,7 @@
         const trackUrl = buildShortLink(cust);
         const dev = cust.devices.find(d => d.serial === serial);
         const w = dev ? getWarrantyStatus(dev) : null;
-        const body = `السلام عليكم ورحمة الله وبركاته أ/ *${cust.name}* 🌟\nتحديث بخصوص جهازكم:\n🔹 *التسلسل:* ${serial} | *النوع:* ${dev ? dev.type : '-'}\n🔹 *العطل:* ${dev ? dev.fault : '-'} | *الحالة:* ${dev ? dev.status : '-'}\n${w && dev && dev.warrantyActive ? `🛡️ *الضمان:* ${w.details}\n` : ''}🕒 *الوقت:* ${new Date().toLocaleString('ar-EG')}\n🔗 *رابط المتابعة:*\n${trackUrl}`;
+        const body = `السلام عليكم ورحمة الله وبركاته أ/ *${cust.name}* 🌟\n\nتحديث جديد بخصوص جهازكم:\n\n━━━━━━━━━━━━━━━━━━━━━━\n🔹 *رقم الجهاز:* ${serial}\n🔹 *النوع:* ${dev ? dev.type : '-'}\n🔹 *العطل:* ${dev ? dev.fault : '-'}\n🔹 *الحالة الحالية:* ${dev ? dev.status : '-'}\n${w && dev && dev.warrantyActive ? `🛡️ *حالة الضمان:* ${w.details}\n` : ''}🕒 *وقت التحديث:* ${new Date().toLocaleString('ar-EG')}\n\n🔗 *رابط متابعة أجهزتكم:*\n${trackUrl}`;
         window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(buildFormattedMessage(body))}`, '_blank');
     }
 
@@ -1187,7 +1195,7 @@
         if (!cust || !dev) return;
         if (dev.cost <= 0) return alert("حدد التكلفة أولاً!");
         const approveUrl = buildShortLink(cust, dev.serial);
-        const body = `السلام عليكم ورحمة الله وبركاته أ/ *${cust.name}* 🌟\nبعد فحص جهازكم، إليك التكلفة المطلوبة:\n🔹 *التسلسل:* ${dev.serial} - *الجهاز:* ${dev.type}\n🔹 *العطل والقطعة:* ${dev.costDescription}\n💰 *التكلفة:* *${dev.cost} ج.م*\n⚖️ *اضغط للموافقة أو الرفض:*\n${approveUrl}\nبمجرد الموافقة نبدأ الإصلاح فوراً 🌹`;
+        const body = `السلام عليكم ورحمة الله وبركاته أ/ *${cust.name}* 🌟\n\nبعد الفحص الدقيق لجهازكم، نحيطكم علماً بتفاصيل التكلفة المطلوبة لإتمام الإصلاح:\n\n━━━━━━━━━━━━━━━━━━━━━━\n📦 *تفاصيل الجهاز والتكلفة:*\n\n🔹 *رقم الجهاز التسلسلي:* ${dev.serial}\n🔹 *نوع الجهاز:* ${dev.type}\n🔹 *العطل والقطعة المطلوبة:* ${dev.costDescription}\n💰 *التكلفة:* *${dev.cost} ج.م*\n\n⚖️ *يرجى الدخول على رابط الموافقة التالي لاختيار (موافقة) أو (رفض) التكلفة:*\n${approveUrl}\n\nبمجرد موافقتكم سنبدأ فوراً في إتمام الإصلاح وتجربة الجهاز بأعلى جودة 🌹`;
         window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(buildFormattedMessage(body))}`, '_blank');
     }
 
@@ -1195,7 +1203,7 @@
         const cust = findCustomer(phone); if (!cust) return;
         const trackUrl = buildShortLink(cust);
         navigator.clipboard.writeText(trackUrl);
-        alert("تم نسخ رابط تتبع العميل (قصير ويعمل على أي تليفون):\n" + trackUrl);
+        alert("تم نسخ رابط تتبع العميل:\n" + trackUrl);
     }
 
     function printWarrantySticker(serial, deviceType, date) {
@@ -1223,7 +1231,6 @@
             }
         }
 
-        // إذا وجدنا العميل محلياً ندمج بياناته الكاملة (الاسم والنوع والصورة) فوق المختصر
         if (trackVal || (cust && cust.trackToken)) {
             const key = (cust && cust.trackToken) || trackVal;
             const localCust = customers.find(c => (c.trackToken || "").toLowerCase() === String(key).toLowerCase());
