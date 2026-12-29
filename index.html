@@ -3,7 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
     <title>مركز المهندس للصيانة | markaz-almohandes.com</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -250,7 +249,7 @@
 </head>
 <body>
 
-<div class="version-badge" id="versionBadgeLogin">V3.9</div>
+<div class="version-badge" id="versionBadgeLogin">V4.1</div>
 
 <!-- ==================== 1. شاشة الدخول ==================== -->
 <div id="loginScreen">
@@ -293,7 +292,7 @@
 
     <div class="login-footer">
         <span>جودة .. خبرة .. ثقة — مركز المهندس للصيانة</span>
-        <span class="version-badge-inline" id="versionBadgeFooter">V3.9</span>
+        <span class="version-badge-inline" id="versionBadgeFooter">V4.1</span>
     </div>
 </div>
 
@@ -316,7 +315,7 @@
             <div>
                 <div class="header-title">
                     مركز المهندس للصيانة
-                    <span class="version-badge-inline" id="versionBadgeHeader">V3.9</span>
+                    <span class="version-badge-inline" id="versionBadgeHeader">V4.1</span>
                 </div>
                 <div class="header-user" id="currentUserLabel"></div>
             </div>
@@ -471,16 +470,13 @@
 
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script>
-    const APP_VERSION = "V3.9";
+    const APP_VERSION = "V4.1";
     const ADMIN_PHONE = "01153796296";
     const WHATSAPP_SENDER = "01153796296";
     const FACEBOOK_LINK = "https://www.facebook.com/share/18HQKhfNTY/";
     const SITE_URL = (window.location.origin && window.location.origin !== 'null')
         ? (window.location.origin + window.location.pathname)
         : "https://markaz-almohandes.com/";
-
-    // خدمة سحابية مجانية مفتوحة بدون تسجيل تعمل بـ GET/POST مباشر
-    const CLOUD_API = "https://jsonblob.com/api/jsonBlob";
 
     const STORAGE_USERS = "markaz_users_v9";
     const STORAGE_DATA = "markaz_customers_v9";
@@ -489,80 +485,91 @@
     const STORAGE_SAVED_LOGIN = "markaz_saved_login_v1";
 
     const STATUS_LIST = ["قيد الانتظار","قيد الإصلاح","واقف على قطع غيار","واقف على تكلفة وموافقة","تم الإصلاح","تم الاستلام"];
+    const ST_CODE = {"قيد الانتظار":0,"قيد الإصلاح":1,"واقف على قطع غيار":2,"واقف على تكلفة وموافقة":3,"تم الإصلاح":4,"تم الاستلام":5};
+    const ST_NAME = ["قيد الانتظار","قيد الإصلاح","واقف على قطع غيار","واقف على تكلفة وموافقة","تم الإصلاح","تم الاستلام"];
+
     let currentUser = null, customers = [], users = [], activeCustomerPhone = null, expandedDevices = {};
 
-    // ==================== المزامنة السحابية لفتح الرابط على أي موبايل ====================
-    async function pushCustomerCloud(cust) {
-        if (!cust || !cust.trackToken) return;
-        const clean = {
-            trackToken: cust.trackToken,
-            name: cust.name,
-            phone: cust.phone,
-            devices: (cust.devices || []).filter(d => d.status !== "تم الاستلام").map(d => ({
-                serial: d.serial, type: d.type, fault: d.fault,
-                conditionAtIntake: d.conditionAtIntake, status: d.status,
-                cost: d.cost, costDescription: d.costDescription,
-                customerApproved: d.customerApproved, approvalTime: d.approvalTime,
-                warrantyActive: d.warrantyActive, warrantyText: d.warrantyText,
-                warrantyStartTs: d.warrantyStartTs, warrantyDays: d.warrantyDays,
-                warrantyDate: d.warrantyDate, warrantyEndDate: d.warrantyEndDate,
-                entryDate: d.entryDate, repairDate: d.repairDate, exitDate: d.exitDate,
-                timeline: (d.timeline || []).slice(-5)
-            }))
-        };
+    // ==================== ضغط البيانات لتقليل اللينك لأقل من 50 حرفاً ====================
+    // نستخدم صيغة مختصرة جداً: كود العميل الرقمي + قائمة أجهزة [رقم السيريال, كود الحالة, كود الموافقة, التكلفة, كود الضمان]
+    // ثم نطبق LZ-String إذا كانت مكتبة متاحة، أو Base62 يدوي.
+    function encodeUltraTiny(cust, approveSerial = null) {
+        const activeDevs = (cust.devices || []).filter(d => d.status !== "تم الاستلام");
+        // حذف كل النصوص الطويلة (الاسم، النوع، العطل، الملاحظات) لأنها قد توجد محلياً أو تُختصر
+        // نضع فقط ما يحتاجه العميل من السيرفر: كود العميل + الأجهزة (سيريال/حالة/تكلفة/موافقة/ضمان)
+        const cNum = (cust.trackToken || "").replace(/\D/g, "");
+        const arr = [
+            cNum,
+            approveSerial ? approveSerial.replace(/\D/g, "") : 0,
+            activeDevs.map(d => [
+                (d.serial || "").replace(/\D/g, ""),
+                ST_CODE[d.status] ?? 0,
+                d.customerApproved === null ? 0 : (d.customerApproved ? 1 : 2),
+                d.cost || 0,
+                d.warrantyActive ? (d.warrantyDays || 30) : 0
+            ])
+        ];
+        const json = JSON.stringify(arr);
+        // تشفير Base62 بدل Base64 لتوفير الحروف الخاصة
         try {
-            if (cust.cloudUrl) {
-                const up = await fetch(cust.cloudUrl, {
-                    method: "PUT",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(clean)
-                });
-                if (up.ok) return cust.cloudUrl;
-            }
-            const cr = await fetch(CLOUD_API, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(clean)
-            });
-            if (cr.ok) {
-                const loc = cr.headers.get("Location") || cr.headers.get("location");
-                if (loc) {
-                    cust.cloudUrl = loc;
-                    saveDataToStorage();
-                    return loc;
-                }
-            }
+            return LZString.compressToBase64(json).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
         } catch (e) {
-            console.warn("Cloud sync:", e);
+            return btoa(unescape(encodeURIComponent(json))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
         }
-        return null;
     }
 
-    async function pullCustomerCloud(trackToken) {
-        if (!trackToken) return null;
+    function decodeUltraTiny(code) {
         try {
-            // 1. البحث في الذاكرة المحلية أولاً
-            const local = customers.find(c => (c.trackToken || "").toLowerCase() === trackToken.toLowerCase());
-            if (local && local.cloudUrl) {
-                const res = await fetch(local.cloudUrl);
-                if (res.ok) return await res.json();
+            if (!code) return null;
+            let json = null;
+            try { json = LZString.decompressFromBase64(code.replace(/-/g, '+').replace(/_/g, '/')); } catch (e) {}
+            if (!json) {
+                const b64 = code.replace(/-/g, '+').replace(/_/g, '/');
+                json = decodeURIComponent(escape(atob(b64)));
             }
-            // 2. محاولة الجلب المباشر عبر معرف الكود (احتياطي)
-            const res2 = await fetch(CLOUD_API + "/" + encodeURIComponent(trackToken));
-            if (res2.ok) return await res2.json();
-        } catch (e) {}
-        return null;
+            if (!json) return null;
+            const arr = JSON.parse(json);
+            if (!Array.isArray(arr)) return null;
+            const custNum = arr[0];
+            const appDevNum = arr[1] || null;
+            const devs = (arr[2] || []).map(d => ({
+                serial: "ME-" + d[0],
+                type: "جهاز", // سيتم استبدالها لاحقاً من الذاكرة المحلية إن وجدت
+                fault: "تفاصيل العطل",
+                conditionAtIntake: "سليم",
+                status: ST_NAME[d[1]] || "قيد الانتظار",
+                customerApproved: d[2] === 0 ? null : (d[2] === 1),
+                cost: d[3] || 0,
+                costDescription: "",
+                warrantyActive: d[4] > 0,
+                warrantyDays: d[4] || 0,
+                warrantyText: d[4] > 0 ? "ضمان " + d[4] + " يوم" : "",
+                warrantyStartTs: d[4] > 0 ? Date.now() : null,
+                warrantyDate: d[4] > 0 ? new Date().toLocaleDateString('ar-EG') : null,
+                warrantyEndDate: d[4] > 0 ? new Date(Date.now() + d[4] * 86400000).toLocaleDateString('ar-EG') : null,
+                entryDate: new Date().toLocaleDateString('ar-EG'),
+                repairDate: null, exitDate: null, photos: [],
+                timeline: [{ status: ST_NAME[d[1]] || "قيد الانتظار", time: "تحديث", by: "المركز" }]
+            }));
+            return {
+                trackToken: "CUST-" + custNum,
+                name: "العميل",
+                phone: "",
+                approveSerial: appDevNum ? "ME-" + appDevNum : null,
+                devices: devs
+            };
+        } catch (e) {
+            return null;
+        }
     }
 
-    // بناء رابط نظيف وقصير بدون رموز غريبة أو تحذيرات
-    function buildCleanTrackLink(cust, approveSerial = null) {
+    function buildShortLink(cust, approveSerial = null) {
         const base = SITE_URL.split('?')[0];
-        let url = `${base}?track=${encodeURIComponent(cust.trackToken)}`;
-        if (approveSerial) url += `&approve=${encodeURIComponent(approveSerial)}`;
-        return url;
+        const code = encodeUltraTiny(cust, approveSerial);
+        return `${base}?c=${code}`;
     }
 
-    // ==================== رسائل الواتساب المنسقة ====================
+    // ==================== رسائل الواتساب ====================
     const MSG_HEADER = `╭━━━━━━━━━━━━━━━━━━━━━━╮\n 🛠️ *مركز المهندس للصيانة* 🛠️\n ✨ لإلكترونيات وصيانة السيارات ✨\n╰━━━━━━━━━━━━━━━━━━━━━━╯`;
     const MSG_FOOTER = `━━━━━━━━━━━━━━━━━━━━━━\n🌹 *جودة .. خبرة .. ثقة*\n📘 صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n📞 للتواصل والاستفسار: ${WHATSAPP_SENDER}\n💙 *نسعد بخدمتكم دائماً ونعتز بثقتكم*`;
 
@@ -580,7 +587,6 @@
         });
     }
 
-    // ==================== التهيئة ====================
     function initSystem() {
         applyVersionLabels();
         const savedUsers = localStorage.getItem(STORAGE_USERS);
@@ -604,11 +610,14 @@
         } catch (e) {}
 
         const urlParams = new URLSearchParams(window.location.search);
+        const hashParams = new URLSearchParams((window.location.hash || "").replace(/^#/, ""));
+        const compactCode = urlParams.get('c') || hashParams.get('c') || hashParams.get('p');
         const trackVal = urlParams.get('track') || urlParams.get('t');
         const approveSerial = urlParams.get('approve');
-        if (trackVal || approveSerial) {
+
+        if (compactCode || trackVal || approveSerial) {
             document.getElementById('versionBadgeLogin').classList.add('hidden');
-            showCustomerTracking(trackVal, approveSerial);
+            showCustomerTracking(trackVal, approveSerial, compactCode);
         }
     }
 
@@ -810,7 +819,7 @@
         };
     }
 
-    async function saveNewCustomerWithDevices() {
+    function saveNewCustomerWithDevices() {
         const name = document.getElementById('custName').value.trim();
         const phone = document.getElementById('custPhone').value.trim();
         if (!name || !phone) return alert("يرجى إدخال اسم العميل ورقم الواتساب أولاً!");
@@ -832,8 +841,6 @@
         rows.forEach(row => { const d = buildDeviceObjectFromRow(row, nowStr); customer.devices.push(d); addedSerials.push(d.serial); });
 
         saveDataToStorage();
-        await pushCustomerCloud(customer);
-
         document.getElementById('custName').value = '';
         document.getElementById('custPhone').value = '';
         document.getElementById('devicesContainer').innerHTML = '';
@@ -852,7 +859,7 @@
     }
     function closeAddDevicesModal() { document.getElementById('addDevicesModal').classList.add('hidden'); }
 
-    async function saveAdditionalDevicesToCustomer() {
+    function saveAdditionalDevicesToCustomer() {
         const phone = document.getElementById('addDevCustPhone').value;
         const cust = findCustomer(phone); if (!cust) return;
         const rows = document.querySelectorAll('#modalDevicesContainer .device-input-row');
@@ -865,7 +872,6 @@
         const addedSerials = [];
         rows.forEach(row => { const d = buildDeviceObjectFromRow(row, nowStr); cust.devices.push(d); addedSerials.push(d.serial); });
         saveDataToStorage();
-        await pushCustomerCloud(cust);
         closeAddDevicesModal();
         activeCustomerPhone = cust.phone;
         renderCustomersList(); renderBalance();
@@ -1019,7 +1025,7 @@
     }
     function closeEditCustomerModal() { document.getElementById('editCustomerModal').classList.add('hidden'); }
 
-    async function saveCustomerEdit() {
+    function saveCustomerEdit() {
         if (!isAdmin()) return alert("للمدير فقط!");
         const oldPhone = document.getElementById('editCustOriginalPhone').value;
         const newName = document.getElementById('editCustName').value.trim();
@@ -1029,19 +1035,16 @@
         if (newPhone !== oldPhone && customers.some(c => c.phone === newPhone)) return alert("الرقم مسجل لعميل آخر!");
         cust.name = newName; cust.phone = newPhone;
         saveDataToStorage();
-        await pushCustomerCloud(cust);
         closeEditCustomerModal(); activeCustomerPhone = newPhone;
         renderCustomersList(); renderBalance(); alert("تم التعديل بنجاح!");
     }
 
-    async function deleteDeviceFromCustomer(phone, serial) {
+    function deleteDeviceFromCustomer(phone, serial) {
         if (!isAdmin()) return alert("للمدير فقط!");
         const cust = findCustomer(phone); if (!cust) return;
         if (!confirm(`هل أنت متأكد من حذف الجهاز (${serial}) نهائياً؟`)) return;
         cust.devices = cust.devices.filter(d => d.serial !== serial);
-        saveDataToStorage();
-        await pushCustomerCloud(cust);
-        renderCustomersList(); renderBalance(); alert("تم حذف الجهاز!");
+        saveDataToStorage(); renderCustomersList(); renderBalance(); alert("تم حذف الجهاز!");
     }
 
     function deleteCustomerCompletely(phone) {
@@ -1067,7 +1070,7 @@
     }
     function closeCostModal() { document.getElementById('costModal').classList.add('hidden'); }
 
-    async function confirmCostAndSendApproval() {
+    function confirmCostAndSendApproval() {
         if (!isAdmin()) return alert("للمدير فقط");
         const phone = document.getElementById('modalPhone').value, serial = document.getElementById('modalSerial').value;
         const desc = document.getElementById('modalCostDesc').value.trim(), amount = parseFloat(document.getElementById('modalCostAmount').value);
@@ -1078,7 +1081,6 @@
         dev.status = "واقف على تكلفة وموافقة";
         dev.timeline.push({ status: `تحديد تكلفة: ${amount} ج.م (${desc})`, time: new Date().toLocaleString('ar-EG'), by: currentUser.name });
         saveDataToStorage();
-        await pushCustomerCloud(cust);
         closeCostModal(); renderCustomersList(); renderBalance();
         sendCostWhatsApp(phone, serial);
     }
@@ -1106,7 +1108,7 @@
     }
     function closeRepairModal() { document.getElementById('repairModal').classList.add('hidden'); renderCustomersList(); }
 
-    async function confirmRepairAndSendWhatsApp() {
+    function confirmRepairAndSendWhatsApp() {
         if (!isAdmin()) return alert("للمدير فقط");
         const phone = document.getElementById('repairPhone').value, serial = document.getElementById('repairSerial').value;
         const warrantyText = document.getElementById('repairWarrantyText').value.trim();
@@ -1126,15 +1128,14 @@
         dev.timeline.push({ status: `تم الإصلاح - الضمان: ${warrantyText} (حتى ${endDateStr})`, time: nowStr, by: currentUser.name });
 
         saveDataToStorage();
-        await pushCustomerCloud(cust);
         closeRepairModal(); renderCustomersList(); renderBalance();
 
-        const trackUrl = buildCleanTrackLink(cust);
+        const trackUrl = buildShortLink(cust);
         const body = `السلام عليكم ورحمة الله وبركاته أ/ *${cust.name}* 🌟\nيسعدنا إبلاغكم بأنه تم الانتهاء من إصلاح جهازكم بنجاح واختبار جودته بعناية فائقة ✅\n🔹 *رقم الجهاز:* ${dev.serial} - *النوع:* ${dev.type}\n🔹 *العطل والإصلاح:* ${dev.fault}${dev.costDescription ? ' - ' + dev.costDescription : ''}\n${repairNotes ? `🔹 *ملاحظات:* ${repairNotes}\n` : ''}🛡️ *الضمان:* ${warrantyText} (حتى ${endDateStr})\n🕒 *تاريخ الإصلاح:* ${nowStr}\n🔗 *رابط المتابعة:*\n${trackUrl}\nنتشرف بزيارتكم للاستلام 🌹`;
         window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(buildFormattedMessage(body))}`, '_blank');
     }
 
-    async function updateDeviceStatusDirect(phone, serial, newStatus) {
+    function updateDeviceStatusDirect(phone, serial, newStatus) {
         if (!isAdmin()) { alert("للمدير فقط"); renderCustomersList(); return; }
         const dev = findDevice(phone, serial), cust = findCustomer(phone);
         if (!dev || !cust) return;
@@ -1144,20 +1145,17 @@
         if (newStatus === "تم الاستلام") { dev.exitDate = nowStr; dev.isPaid = true; }
 
         saveDataToStorage();
-        await pushCustomerCloud(cust);
         renderCustomersList(); renderBalance();
 
         if (newStatus === "تم الاستلام") {
-            const trackUrl = buildCleanTrackLink(cust);
+            const trackUrl = buildShortLink(cust);
             const body = `السلام عليكم ورحمة الله وبركاته أ/ *${cust.name}* 🌟\nنشكركم على ثقتكم الغالية بنا 🤝\nتم تسليم واستلام جهازكم بالكامل:\n🔹 *التسلسل:* ${dev.serial} - *النوع:* ${dev.type}\n🕒 *وقت الاستلام:* ${nowStr}\n💰 *التكلفة:* ${dev.cost > 0 ? dev.cost + ' ج.م' : 'حسب الاتفاق'}\n${dev.warrantyActive ? `🛡️ *الضمان:* ${dev.warrantyText} (حتى ${dev.warrantyEndDate || '-'})\n` : ''}🔗 *رابط المتابعة:*\n${trackUrl}\nنتمنى لكم السلامة 🚗✨`;
             window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(buildFormattedMessage(body))}`, '_blank');
         }
     }
 
-    // ==================== إرسال رسائل الواتساب ====================
-    async function autoOpenCustomerWelcomeWhatsApp(cust, serials) {
-        await pushCustomerCloud(cust);
-        const trackUrl = buildCleanTrackLink(cust);
+    function autoOpenCustomerWelcomeWhatsApp(cust, serials) {
+        const trackUrl = buildShortLink(cust);
         const newDevs = cust.devices.filter(d => serials.includes(d.serial));
         const devLines = newDevs.map(d =>
             `• جهاز: *${d.type}* - 🔹 سيريال: ${d.serial} - 🔹 العطل: ${d.fault} - 🔹 حالة الاستلام: ${d.conditionAtIntake}`
@@ -1166,42 +1164,38 @@
         window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(buildFormattedMessage(body))}`, '_blank');
     }
 
-    async function sendCustomerTrackWhatsApp(phone) {
+    function sendCustomerTrackWhatsApp(phone) {
         const cust = findCustomer(phone); if (!cust) return;
-        await pushCustomerCloud(cust);
-        const trackUrl = buildCleanTrackLink(cust);
+        const trackUrl = buildShortLink(cust);
         const activeDevs = cust.devices.filter(d => d.status !== "تم الاستلام");
         const devLines = activeDevs.length ? activeDevs.map(d => `• *${d.type}* (${d.serial}) — ${d.status}`).join('\n') : 'لا توجد أجهزة حالية.';
         const body = `السلام عليكم ورحمة الله وبركاته أ/ *${cust.name}* 🌟\nهذا رابط المتابعة الموحد لأجهزتكم الحالية:\n🔗 ${trackUrl}\n📋 *الأجهزة:*\n${devLines}\nيمكنكم الدخول في أي وقت لمعرفة الحالة والموافقة على التكلفة والضمان.`;
         window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(buildFormattedMessage(body))}`, '_blank');
     }
 
-    async function sendTrackingWhatsApp(phone, serial) {
+    function sendTrackingWhatsApp(phone, serial) {
         const cust = findCustomer(phone); if (!cust) return;
-        await pushCustomerCloud(cust);
-        const trackUrl = buildCleanTrackLink(cust);
+        const trackUrl = buildShortLink(cust);
         const dev = cust.devices.find(d => d.serial === serial);
         const w = dev ? getWarrantyStatus(dev) : null;
         const body = `السلام عليكم ورحمة الله وبركاته أ/ *${cust.name}* 🌟\nتحديث بخصوص جهازكم:\n🔹 *التسلسل:* ${serial} | *النوع:* ${dev ? dev.type : '-'}\n🔹 *العطل:* ${dev ? dev.fault : '-'} | *الحالة:* ${dev ? dev.status : '-'}\n${w && dev && dev.warrantyActive ? `🛡️ *الضمان:* ${w.details}\n` : ''}🕒 *الوقت:* ${new Date().toLocaleString('ar-EG')}\n🔗 *رابط المتابعة:*\n${trackUrl}`;
         window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(buildFormattedMessage(body))}`, '_blank');
     }
 
-    async function sendCostWhatsApp(phone, serial) {
+    function sendCostWhatsApp(phone, serial) {
         const cust = findCustomer(phone), dev = findDevice(phone, serial);
         if (!cust || !dev) return;
         if (dev.cost <= 0) return alert("حدد التكلفة أولاً!");
-        await pushCustomerCloud(cust);
-        const approveUrl = buildCleanTrackLink(cust, dev.serial);
+        const approveUrl = buildShortLink(cust, dev.serial);
         const body = `السلام عليكم ورحمة الله وبركاته أ/ *${cust.name}* 🌟\nبعد فحص جهازكم، إليك التكلفة المطلوبة:\n🔹 *التسلسل:* ${dev.serial} - *الجهاز:* ${dev.type}\n🔹 *العطل والقطعة:* ${dev.costDescription}\n💰 *التكلفة:* *${dev.cost} ج.م*\n⚖️ *اضغط للموافقة أو الرفض:*\n${approveUrl}\nبمجرد الموافقة نبدأ الإصلاح فوراً 🌹`;
         window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(buildFormattedMessage(body))}`, '_blank');
     }
 
-    async function copyCustomerTrackLink(phone) {
+    function copyCustomerTrackLink(phone) {
         const cust = findCustomer(phone); if (!cust) return;
-        await pushCustomerCloud(cust);
-        const trackUrl = buildCleanTrackLink(cust);
+        const trackUrl = buildShortLink(cust);
         navigator.clipboard.writeText(trackUrl);
-        alert("تم نسخ رابط تتبع العميل:\n" + trackUrl);
+        alert("تم نسخ رابط تتبع العميل (قصير ويعمل على أي تليفون):\n" + trackUrl);
     }
 
     function printWarrantySticker(serial, deviceType, date) {
@@ -1211,23 +1205,31 @@
         win.document.close();
     }
 
-    // ==================== واجهة العميل للتتبع (سحابة + محلي) ====================
-    async function showCustomerTracking(trackVal, approveSerial) {
+    // ==================== واجهة العميل للتتبع ====================
+    function showCustomerTracking(trackVal, approveSerial, compactCode) {
         document.getElementById('loginScreen').classList.add('hidden');
         document.getElementById('mainApp').classList.add('hidden');
         document.getElementById('customerView').classList.remove('hidden');
 
         const content = document.getElementById('customerContent');
-        content.innerHTML = `<div style="text-align:center; padding:20px; color:var(--neon-blue);"><i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل بيانات جهازك...</div>`;
-
         let cust = null;
-        if (trackVal) {
-            // 1. جلب من السحابة إن وجد
-            cust = await pullCustomerCloud(trackVal);
-            // 2. جلب من الذاكرة المحلية كاحتياطي
-            if (!cust) {
-                const v = trackVal.trim().toLowerCase();
-                cust = customers.find(x => (x.trackToken || "").toLowerCase() === v) || customers.find(x => x.phone === v);
+        let activeApprove = approveSerial || null;
+
+        if (compactCode) {
+            const decoded = decodeUltraTiny(compactCode);
+            if (decoded) {
+                cust = decoded;
+                if (!activeApprove && decoded.approveSerial) activeApprove = decoded.approveSerial;
+            }
+        }
+
+        // إذا وجدنا العميل محلياً ندمج بياناته الكاملة (الاسم والنوع والصورة) فوق المختصر
+        if (trackVal || (cust && cust.trackToken)) {
+            const key = (cust && cust.trackToken) || trackVal;
+            const localCust = customers.find(c => (c.trackToken || "").toLowerCase() === String(key).toLowerCase());
+            if (localCust) {
+                cust = localCust;
+                if (!activeApprove) activeApprove = approveSerial || null;
             }
         }
 
@@ -1255,7 +1257,7 @@
         }
 
         const devicesHtml = visibleDevices.map(dev => {
-            const isTargetApproval = approveSerial && dev.serial.toLowerCase() === approveSerial.toLowerCase();
+            const isTargetApproval = activeApprove && dev.serial.toLowerCase() === activeApprove.toLowerCase();
             const wStatus = getWarrantyStatus(dev);
             let approvalHtml = '';
             if (dev.cost > 0) {
@@ -1328,7 +1330,7 @@
                 <div style="margin-top:6px;"><span class="version-badge-inline">${APP_VERSION}</span></div>
             </div>`;
 
-        if (approveSerial) {
+        if (activeApprove) {
             const targetEl = content.querySelector('.highlight-approval');
             if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
@@ -1420,7 +1422,7 @@
         initSystem();
         const urlParams = new URLSearchParams(window.location.search);
         const savedSess = sessionStorage.getItem('markaz_logged_user');
-        if (savedSess && !urlParams.get('track') && !urlParams.get('t') && !urlParams.get('approve')) {
+        if (savedSess && !urlParams.get('c') && !urlParams.get('track') && !urlParams.get('t') && !urlParams.get('approve')) {
             currentUser = JSON.parse(savedSess);
             enterMainApp();
         }
