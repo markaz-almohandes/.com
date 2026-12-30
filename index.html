@@ -250,7 +250,7 @@
 </head>
 <body>
 
-<div class="version-badge" id="versionBadgeLogin">V4.3</div>
+<div class="version-badge" id="versionBadgeLogin">V4.4</div>
 
 <!-- ==================== 1. شاشة الدخول ==================== -->
 <div id="loginScreen">
@@ -293,7 +293,7 @@
 
     <div class="login-footer">
         <span>جودة .. خبرة .. ثقة — مركز المهندس للصيانة</span>
-        <span class="version-badge-inline" id="versionBadgeFooter">V4.3</span>
+        <span class="version-badge-inline" id="versionBadgeFooter">V4.4</span>
     </div>
 </div>
 
@@ -316,7 +316,7 @@
             <div>
                 <div class="header-title">
                     مركز المهندس للصيانة
-                    <span class="version-badge-inline" id="versionBadgeHeader">V4.3</span>
+                    <span class="version-badge-inline" id="versionBadgeHeader">V4.4</span>
                 </div>
                 <div class="header-user" id="currentUserLabel"></div>
             </div>
@@ -471,7 +471,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script>
-    const APP_VERSION = "V4.3";
+    const APP_VERSION = "V4.4";
     const ADMIN_PHONE = "01153796296";
     const WHATSAPP_SENDER = "01153796296";
     const FACEBOOK_LINK = "https://www.facebook.com/share/18HQKhfNTY/";
@@ -491,7 +491,7 @@
 
     let currentUser = null, customers = [], users = [], activeCustomerPhone = null, expandedDevices = {};
 
-    // ==================== نفس نظام الرابط الحالي تماماً ====================
+    // ==================== نفس نظام الرابط الحالي تماماً (بدون تغيير) ====================
     function encodeUltraTiny(cust, approveSerial = null) {
         const activeDevs = (cust.devices || []).filter(d => d.status !== "تم الاستلام");
         const cNum = (cust.trackToken || "").replace(/\D/g, "");
@@ -565,45 +565,45 @@
         return `${base}?c=${code}`;
     }
 
-    // ==================== الرسائل الجديدة الرسمية (كما تم تحديدها) ====================
+    // ==================== الرسائل الرسمية ====================
     function formatWhatsAppPhone(phone) {
         let p = String(phone || "").replace(/\D/g, '');
         if (p.startsWith('0')) p = '2' + p;
         return p;
     }
 
-    // 1. رسالة استلام الجهاز (تُرسل لكل جهاز منفصل عند التسجيل)
+    // رسالة استلام الجهاز (المحدثة كما طلبت)
     function buildReceiveMessage(cust, dev, trackUrl) {
-        return `🛠️ مركز المهندس للصيانة 🛠️\n\nالسلام عليكم ورحمة الله وبركاته أ/ ${cust.name} 🌹\n\nعميلنا العزيز، أهلاً وسهلاً بحضرتك\n\nيسعدنا إبلاغكم بأنه تم استلام جهازكم بنجاح، وتسجيل جميع بياناته لدينا\n\n📦 بيانات الجهاز:\n\n🔹 رقم طلب الصيانة: ${dev.serial}\n🔹 نوع الجهاز: ${dev.type}\n🔹 الرقم التسلسلي: ${dev.serial}\n🔹 العطل المسجل: ${dev.fault}\n🔹 حالة الجهاز عند الاستلام: ${dev.conditionAtIntake || "سليم"}\n\n🔍 سيتم إبلاغكم بنتيجة الفحص والتفاصيل الخاصة بالصيانة والتكلفة، قبل البدء في أي أعمال إصلاح.\n\n🔗 رابط متابعة الجهاز:\n${trackUrl}\n\nنشكركم على ثقتكم الغالية، ونسعد دائماً بخدمتكم ❤️\n\nمركز المهندس للصيانة\nجودة .. خبرة .. ثقة 🌹`;
+        return `🛠️ مركز المهندس للصيانة 🛠️\n\nالسلام عليكم ورحمة الله وبركاته 🌹\n\nعميلنا العزيز أ/ ${cust.name}، أهلاً وسهلاً بحضرتك\n\nيسعدنا إبلاغكم بأنه تم استلام جهازكم بنجاح، وتسجيل جميع بياناته لدينا\n\n📦 بيانات الجهاز:\n\n🔹 رقم طلب الصيانة: ${dev.serial}\n🔹 نوع الجهاز: ${dev.type}\n🔹 الرقم التسلسلي: ${dev.serial}\n🔹 العطل المسجل: ${dev.fault}\n🔹 حالة الجهاز عند الاستلام: ${dev.conditionAtIntake || "سليم"}\n\n🔍 سيتم إبلاغكم بنتيجة الفحص والتفاصيل الخاصة بالصيانة والتكلفة، قبل البدء في أي أعمال إصلاح.\n\n🔗 رابط متابعة الجهاز:\n${trackUrl}\n\nنشكركم على ثقتكم الغالية، ونسعد دائماً بخدمتكم ❤️\n\nمركز المهندس للصيانة\nجودة .. خبرة .. ثقة 🌹`;
     }
 
-    // 2. رسالة تحديد تكلفة الصيانة
+    // رسالة تحديد تكلفة الصيانة
     function buildCostMessage(cust, dev, approveUrl) {
-        return `🛠️ مركز المهندس للصيانة 🛠️\n\nعميلنا العزيز 🌹\n\nيسعدنا إبلاغكم بأنه بعد الانتهاء من الفحص الفني لجهازكم، تم تحديد العطل والأعمال المطلوبة لإتمام عملية الإصلاح.\n\n🔧 تفاصيل الفحص والصيانة:\n\n📦 رقم طلب الصيانة: ${dev.serial}\n📱 نوع الجهاز: ${dev.type}\n⚙️ العطل المكتشف: ${dev.fault}\n🛠️ الأعمال المطلوبة: ${dev.costDescription}\n\n💰 تكلفة الصيانة: ${dev.cost} جنيه\n\n📌 نرجو من حضرتكم مراجعة تفاصيل التكلفة وإفادتنا بالموافقة على تنفيذ أعمال الصيانة.\n\nلن يتم البدء في الإصلاح إلا بعد موافقتكم.\n\n🔗 لمتابعة حالة الجهاز والموافقة أو الرفض:\n${approveUrl}\n\nنحرص دائماً على الشفافية والوضوح في جميع مراحل الصيانة، ونسعد بثقتكم بنا ❤️\n\nمركز المهندس للصيانة\nجودة .. خبرة .. ثقة 🌹`;
+        return `🛠️ مركز المهندس للصيانة 🛠️\n\nعميلنا العزيز 🌹\n\nيسعدنا إبلاغكم بأنه بعد الانتهاء من الفحص الفني لجهازكم، تم تحديد العطل والأعمال المطلوبة لإتمام عملية الإصلاح.\n\n🔧 تفاصيل الفحص والصيانة:\n\n📦 رقم طلب الصيانة: ${dev.serial}\n📱 نوع الجهاز: ${dev.type}\n⚙️ العطل المكتشف: ${dev.fault}\n🛠️ الأعمال المطلوبة: ${dev.costDescription}\n\n💰 تكلفة الصيانة: ${dev.cost} جنيه\n\n📌 نرجو من حضرتكم مراجعة تفاصيل التكلفة وإفادتنا بالموافقة على تنفيذ أعمال الصيانة.\n\nلن يتم البدء في الإصلاح إلا بعد موافقتكم.\n\n🔗 لمتابعة حالة الجهاز:\n${approveUrl}\n\nنحرص دائماً على الشفافية والوضوح في جميع مراحل الصيانة، ونسعد بثقتكم بنا ❤️\n\nمركز المهندس للصيانة\nجودة .. خبرة .. ثقة 🌹`;
     }
 
-    // 3. رسالة بدء أعمال الإصلاح
+    // رسالة بدء أعمال الإصلاح
     function buildRepairStartMessage(cust, dev, trackUrl) {
-        return `🛠️ مركز المهندس للصيانة 🛠️\n\nعميلنا العزيز 🌹\n\nيسعدنا إبلاغكم بأنه تمت الموافقة على أعمال الصيانة الخاصة بجهازكم، وبدأ فريقنا الفني في تنفيذ الإجراءات اللازمة لإصلاح العطل وفقاً لنتائج الفحص الفني.\n\n📦 رقم طلب الصيانة: ${dev.serial}\n📱 نوع الجهاز: ${dev.type}\n🔧 أعمال الصيانة: ${dev.costDescription || dev.fault}\n\nنعمل بكل دقة واهتمام لضمان تقديم أفضل نتيجة ممكنة، مع إجراء الاختبارات الفنية اللازمة بعد الانتهاء من الإصلاح.\n\n🔗 رابط متابعة الجهاز: ${trackUrl}\n\nشكراً لثقتكم بنا، ونسعد دائماً بأن نكون اختياركم الأول ❤️\n\nمركز المهندس للصيانة\nجودة .. خبرة .. ثقة 🌹`;
+        return `🛠️ مركز المهندس للصيانة 🛠️\n\nعميلنا العزيز 🌹\n\nيسعدنا إبلاغكم بأنه تمت الموافقة على أعمال الصيانة الخاصة بجهازكم، وبدأ فريقنا الفني في تنفيذ الإجراءات اللازمة لإصلاح العطل وفقاً لنتائج الفحص الفني.\n\n📦 رقم طلب الصيانة: ${dev.serial}\n📱 نوع الجهاز: ${dev.type}\n🔧 أعمال الصيانة: ${dev.costDescription || dev.fault}\n\nنعمل بكل دقة واهتمام لضمان تقديم أفضل نتيجة ممكنة، مع إجراء الاختبارات الفنية اللازمة بعد الانتهاء من الإصلاح.\n\n🔗 رابط متابعة الجهاز:\n${trackUrl}\n\nشكراً لثقتكم بنا، ونسعد دائماً بأن نكون اختياركم الأول ❤️\n\nمركز المهندس للصيانة\nجودة .. خبرة .. ثقة 🌹`;
     }
 
-    // 4. رسالة الانتهاء من الإصلاح
+    // رسالة الانتهاء من الإصلاح
     function buildRepairDoneMessage(cust, dev, warrantyText, endDateStr, repairNotes, trackUrl) {
         return `🛠️ مركز المهندس للصيانة 🛠️\n\nعميلنا العزيز 🌹\n\nيسعدنا إبلاغكم بأنه تم الانتهاء من أعمال الصيانة الخاصة بجهازكم بنجاح، وإتمام الاختبارات الفنية اللازمة للتأكد من كفاءة الجهاز بعد الإصلاح.\n\n📦 بيانات الجهاز:\n\n🔹 رقم طلب الصيانة: ${dev.serial}\n🔹 نوع الجهاز: ${dev.type}\n🔹 العطل السابق: ${dev.fault}\n🔹 أعمال الإصلاح: ${dev.costDescription || dev.fault}${repairNotes ? ' - ' + repairNotes : ''}\n🛡️ الضمان: ${warrantyText} (حتى ${endDateStr})\n\n✅ تم الانتهاء من أعمال الصيانة.\n✅ تم إجراء الاختبارات الفنية.\n✅ الجهاز جاهز للتسليم.\n\n📌 يمكنكم الآن التواصل معنا لتنسيق موعد استلام الجهاز.\n\n🔗 رابط متابعة الجهاز:\n${trackUrl}\n\nنتمنى أن تنال خدمتنا رضاكم، ونشكركم على ثقتكم الغالية ❤️\n\nمركز المهندس للصيانة\nثقتكم مسؤوليتنا ورضاكم هدفنا 🌹`;
     }
 
-    // 5. رسالة تسليم الجهاز
+    // رسالة تسليم الجهاز
     function buildDeliveredMessage(cust, dev, nowStr, trackUrl) {
         return `🛠️ مركز المهندس للصيانة 🛠️\n\nعميلنا العزيز 🌹\n\n✅ تم استلام جهازكم بنجاح بعد الانتهاء من أعمال الصيانة والفحص الفني.\n\n📦 بيانات التسليم:\n\n🔹 رقم طلب الصيانة: ${dev.serial}\n🔹 نوع الجهاز: ${dev.type}\n🔹 اسم العميل: ${cust.name}\n🔹 تاريخ التسليم: ${nowStr}\n🔹 التكلفة: ${dev.cost > 0 ? dev.cost + ' جنيه' : 'حسب الاتفاق'}\n🔹 حالة الطلب: تم التسليم بنجاح ✅\n\nنشكركم على اختيار مركز المهندس للصيانة، ونعتز بثقتكم الغالية بنا.\n\nنسعد دائماً بخدمتكم، ونتطلع إلى أن تكون تجربتكم معنا دائماً عند حسن ظنكم.\n\n📞 للاستفسار والتواصل: ${WHATSAPP_SENDER}\n\n🌹 مركز المهندس للصيانة\nجودة .. خبرة .. ثقة\n\n❤️ شكراً لثقتكم بنا، ونتمنى لكم دوام التوفيق.`;
     }
 
-    // 6. إشعار المدير بموافقة/رفض العميل
+    // إشعار موافقة/رفض العميل للمدير
     function buildAdminApprovalNotice(custName, custPhone, serial, deviceType, costDesc, cost, isApproved) {
         const nowStr = new Date().toLocaleString('ar-EG');
         return `${isApproved ? '✅ *إشعار موافقة عميل*' : '❌ *إشعار رفض عميل للتكلفة*'}\n\nمن *مركز المهندس للصيانة*\n👤 *العميل:* ${custName || '-'}\n📱 *الهاتف:* ${custPhone || '-'}\n🔹 *السيريال:* ${serial}\n🔹 *الجهاز:* ${deviceType || '-'}\n🔹 *العطل/القطعة:* ${costDesc || '-'}\n💰 *التكلفة:* ${cost || 0} ج.م\n📌 *القرار:* ${isApproved ? 'العميل وافق على التكلفة' : 'العميل رفض التكلفة'}\n🕒 *وقت الرد:* ${nowStr}`;
     }
 
-    // فتح رسالة مستقلة لكل جهاز عند التسجيل
+    // إرسال رسالة مستقلة لكل جهاز عند الاستلام
     function openSeparateReceiveMessages(cust, devices, trackUrl) {
         devices.forEach((d, index) => {
             setTimeout(() => {
@@ -756,6 +756,7 @@
         });
     }
 
+    // ==================== كارت إدخال الجهاز مع اختيار المقاس/النوع ====================
     function addDeviceInputRow(containerId = 'devicesContainer') {
         const container = document.getElementById(containerId);
         const nextSerial = peekNextSerial(container.querySelectorAll('.device-input-row').length);
@@ -765,7 +766,20 @@
         row.innerHTML = `
             <div class="form-grid">
                 <div class="input-group"><label>السيريال التسلسلي (تلقائي وفريد)</label><div class="serial-preview-box">${nextSerial}</div></div>
-                <div class="input-group"><label>نوع الجهاز (اكتبه بنفسك) *</label><input type="text" class="dev-type" placeholder="مثال: شاشة أندرويد 10 بوصة / كاسيت..."></div>
+                <div class="input-group">
+                    <label>نوع الجهاز (اكتبه بنفسك) *</label>
+                    <input type="text" class="dev-type" placeholder="مثال: شاشة أندرويد 10 بوصة / كاسيت...">
+                </div>
+                <div class="input-group">
+                    <label>اختيار نوع/مقاس الشاشة (اختياري)</label>
+                    <select class="dev-choice">
+                        <option value="">اختياري</option>
+                        <option value="9 بوصة">9 بوصة</option>
+                        <option value="10 بوصة">10 بوصة</option>
+                        <option value="تسلا">تسلا</option>
+                        <option value="ستايل المرسيدس">ستايل المرسيدس</option>
+                    </select>
+                </div>
                 <div class="input-group"><label>عطل الجهاز *</label><input type="text" class="dev-fault" placeholder="مثال: لا يعمل / شاشة سوداء"></div>
                 <div class="input-group"><label>حالة الجهاز عند الاستلام *</label><input type="text" class="dev-notes" placeholder="مثال: خدوش بالظهر / بدون كابل"></div>
             </div>
@@ -836,9 +850,15 @@
 
     function buildDeviceObjectFromRow(row, nowStr) {
         const notes = row.querySelector('.dev-notes').value.trim() || "سليم ظاهرياً";
+        const baseType = row.querySelector('.dev-type').value.trim();
+        const choiceEl = row.querySelector('.dev-choice');
+        const choiceVal = choiceEl ? choiceEl.value.trim() : "";
+        // لو "اختياري" (فاضي) مش هيضيف أي حاجة على البيانات
+        const finalType = choiceVal ? `${baseType} - ${choiceVal}` : baseType;
+
         return {
             serial: generateUniqueSerial(),
-            type: row.querySelector('.dev-type').value.trim(),
+            type: finalType,
             fault: row.querySelector('.dev-fault').value.trim(),
             conditionAtIntake: notes,
             photos: JSON.parse(row.dataset.photos || "[]"),
