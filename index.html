@@ -346,7 +346,8 @@
             </div>
         </div>
 
-        <div id="devicesContainer"></div>
+        <!-- تم تغيير المعرف هنا لمنع التعارض مع لوحة التحكم -->
+        <div id="portalDevicesContainer"></div>
 
         <div style="text-align:center; margin-top:16px; font-size:12px; color:var(--muted);">
             <a href="https://www.facebook.com/share/18HQKhfNTY/" target="_blank" style="color:var(--neon-blue); text-decoration:none;">
@@ -986,7 +987,7 @@
         } else {
             document.getElementById('codeScreen').classList.add('hidden');
             document.getElementById('trackingArea').classList.remove('hidden');
-            const content = document.getElementById('devicesContainer');
+            const content = document.getElementById('portalDevicesContainer');
             content.innerHTML = `<div style="text-align:center; padding:20px; color:var(--neon-blue);"><i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل بيانات الأجهزة...</div>`;
         }
 
@@ -1076,7 +1077,8 @@
             ? `عدد الأجهزة الحالية قيد المتابعة: ${devices.length}`
             : `لا توجد أجهزة حالية قيد المتابعة`;
 
-        const container = document.getElementById('devicesContainer');
+        // تم التعديل هنا لاستخدام معرف بوابة العميل الصحيح
+        const container = document.getElementById('portalDevicesContainer');
         container.innerHTML = '';
 
         if (devices.length === 0) {
@@ -1243,8 +1245,11 @@
         document.getElementById('currentUserLabel').innerText = (isAdmin() ? 'المدير: ' : 'الموظف: ') + currentUser.name;
         document.getElementById('adminStaffTabBtn').classList.toggle('hidden', !isAdmin());
 
-        document.getElementById('devicesContainer').innerHTML = '';
-        addDeviceInputRow('devicesContainer');
+        const devContainer = document.getElementById('devicesContainer');
+        if (devContainer) {
+            devContainer.innerHTML = '';
+            addDeviceInputRow('devicesContainer');
+        }
         renderStaffList();
         syncInitialCustomersToCloudThenListen();
     }
@@ -1975,6 +1980,14 @@
         document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
         if (el) el.classList.add('active');
         if (tabId === 'tabCustomers') renderCustomersList();
+
+        // التأكد من وجود صف جهاز افتراضي جاهز عند فتح تبويب الإضافة
+        if (tabId === 'tabAdd') {
+            const container = document.getElementById('devicesContainer');
+            if (container && container.querySelectorAll('.device-input-row').length === 0) {
+                addDeviceInputRow('devicesContainer');
+            }
+        }
     }
 
     // ==================== التهيئة ====================
