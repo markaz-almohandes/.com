@@ -346,7 +346,7 @@
             </div>
         </div>
 
-        <!-- تم تغيير المعرف هنا لمنع التعارض مع لوحة التحكم -->
+        <!-- حاوية أجهزة العميل في بوابة التتبع -->
         <div id="portalDevicesContainer"></div>
 
         <div style="text-align:center; margin-top:16px; font-size:12px; color:var(--muted);">
@@ -581,6 +581,7 @@
         appId: "1:888666578156:web:3f34cafb73807fc5c599c9",
         measurementId: "G-1QJMY145KZ"
     };
+    const DB_URL = firebaseConfig.databaseURL;
 
     let db = null;
     try {
@@ -610,6 +611,31 @@
         el.style.display = 'block';
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3000);
+    }
+
+    function withTimeout(promise, ms) {
+        let timer;
+        const timeoutPromise = new Promise((_, rej) => {
+            timer = setTimeout(() => rej(new Error("timeout")), ms);
+        });
+        return Promise.race([promise, timeoutPromise]).finally(() => clearTimeout(timer));
+    }
+
+    async function restGet(path) {
+        const res = await withTimeout(fetch(`${DB_URL}/${path}.json`, { cache: "no-store" }), 15000);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return await res.json();
+    }
+
+    function restPutKeepAlive(path, data) {
+        try {
+            fetch(`${DB_URL}/${path}.json`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data),
+                keepalive: true
+            }).then(r => { if (r.ok) setCloudStatus(true); }).catch(() => {});
+        } catch (e) {}
     }
 
     function setCloudStatus(connected) {
@@ -760,24 +786,26 @@
     }
 
     function pushAllLocalToCloud() {
-        if (!db) return Promise.resolve();
+        if (!DB_URL) return Promise.resolve();
         const updates = {};
         customers.forEach(c => {
             if (!c || !c.trackToken) return;
             c.updatedAt = Date.now();
             const clean = sanitizeForFirebase(c);
-            if (clean) updates[c.trackToken] = clean;
+            if (clean) {
+                updates[c.trackToken] = clean;
+                restPutKeepAlive("markaz/customers/" + c.trackToken, clean);
+            }
         });
         if (Object.keys(updates).length === 0) return Promise.resolve();
         lastLocalSaveTs = Date.now();
         saveDataToStorage();
-        return db.ref("markaz/customers").update(updates).catch(e => { console.warn("pushAll error", e); });
+        return Promise.resolve(true);
     }
 
     function pushLocalNewerAndMissing(cloudVal) {
-        if (!db) return Promise.resolve();
+        if (!DB_URL) return Promise.resolve();
         const cloud = cloudVal || {};
-        const updates = {};
         customers.forEach(c => {
             if (!c || !c.trackToken) return;
             const key = c.trackToken;
@@ -785,42 +813,29 @@
             if (!cloudC) {
                 c.updatedAt = Date.now();
                 const clean = sanitizeForFirebase(c);
-                if (clean) updates[key] = clean;
+                if (clean) restPutKeepAlive("markaz/customers/" + key, clean);
             } else {
                 const localTs = Number(c.updatedAt || 0);
                 const cloudTs = Number(cloudC.updatedAt || 0);
                 if (localTs > cloudTs) {
                     const clean = sanitizeForFirebase(c);
-                    if (clean) updates[key] = clean;
+                    if (clean) restPutKeepAlive("markaz/customers/" + key, clean);
                 }
             }
         });
-        if (Object.keys(updates).length === 0) return Promise.resolve();
-        lastLocalSaveTs = Date.now();
-        saveDataToStorage();
-        return db.ref("markaz/customers").update(updates).catch(e => { console.warn("pushNewer error", e); });
+        return Promise.resolve();
     }
 
     function saveCustomerToCloud(cust) {
         if (!cust || !cust.trackToken) return Promise.resolve(false);
         cust.updatedAt = Date.now();
         saveDataToStorage();
-        if (!db) return Promise.resolve(false);
-        try {
-            const clean = sanitizeForFirebase(cust);
-            if (!clean) return Promise.resolve(false);
-            lastLocalSaveTs = Date.now();
-            return db.ref("markaz/customers/" + cust.trackToken).set(clean)
-                .then(() => { setCloudStatus(true); return true; })
-                .catch(err => {
-                    console.warn("Cloud save failed:", err);
-                    setCloudStatus(false);
-                    return false;
-                });
-        } catch (e) {
-            console.warn(e);
-            return Promise.resolve(false);
-        }
+        const clean = sanitizeForFirebase(cust);
+        if (!clean || !DB_URL) return Promise.resolve(false);
+        lastLocalSaveTs = Date.now();
+        // إرسال فوري مع keepalive لضمان الحفظ حتى لو فتح واتساب فوراً
+        restPutKeepAlive("markaz/customers/" + cust.trackToken, clean);
+        return Promise.resolve(true);
     }
 
     function attachAdminCloudListener() {
@@ -831,15 +846,9 @@
             if (Date.now() - lastLocalSaveTs < 1500) return;
             setCloudStatus(true);
             const v = snap.val();
-            if (!v) {
-                if (customers.length > 0) pushAllLocalToCloud();
-                return;
-            }
+            if (!v) return;
             const keys = Object.keys(v);
-            if (keys.length === 0) {
-                if (customers.length > 0) pushAllLocalToCloud();
-                return;
-            }
+            if (keys.length === 0) return;
             const changed = mergeCloudCustomersIntoLocal(v);
             if (changed) {
                 updateCountersFromCustomers();
@@ -852,43 +861,36 @@
             }
         }, err => {
             console.warn("Listener error:", err);
-            setCloudStatus(false);
         });
     }
 
     function syncInitialCustomersToCloudThenListen() {
         renderCustomersList();
         renderBalance();
-        if (!db) {
+        if (!DB_URL) {
             setCloudStatus(false);
             return;
         }
-        if (adminListenerRef) { adminListenerRef.off(); adminListenerRef = null; }
 
-        db.ref("markaz/customers").once("value").then(snap => {
-            const val = snap.val() || {};
-            const cloudKeys = Object.keys(val);
-            if (cloudKeys.length === 0) {
-                if (customers.length > 0) {
-                    pushAllLocalToCloud();
+        restGet("markaz/customers")
+            .then(val => {
+                val = val || {};
+                if (Object.keys(val).length === 0) {
+                    if (customers.length > 0) pushAllLocalToCloud();
+                } else {
+                    mergeCloudCustomersIntoLocal(val);
+                    pushLocalNewerAndMissing(val);
+                    updateCountersFromCustomers();
+                    saveDataToStorage();
+                    renderCustomersList();
+                    renderBalance();
                 }
-            } else {
-                mergeCloudCustomersIntoLocal(val);
-                pushLocalNewerAndMissing(val);
-                updateCountersFromCustomers();
-                saveDataToStorage();
-                renderCustomersList();
-                renderBalance();
-            }
-            setCloudStatus(true);
-            attachAdminCloudListener();
-        }).catch(err => {
-            console.warn("Initial cloud sync error:", err);
-            setCloudStatus(false);
-            renderCustomersList();
-            renderBalance();
-            attachAdminCloudListener();
-        });
+                setCloudStatus(true);
+                attachAdminCloudListener();
+            })
+            .catch(() => {
+                if (db) attachAdminCloudListener();
+            });
     }
 
     // ==================== بوابة العميل ====================
@@ -942,7 +944,7 @@
         document.getElementById('trackingArea').classList.add('hidden');
         const errEl = document.getElementById('codeError');
         if (errorMsg) {
-            errEl.innerText = errorMsg;
+            errEl.innerHTML = errorMsg;
             errEl.classList.remove('hidden');
         } else {
             errEl.classList.add('hidden');
@@ -965,13 +967,6 @@
         showCodeScreen();
     }
 
-    function withTimeout(promise, ms) {
-        return Promise.race([
-            promise,
-            new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))
-        ]);
-    }
-
     function loadCustomerByCode(code) {
         const token = normalizeCode(code);
         if (!token) { showCodeScreen("يرجى إدخال كود صحيح"); return; }
@@ -991,35 +986,50 @@
             content.innerHTML = `<div style="text-align:center; padding:20px; color:var(--neon-blue);"><i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل بيانات الأجهزة...</div>`;
         }
 
-        if (!db) {
-            if (!local) showCodeScreen("تعذر الاتصال بقاعدة البيانات. تأكد من إنشاء Realtime Database.");
-            return;
-        }
-
-        const tryFetch = async () => {
+        const tryFetch = async (retryCount = 0) => {
             let result = null;
-            let failed = false;
+            let networkFailed = false;
+
+            // 1) جلب مباشر عبر REST (سريع وثابت)
             try {
-                const snap = await withTimeout(db.ref("markaz/customers/" + token).once("value"), 8000);
-                if (snap.val()) {
-                    result = { customer: normalizeCloudCustomer(snap.val(), token), key: token };
-                } else {
-                    const allSnap = await withTimeout(db.ref("markaz/customers").once("value"), 8000);
-                    const all = allSnap.val() || {};
+                let val = await restGet("markaz/customers/" + encodeURIComponent(token));
+                if (val) {
+                    result = { customer: normalizeCloudCustomer(val, token), key: token };
+                }
+            } catch (e1) {
+                networkFailed = true;
+            }
+
+            // 2) إذا لم يوجد بالكود المباشر، نجلب كل العملاء ونبحث
+            if (!result) {
+                try {
+                    let all = await restGet("markaz/customers");
+                    all = all || {};
                     for (const k of Object.keys(all)) {
                         const c = normalizeCloudCustomer(all[k], k);
                         if (!c) continue;
                         if (String(c.trackToken || '').toUpperCase() === token.toUpperCase() ||
-                            String(c.phone || '').trim() === code.trim() ||
+                            String(c.phone || '').trim() === String(code || '').trim() ||
                             (c.devices || []).some(d => String(d.serial || '').toUpperCase() === token.toUpperCase())) {
                             result = { customer: c, key: k };
                             break;
                         }
                     }
+                    networkFailed = false;
+                } catch (e2) {
+                    networkFailed = true;
                 }
-            } catch (e) {
-                console.warn("Cloud fetch error:", e);
-                failed = true;
+            }
+
+            // 3) محاولة عبر Firebase SDK إذا فشل REST
+            if (!result && networkFailed && db) {
+                try {
+                    const snap = await withTimeout(db.ref("markaz/customers/" + token).once("value"), 12000);
+                    if (snap.val()) {
+                        result = { customer: normalizeCloudCustomer(snap.val(), token), key: token };
+                        networkFailed = false;
+                    }
+                } catch (e3) {}
             }
 
             if (result && result.customer) {
@@ -1028,37 +1038,37 @@
                 const canonical = cloudCust.trackToken || actualKey;
                 localStorage.setItem(SAVED_CODE_KEY, canonical);
 
-                if (!currentPublicCustomer) {
-                    currentPublicCustomer = cloudCust;
-                    document.getElementById('codeScreen').classList.add('hidden');
-                    document.getElementById('trackingArea').classList.remove('hidden');
-                    renderTracking();
-                } else {
-                    const localTs = Number(currentPublicCustomer.updatedAt || 0);
-                    const cloudTs = Number(cloudCust.updatedAt || 0);
-                    if (cloudTs >= localTs) {
-                        currentPublicCustomer = cloudCust;
-                        renderTracking();
-                    }
-                }
+                currentPublicCustomer = cloudCust;
+                document.getElementById('codeScreen').classList.add('hidden');
+                document.getElementById('trackingArea').classList.remove('hidden');
+                renderTracking();
 
-                if (portalListenerRef) portalListenerRef.off();
-                portalListenerRef = db.ref("markaz/customers/" + actualKey);
-                portalListenerRef.on("value", liveSnap => {
-                    const fresh = normalizeCloudCustomer(liveSnap.val(), actualKey);
-                    if (fresh) {
-                        const curTs = Number((currentPublicCustomer && currentPublicCustomer.updatedAt) || 0);
-                        const newTs = Number(fresh.updatedAt || 0);
-                        if (!currentPublicCustomer || newTs >= curTs) {
-                            currentPublicCustomer = fresh;
-                            if (fresh.trackToken) localStorage.setItem(SAVED_CODE_KEY, fresh.trackToken);
-                            renderTracking();
+                if (db) {
+                    if (portalListenerRef) portalListenerRef.off();
+                    portalListenerRef = db.ref("markaz/customers/" + actualKey);
+                    portalListenerRef.on("value", liveSnap => {
+                        const fresh = normalizeCloudCustomer(liveSnap.val(), actualKey);
+                        if (fresh) {
+                            const curTs = Number((currentPublicCustomer && currentPublicCustomer.updatedAt) || 0);
+                            const newTs = Number(fresh.updatedAt || 0);
+                            if (!currentPublicCustomer || newTs >= curTs) {
+                                currentPublicCustomer = fresh;
+                                if (fresh.trackToken) localStorage.setItem(SAVED_CODE_KEY, fresh.trackToken);
+                                renderTracking();
+                            }
                         }
-                    }
-                });
+                    });
+                }
             } else if (!local) {
-                if (failed) showCodeScreen("تعذر الاتصال بالسحابة. حاول مرة أخرى أو تأكد من إنشاء Realtime Database.");
-                else showCodeScreen("كود التتبع غير صحيح أو لا توجد أجهزة مسجلة بهذا الكود");
+                if (networkFailed && retryCount < 2) {
+                    setTimeout(() => tryFetch(retryCount + 1), 1200);
+                    return;
+                }
+                if (networkFailed) {
+                    showCodeScreen(`تعذر تحديث البيانات حالياً.<br><button class="btn btn-gold btn-sm" style="margin-top:8px;" onclick="loadCustomerByCode('${token}')">إعادة المحاولة</button>`);
+                } else {
+                    showCodeScreen("كود التتبع غير صحيح أو لا توجد أجهزة مسجلة بهذا الكود");
+                }
             }
         };
         tryFetch();
@@ -1077,7 +1087,6 @@
             ? `عدد الأجهزة الحالية قيد المتابعة: ${devices.length}`
             : `لا توجد أجهزة حالية قيد المتابعة`;
 
-        // تم التعديل هنا لاستخدام معرف بوابة العميل الصحيح
         const container = document.getElementById('portalDevicesContainer');
         container.innerHTML = '';
 
@@ -1179,7 +1188,6 @@
         });
         currentPublicCustomer.updatedAt = nowTs;
 
-        // تحديث محلي إن وجد
         const localC = customers.find(c => c.trackToken === token);
         if (localC) {
             const ld = (localC.devices || []).find(x => x.serial === serial);
@@ -1193,18 +1201,7 @@
             saveDataToStorage();
         }
 
-        // تحديث Firebase
-        if (db) {
-            try {
-                lastLocalSaveTs = Date.now();
-                const clean = sanitizeForFirebase(currentPublicCustomer);
-                if (clean) await db.ref("markaz/customers/" + token).set(clean);
-                setCloudStatus(true);
-            } catch (e) {
-                console.warn("Update error:", e);
-                showToast("تعذر حفظ الموافقة في السحابة", true);
-            }
-        }
+        saveCustomerToCloud(currentPublicCustomer);
 
         const adminMsg = buildAdminApprovalNotice(currentPublicCustomer.name, serial, dev.type, desc, costVal, isApproved);
         window.open(`https://wa.me/${formatWhatsAppPhone(ADMIN_PHONE)}?text=${encodeURIComponent(adminMsg)}`, '_blank');
@@ -1261,15 +1258,11 @@
     }
 
     async function syncFromFirebase(showAlert = false) {
-        if (!db) {
-            if (showAlert) showToast("تعذر الاتصال بـ Firebase", true);
-            return;
-        }
         try {
-            const snap = await db.ref("markaz/customers").once("value");
-            const val = snap.val() || {};
+            let val = await restGet("markaz/customers");
+            val = val || {};
             if (Object.keys(val).length) mergeCloudCustomersIntoLocal(val);
-            await pushLocalNewerAndMissing(val);
+            pushLocalNewerAndMissing(val);
             updateCountersFromCustomers();
             saveDataToStorage();
             renderCustomersList();
@@ -1707,7 +1700,9 @@
         customers = customers.filter(c => c.phone !== phone);
         if (activeCustomerPhone === phone) activeCustomerPhone = null;
         saveDataToStorage();
-        if (db && token) db.ref("markaz/customers/" + token).remove().catch(e => console.warn(e));
+        if (token && DB_URL) {
+            fetch(`${DB_URL}/markaz/customers/${token}.json`, { method: "DELETE", keepalive: true }).catch(() => {});
+        }
         renderCustomersList(); renderBalance();
         showToast("تم حذف العميل ✅");
     }
@@ -1981,7 +1976,6 @@
         if (el) el.classList.add('active');
         if (tabId === 'tabCustomers') renderCustomersList();
 
-        // التأكد من وجود صف جهاز افتراضي جاهز عند فتح تبويب الإضافة
         if (tabId === 'tabAdd') {
             const container = document.getElementById('devicesContainer');
             if (container && container.querySelectorAll('.device-input-row').length === 0) {
