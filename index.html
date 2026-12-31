@@ -626,9 +626,9 @@
         return `🛠️ مركز المهندس للصيانة 🛠️\n\nعميلنا العزيز 🌹\n\n✅ تم استلام جهازكم بنجاح بعد الانتهاء من أعمال الصيانة والفحص الفني.\n\n📦 بيانات التسليم:\n\n🔹 الرقم التسلسلي: ${dev.serial}\n🔹 نوع الجهاز: ${dev.type}\n🔹 اسم العميل: ${cust.name}\n🔹 تاريخ التسليم: ${nowStr}\n🔹 التكلفة: ${dev.cost > 0 ? dev.cost + ' جنيه' : 'حسب الاتفاق'}\n🔹 حالة الطلب: تم التسليم بنجاح ✅\n\nنشكركم على اختيار مركز المهندس للصيانة، ونعتز بثقتكم الغالية بنا.\n\nنسعد دائماً بخدمتكم، ونتطلع إلى أن تكون تجربتكم معنا دائماً عند حسن ظنكم.\n\n📞 للاستفسار والتواصل: ${WHATSAPP_SENDER}\n📘 صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n\n🌹 مركز المهندس للصيانة\nجودة .. خبرة .. ثقة\n\n❤️ شكراً لثقتكم بنا، ونتمنى لكم دوام التوفيق.`;
     }
 
-    function buildAdminApprovalNotice(custName, serial, deviceType, costDesc, cost, isApproved) {
+    function buildAdminApprovalNotice(custName, phone, serial, deviceType, costDesc, cost, isApproved) {
         const nowStr = new Date().toLocaleString('ar-EG');
-        return `${isApproved ? '✅ *إشعار موافقة عميل*' : '❌ *إشعار رفض عميل للتكلفة*'}\n\nمن *مركز المهندس للصيانة*\n👤 *العميل:* ${custName || '-'}\n🔹 *السيريال:* ${serial}\n🔹 *الجهاز:* ${deviceType || '-'}\n🔹 *العطل/القطعة:* ${costDesc || '-'}\n💰 *التكلفة:* ${cost || 0} ج.م\n📌 *القرار:* ${isApproved ? 'العميل وافق على التكلفة' : 'العميل رفض التكلفة'}\n🕒 *وقت الرد:* ${nowStr}`;
+        return `${isApproved ? '✅ *إشعار موافقة عميل*' : '❌ *إشعار رفض عميل للتكلفة*'}\n\nمن *مركز المهندس للصيانة*\n👤 *العميل:* ${custName || '-'}\n📱 *الهاتف:* ${phone || '-'}\n🔹 *السيريال:* ${serial}\n🔹 *الجهاز:* ${deviceType || '-'}\n🔹 *العطل/القطعة:* ${costDesc || '-'}\n💰 *التكلفة:* ${cost || 0} ج.م\n📌 *القرار:* ${isApproved ? 'العميل وافق على التكلفة' : 'العميل رفض التكلفة'}\n🕒 *وقت الرد:* ${nowStr}`;
     }
 
     function applyVersionLabels() {
@@ -1440,6 +1440,8 @@
     }
 
     async function customerApprove(trackToken, serial, isApproved, custName, cost) {
+        // فتح نافذة واتساب فور ضغط العميل حتى لا يمنعها المتصفح بعد انتظار تحديث قاعدة البيانات.
+        const whatsappWindow = window.open('about:blank', '_blank');
         const nowStr = new Date().toLocaleString('ar-EG');
         let foundDev = null;
 
@@ -1457,31 +1459,44 @@
             }
         }
 
-        // تحديث في قاعدة البيانات مباشرة
+        // تحديث القرار في قاعدة البيانات مباشرة.
         if (sb && trackToken && foundDev && currentPublicCustomer) {
             try {
                 const { error } = await sb.from('customers').update({ devices: currentPublicCustomer.devices }).eq('track_token', trackToken);
                 if (error) throw error;
-            } catch (e) { console.warn("Cloud decision update:", e.message || e); }
+            } catch (e) {
+                console.warn("Cloud decision update:", e.message || e);
+            }
         }
 
-        // تحديث محلي إن وجد
+        // تحديث البيانات المحلية إن وجدت.
         for (const c of customers) {
             const d = c.devices.find(x => x.serial === serial);
             if (d) {
                 d.customerApproved = isApproved;
                 d.approvalTime = nowStr;
                 d.status = isApproved ? "قيد الإصلاح" : "واقف على قطع غيار";
+                d.timeline = d.timeline || [];
+                d.timeline.push({
+                    status: isApproved ? `موافقة العميل على التكلفة (${d.cost} ج.م)` : `رفض العميل للتكلفة (${d.cost} ج.م)`,
+                    time: nowStr, by: "العميل"
+                });
                 saveDataToStorage();
                 break;
             }
         }
 
-        // إرسال إشعار للمدير على الواتساب (بدون رقم الهاتف)
+        // تجهيز رسالة قرار العميل وإرسالها إلى واتساب المركز بعد ضغط العميل على إرسال.
         const deviceType = foundDev ? foundDev.type : "جهاز";
         const costDesc = foundDev ? foundDev.costDescription : "";
-        const adminMsg = buildAdminApprovalNotice(custName, serial, deviceType, costDesc, cost, isApproved);
-        window.open(`https://wa.me/${formatWhatsAppPhone(ADMIN_PHONE)}?text=${encodeURIComponent(adminMsg)}`, '_blank');
+        const customerPhone = currentPublicCustomer ? currentPublicCustomer.phone : '';\n        const adminMsg = buildAdminApprovalNotice(custName, customerPhone, serial, deviceType, costDesc, cost, isApproved);
+        const whatsappUrl = `https://wa.me/${formatWhatsAppPhone(ADMIN_PHONE)}?text=${encodeURIComponent(adminMsg)}`;
+
+        if (whatsappWindow && !whatsappWindow.closed) {
+            whatsappWindow.location.href = whatsappUrl;
+        } else {
+            window.location.href = whatsappUrl;
+        }
 
         renderPublicCustomer(currentPublicCustomer, null);
     }
