@@ -249,45 +249,7 @@
   <meta property="og:image" content="https://supabase-html-integr-vldp.bolt.host/__bolt/og-image">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://supabase-html-integr-vldp.bolt.host/__bolt/og-image">
-<script async src="https://bolt.new/badge.js?s=3b60d42f-a205-465b-b628-0d1fb084e200"></script><script data-bolt-deployed-preview-loader="4-production">
-function __boltLoadDeployedPreviewScript(){
-  var param="__boltParentOrigin";
-  function trusted(origin){
-    try{var url=new URL(origin);}catch(e){return false;}
-    if(url.origin!==origin)return false;
-    var host=url.hostname;
-    if(url.protocol!=="https:")return false;
-    return host==="bolt.new"||host==="www.bolt.new";
-  }
-  function remember(origin){
-    try{sessionStorage.setItem(param,origin);}catch(e){}
-    var attributes=location.protocol==="https:"?"; SameSite=None; Secure; Partitioned":"; SameSite=Lax";
-    document.cookie=param+"="+encodeURIComponent(origin)+"; Path=/; Max-Age=86400"+attributes;
-  }
-  function recall(){
-    try{var stored=sessionStorage.getItem(param);if(stored)return stored;}catch(e){}
-    var match=document.cookie.match(new RegExp("(?:^|; )"+param+"=([^;]*)"));
-    if(!match)return "";
-    try{return decodeURIComponent(match[1]);}catch(e){return "";}
-  }
-  var url=new URL(location.href);
-  var origin=url.searchParams.get(param)||"";
-  if(origin&&trusted(origin)){
-    remember(origin);
-    url.searchParams.delete(param);
-    try{history.replaceState(null,"",url.pathname+url.search+url.hash);}catch(e){}
-  }else{
-    origin=recall();
-  }
-  if(!origin||!trusted(origin))return;
-  window["__BOLT_DEPLOYED_PREVIEW_PARENT_ORIGIN"]=origin;
-  var script=document.createElement("script");
-  script.async=true;
-  script.src=origin+"/deployed-preview-script.js?origin="+encodeURIComponent(origin);
-  (document.head||document.documentElement).appendChild(script);
-}
-__boltLoadDeployedPreviewScript();
-</script></head>
+</head>
 <body>
 
 <div class="version-badge" id="versionBadgeLogin">V5.0</div>
@@ -327,7 +289,6 @@ __boltLoadDeployedPreviewScript();
         <span>جودة .. خبرة .. ثقة — مركز المهندس للصيانة</span>
         <span class="version-badge-inline" id="versionBadgeFooter">V5.0</span>
     </div>
-    <button class="btn btn-muted btn-sm" style="margin-top:14px;" onclick="downloadSystemFile(this)"><i class="fa-solid fa-file-arrow-down"></i> تحميل ملف النظام (HTML)</button>
 </div>
 
 <!-- واجهة العميل للتتبع -->
@@ -709,30 +670,6 @@ __boltLoadDeployedPreviewScript();
             // مزامنة تلقائية عند فتح لوحة التحكم
             syncFromCloud(false);
         }
-    }
-
-    async function downloadSystemFile(btn) {
-        const oldHtml = btn ? btn.innerHTML : '';
-        if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري التحميل...'; }
-        try {
-            let source = null;
-            try {
-                const res = await fetch(window.location.href, { cache: 'no-store' });
-                if (res.ok) source = await res.text();
-            } catch (e) {}
-            if (!source || !source.includes('SUPABASE_URL')) {
-                source = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-            }
-            const blob = new Blob([source], { type: 'text/html;charset=utf-8' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = 'markaz-almohandes.html';
-            document.body.appendChild(a); a.click(); a.remove();
-            setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-        } catch (e) {
-            alert('تعذر تحميل الملف. جرّب مرة أخرى.');
-        }
-        if (btn) { btn.disabled = false; btn.innerHTML = oldHtml; }
     }
 
     function togglePassVisibility() { const i = document.getElementById('loginPass'); i.type = i.type === 'password' ? 'text' : 'password'; }
