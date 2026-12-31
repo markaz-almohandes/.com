@@ -252,7 +252,7 @@
 </head>
 <body>
 
-<div class="version-badge" id="versionBadgeLogin">V5.0</div>
+<div class="version-badge" id="versionBadgeLogin">V5.2</div>
 
 <!-- شاشة الدخول -->
 <div id="loginScreen">
@@ -287,7 +287,7 @@
     </div>
     <div class="login-footer">
         <span>جودة .. خبرة .. ثقة — مركز المهندس للصيانة</span>
-        <span class="version-badge-inline" id="versionBadgeFooter">V5.0</span>
+        <span class="version-badge-inline" id="versionBadgeFooter">V5.2</span>
     </div>
 </div>
 
@@ -308,7 +308,7 @@
                 <img src="logo.jpg" onerror="this.style.display='none'; this.parentElement.innerHTML='<i class=\'fa-solid fa-screwdriver-wrench\' style=\'color:gold\'></i>';">
             </div>
             <div>
-                <div class="header-title">مركز المهندس للصيانة <span class="version-badge-inline" id="versionBadgeHeader">V5.0</span></div>
+                <div class="header-title">مركز المهندس للصيانة <span class="version-badge-inline" id="versionBadgeHeader">V5.2</span></div>
                 <div class="header-user" id="currentUserLabel"></div>
             </div>
         </div>
@@ -462,7 +462,7 @@
 <!-- Supabase JS -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-    const APP_VERSION = "V5.1";
+    const APP_VERSION = "V5.2";
     const ADMIN_PHONE = "01153796296";
     const WHATSAPP_SENDER = "01153796296";
     const FACEBOOK_LINK = "https://www.facebook.com/share/18HQKhfNTY/";
@@ -1070,24 +1070,12 @@
             <div class="card">
                 <div class="card-title">
                     <button class="btn btn-muted btn-sm" onclick="closeCustomerDetail()"><i class="fa-solid fa-arrow-right"></i> رجوع لقائمة العملاء</button>
-                    <span><i class="fa-solid fa-address-card"></i> بيانات العميل الكاملة</span>
+                    <span><i class="fa-solid fa-screwdriver-wrench"></i> بيانات الأجهزة وسجل الصيانة</span>
                 </div>
-                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:8px; background:#0b1120; padding:12px; border-radius:10px; border:1px solid #1e293b; margin-bottom:14px;">
-                    <div><strong style="color:var(--neon-blue);">اسم العميل:</strong> ${cust.name}</div>
-                    <div><strong style="color:var(--neon-blue);">رقم الواتساب:</strong> <span style="color:var(--gold);direction:ltr;display:inline-block;">${cust.phone}</span></div>
-                    <div><strong style="color:var(--neon-blue);">كود التتبع:</strong> <span class="serial-badge">${cust.trackToken}</span></div>
-                    <div><strong style="color:var(--neon-blue);">أول دخول بالمركز:</strong> ${cust.createdAt}</div>
-                    <div><strong style="color:var(--neon-blue);">عدد الأجهزة:</strong> ${cust.devices.length}</div>
-                    <div><strong style="color:var(--neon-blue);">سجله الموظف:</strong> ${cust.createdBy}</div>
+                <div style="background:#0b1120; padding:10px 12px; border-radius:10px; border:1px solid #1e293b; margin-bottom:14px; color:#94a3b8; font-size:13px;">
+                    تفاصيل الجهاز وتواريخ دخوله وخروجه وحالة الضمان وسجل جميع حركات الصيانة.
                 </div>
-                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
-                    <button class="btn btn-gold" onclick="openAddDevicesModalForCustomer('${cust.phone}')"><i class="fa-solid fa-plus-circle"></i> إضافة جهاز / أجهزة لنفس العميل</button>
-                    <button class="btn btn-success btn-sm" onclick="sendCustomerTrackWhatsApp('${cust.phone}')"><i class="fa-brands fa-whatsapp"></i> إرسال رابط تتبع الأجهزة الحالية</button>
-                    <button class="btn btn-muted btn-sm" onclick="copyCustomerTrackLink('${cust.phone}')"><i class="fa-solid fa-link"></i> نسخ رابط العميل</button>
-                    ${isAdmin() ? `<button class="btn btn-primary btn-sm" onclick="openEditCustomerModal('${cust.phone}')"><i class="fa-solid fa-user-pen"></i> تعديل بيانات العميل</button>
-                    <button class="btn btn-danger btn-sm" onclick="deleteCustomerCompletely('${cust.phone}')"><i class="fa-solid fa-trash"></i> حذف العميل بالكامل</button>` : ''}
-                </div>
-                <div class="card-title" style="font-size:14.5px;"><span>الأجهزة المسجلة لهذا العميل (${cust.devices.length})</span></div>
+                <div class="card-title" style="font-size:14.5px;"><span>الأجهزة وسجلات الصيانة (${cust.devices.length})</span></div>
                 <div class="devices-list" id="detailDevicesList"></div>
             </div>`;
         const devList = document.getElementById('detailDevicesList');
