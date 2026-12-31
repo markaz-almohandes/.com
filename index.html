@@ -325,6 +325,15 @@
     <div class="container">
         <div id="tabAdd">
             <div class="card">
+                <div class="card-title"><span><i class="fa-solid fa-magnifying-glass"></i> البحث عن جهاز سابق بالرقم التسلسلي</span></div>
+                <div class="input-group">
+                    <label>أدخل السيريال لعرض بيانات الجهاز وسجل الصيانة</label>
+                    <input type="text" id="serialLookupInput" placeholder="مثال: ME-1001" onkeydown="if(event.key==='Enter') lookupExistingSerial()">
+                </div>
+                <button class="btn btn-primary btn-block" onclick="lookupExistingSerial()"><i class="fa-solid fa-search"></i> بحث وعرض بيانات الجهاز</button>
+                <div id="serialLookupResult" style="margin-top:10px;"></div>
+            </div>
+            <div class="card">
                 <div class="card-title"><span><i class="fa-solid fa-user-plus"></i> تسجيل عميل وإضافة أجهزة (تعمير)</span></div>
                 <div class="form-grid">
                     <div class="input-group"><label>اسم العميل *</label><input type="text" id="custName" placeholder="مثال: أحمد محمد"></div>
@@ -453,7 +462,7 @@
 <!-- Supabase JS -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-    const APP_VERSION = "V5.0";
+    const APP_VERSION = "V5.1";
     const ADMIN_PHONE = "01153796296";
     const WHATSAPP_SENDER = "01153796296";
     const FACEBOOK_LINK = "https://www.facebook.com/share/18HQKhfNTY/";
@@ -887,6 +896,37 @@
         };
     }
 
+    function lookupExistingSerial() {
+        const input = document.getElementById('serialLookupInput');
+        const result = document.getElementById('serialLookupResult');
+        const serial = (input.value || '').trim().toUpperCase();
+        if (!serial) { result.innerHTML = '<div style="color:var(--danger)">اكتب الرقم التسلسلي أولاً.</div>'; return; }
+        let owner = null, device = null;
+        for (const cust of customers) {
+            const found = (cust.devices || []).find(d => String(d.serial || '').toUpperCase() === serial);
+            if (found) { owner = cust; device = found; break; }
+        }
+        if (!owner || !device) {
+            result.innerHTML = '<div class="timeline-item">لم يتم العثور على جهاز بهذا الرقم التسلسلي.</div>';
+            return;
+        }
+        result.innerHTML = `
+            <div class="device-card">
+                <div class="device-identity-bar"><span class="serial-badge">الرقم التسلسلي: ${device.serial}</span><span class="device-type-label">${device.type || 'جهاز'}</span></div>
+                <div class="meta-grid">
+                    <span><strong>العميل:</strong> ${owner.name}</span>
+                    <span><strong>الهاتف:</strong> ${owner.phone}</span>
+                    <span><strong>العطل:</strong> ${device.fault || '-'}</span>
+                    <span><strong>الحالة:</strong> ${device.status || '-'}</span>
+                    <span><strong>التكلفة:</strong> ${device.cost || 0} ج.م</span>
+                    <span><strong>تاريخ الدخول:</strong> ${device.entryDate || '-'}</span>
+                </div>
+                <button class="btn btn-gold btn-block" onclick="openCustomerDetail('${owner.phone}'); switchTab('tabCustomers', document.querySelector('.nav-tab:nth-child(2)'))">
+                    <i class="fa-solid fa-eye"></i> عرض كل بيانات الجهاز وسجل الصيانة
+                </button>
+            </div>`;
+    }
+
     async function saveNewCustomerWithDevices() {
         const name = document.getElementById('custName').value.trim();
         const phone = document.getElementById('custPhone').value.trim();
@@ -1148,6 +1188,7 @@
     function openCostModal(phone, serial) {
         if (!isAdmin()) return alert("للمدير فقط");
         const dev = findDevice(phone, serial); if (!dev) return;
+        if (dev.status === "تم الاستلام") return alert("الجهاز تم تسليمه ولا يمكن تعديل بياناته.");
         document.getElementById('modalPhone').value = phone;
         document.getElementById('modalSerial').value = serial;
         document.getElementById('modalCostDesc').value = dev.costDescription || '';
@@ -1175,12 +1216,14 @@
     function handleStatusSelectChange(phone, serial, selectEl) {
         if (!isAdmin()) { alert("للمدير فقط"); renderCustomersList(); return; }
         if (selectEl.value === "تم الإصلاح") openRepairModal(phone, serial, selectEl);
+        else if (selectEl.value.includes("تكلفة")) openCostModal(phone, serial);
         else updateDeviceStatusDirect(phone, serial, selectEl.value);
     }
 
     function openRepairModal(phone, serial, selectEl) {
         if (!isAdmin()) { selectEl.value = findDevice(phone, serial)?.status || "قيد الانتظار"; return; }
         const dev = findDevice(phone, serial); if (!dev) return;
+        if (dev.status === "تم الاستلام") return alert("الجهاز تم تسليمه ولا يمكن تعديل بياناته.");
         document.getElementById('repairPhone').value = phone;
         document.getElementById('repairSerial').value = serial;
         document.getElementById('repairWarrantyText').value = dev.warrantyText || "ضمان 3 شهور";
@@ -1226,6 +1269,7 @@
         if (!isAdmin()) { alert("للمدير فقط"); renderCustomersList(); return; }
         const dev = findDevice(phone, serial), cust = findCustomer(phone);
         if (!dev || !cust) return;
+        if (dev.status === "تم الاستلام") { alert("لا يمكن تعديل جهاز تم تسليمه للعميل. يمكنك البحث عنه بالسيريال لعرض بياناته."); renderCustomersList(); return; }
         const nowStr = new Date().toLocaleString('ar-EG');
         dev.status = newStatus;
         dev.timeline.push({ status: newStatus, time: nowStr, by: currentUser.name });
