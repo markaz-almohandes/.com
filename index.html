@@ -632,7 +632,7 @@
     }
 
     function buildDeliveredMessage(cust, dev, nowStr, trackUrl) {
-        return `🛠️ مركز المهندس للصيانة 🛠️\n\nعميلنا العزيز 🌹\n\n✅ تم استلام جهازكم بنجاح بعد الانتهاء من أعمال الصيانة والفحص الفني.\n\n📦 بيانات التسليم:\n\n🔹 الرقم التسلسلي: ${dev.serial}\n🔹 نوع الجهاز: ${dev.type}\n🔹 اسم العميل: ${cust.name}\n🔹 تاريخ التسليم: ${nowStr}\n🔹 التكلفة: ${dev.cost > 0 ? dev.cost + ' جنيه' : 'حسب الاتفاق'}\n🔹 حالة الطلب: تم التسليم بنجاح ✅\n\nنشكركم على اختيار مركز المهندس للصيانة، ونعتز بثقتكم الغالية بنا.\n\nنسعد دائماً بخدمتكم، ونتطلع إلى أن تكون تجربتكم معنا دائماً عند حسن ظنكم.\n\n📞 للاستفسار والتواصل: ${WHATSAPP_SENDER}\n📘 صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n\n🌹 مركز المهندس للصيانة\nجودة .. خبرة .. ثقة\n\n❤️ شكراً لثقتكم بنا، ونتمنى لكم دوام التوفيق.`;
+        return `🛠️ مركز المهندس للصيانة 🛠️\n\nعميلنا العزيز 🌹\n\n✅ تم استلام جهازكم بنجاح بعد الانتهاء من أعمال الصيانة والفحص الفني.\n\n📦 بيانات التسليم:\n\n🔹 الرقم التسلسلي: ${dev.serial}\n🔹 نوع الجهاز: ${dev.type}\n🔹 اسم العميل: ${cust.name}\n🔹 تاريخ التسليم: ${nowStr}\n🔹 التكلفة: ${dev.cost > 0 ? dev.cost + ' جنيه' : 'حسب الاتفاق'}\n🔹 حالة الطلب: تم التسليم بنجاح ✅\n${dev.lastWarrantyCompensationDays ? `\n🛡️ تم تعويض ${dev.lastWarrantyCompensationDays} يوم عن مدة بقاء الجهاز داخل مركز الصيانة وإضافتها إلى الضمان.\n📅 تاريخ انتهاء الضمان الجديد: ${dev.warrantyEndDate}\n` : ''}\nنشكركم على اختيار مركز المهندس للصيانة، ونعتز بثقتكم الغالية بنا.\n\nنسعد دائماً بخدمتكم، ونتطلع إلى أن تكون تجربتكم معنا دائماً عند حسن ظنكم.\n\n📞 للاستفسار والتواصل: ${WHATSAPP_SENDER}\n📘 صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n\n🌹 مركز المهندس للصيانة\nجودة .. خبرة .. ثقة\n\n❤️ شكراً لثقتكم بنا، ونتمنى لكم دوام التوفيق.`;
     }
 
     function buildAdminApprovalNotice(custName, phone, serial, deviceType, costDesc, cost, isApproved) {
@@ -890,7 +890,7 @@
             customerApproved: null, approvalTime: null,
             warrantyActive: false, warrantyText: "", warrantyDays: 0,
             warrantyStartTs: null, warrantyDate: null, warrantyEndDate: null,
-            isPaid: false, entryDate: nowStr, repairDate: null, repairNotes: "", exitDate: null,
+            isPaid: false, entryDate: nowStr, entryTs: Date.now(), repairDate: null, repairNotes: "", exitDate: null, exitTs: null, warrantyCompensationStartTs: null,
             createdBy: currentUser.name, createdAt: nowStr,
             timeline: [{ status: `دخول الجهاز للمركز (حالة الاستلام: ${notes})`, time: nowStr, by: currentUser.name }]
         };
@@ -921,10 +921,28 @@
                     <span><strong>التكلفة:</strong> ${device.cost || 0} ج.م</span>
                     <span><strong>تاريخ الدخول:</strong> ${device.entryDate || '-'}</span>
                 </div>
+                ${device.status === "تم الاستلام" ? `<button class="btn btn-success btn-block" onclick="reopenExistingDevice('${owner.phone}', '${device.serial}')"><i class="fa-solid fa-rotate-left"></i> استلام الجهاز مرة أخرى على نفس الضمان</button>` : ''}
                 <button class="btn btn-gold btn-block" onclick="openCustomerDetail('${owner.phone}'); switchTab('tabCustomers', document.querySelector('.nav-tab:nth-child(2)'))">
                     <i class="fa-solid fa-eye"></i> عرض كل بيانات الجهاز وسجل الصيانة
                 </button>
             </div>`;
+    }
+
+    async function reopenExistingDevice(phone, serial) {
+        if (!isAdmin()) return alert("للمدير فقط");
+        const cust = findCustomer(phone), dev = findDevice(phone, serial);
+        if (!cust || !dev) return alert("لم يتم العثور على الجهاز.");
+        if (dev.status !== "تم الاستلام") return alert("الجهاز مسجل بالفعل كجهاز داخل المركز.");
+        if (!confirm(`سيتم فتح نفس سجل الجهاز ${serial} مرة أخرى مع الاحتفاظ بسجل الصيانة والضمان. هل تريد المتابعة؟`)) return;
+        const now = Date.now(), nowStr = new Date(now).toLocaleString('ar-EG');
+        dev.warrantyCompensationStartTs = now;
+        dev.reopenedAt = nowStr; dev.entryDate = nowStr; dev.entryTs = now;
+        dev.exitDate = null; dev.exitTs = null; dev.status = "قيد الانتظار"; dev.isPaid = false;
+        dev.timeline = dev.timeline || [];
+        dev.timeline.push({ status: `عودة الجهاز للمركز على نفس السيريال والضمان${dev.warrantyActive ? ' — سيتم تعويض أيام الإصلاح' : ''}`, time: nowStr, by: currentUser.name });
+        saveDataToStorage(); await saveCustomerToCloud(cust);
+        document.getElementById('serialLookupResult').innerHTML = `<div class="timeline-item">تم فتح نفس سجل الجهاز بنجاح. لم يتم إنشاء جهاز جديد أو ضمان جديد.</div>`;
+        renderCustomersList(); renderBalance();
     }
 
     async function saveNewCustomerWithDevices() {
@@ -1252,16 +1270,23 @@
         const endDateStr = new Date(nowTs + warrantyDays * 86400000).toLocaleDateString('ar-EG');
 
         dev.status = "تم الإصلاح"; dev.repairDate = nowStr;
-        dev.warrantyActive = true; dev.warrantyText = warrantyText; dev.warrantyDays = warrantyDays;
-        dev.warrantyStartTs = nowTs; dev.warrantyDate = new Date(nowTs).toLocaleDateString('ar-EG'); dev.warrantyEndDate = endDateStr;
+        let effectiveEndDateStr = endDateStr;
+        if (dev.warrantyCompensationStartTs && dev.warrantyActive && dev.warrantyStartTs) {
+            // Keep the original warranty; downtime is added when the device is delivered again.
+            dev.warrantyText = dev.warrantyText || warrantyText;
+            effectiveEndDateStr = dev.warrantyEndDate || endDateStr;
+        } else {
+            dev.warrantyActive = true; dev.warrantyText = warrantyText; dev.warrantyDays = warrantyDays;
+            dev.warrantyStartTs = nowTs; dev.warrantyDate = new Date(nowTs).toLocaleDateString('ar-EG'); dev.warrantyEndDate = endDateStr;
+        }
         dev.repairNotes = repairNotes;
-        dev.timeline.push({ status: `تم الإصلاح - الضمان: ${warrantyText} (حتى ${endDateStr})`, time: nowStr, by: currentUser.name });
+        dev.timeline.push({ status: `تم الإصلاح - الضمان: ${dev.warrantyText || warrantyText} (حتى ${effectiveEndDateStr})`, time: nowStr, by: currentUser.name });
         saveDataToStorage();
         await saveCustomerToCloud(cust);
         closeRepairModal(); renderCustomersList(); renderBalance();
 
         const trackUrl = buildShortLink(cust);
-        const msg = buildRepairDoneMessage(cust, dev, warrantyText, endDateStr, repairNotes, trackUrl);
+        const msg = buildRepairDoneMessage(cust, dev, dev.warrantyText || warrantyText, effectiveEndDateStr, repairNotes, trackUrl);
         window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
@@ -1281,7 +1306,17 @@
         }
 
         if (newStatus === "تم الاستلام") {
-            dev.exitDate = nowStr; dev.isPaid = true;
+            dev.exitDate = nowStr; dev.exitTs = Date.now(); dev.isPaid = true;
+            if (dev.warrantyCompensationStartTs && dev.warrantyActive && dev.warrantyStartTs) {
+                const compensatedDays = Math.max(0, Math.ceil((dev.exitTs - dev.warrantyCompensationStartTs) / 86400000));
+                if (compensatedDays > 0) {
+                    dev.warrantyDays = (dev.warrantyDays || parseWarrantyToDays(dev.warrantyText, 0)) + compensatedDays;
+                    dev.warrantyEndDate = new Date(dev.warrantyStartTs + dev.warrantyDays * 86400000).toLocaleDateString('ar-EG');
+                    dev.lastWarrantyCompensationDays = compensatedDays;
+                    dev.timeline.push({ status: `تم تعويض ${compensatedDays} يوم على الضمان — تاريخ الانتهاء الجديد ${dev.warrantyEndDate}`, time: nowStr, by: currentUser.name });
+                }
+                dev.warrantyCompensationStartTs = null;
+            }
             saveDataToStorage(); await saveCustomerToCloud(cust); renderCustomersList(); renderBalance();
             const trackUrl = buildShortLink(cust);
             const msg = buildDeliveredMessage(cust, dev, nowStr, trackUrl);
