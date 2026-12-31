@@ -462,7 +462,7 @@
 <!-- Supabase JS -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-    const APP_VERSION = "V5.3";
+    const APP_VERSION = "V5.4";
     const ADMIN_PHONE = "01153796296";
     const WHATSAPP_SENDER = "01153796296";
     const FACEBOOK_LINK = "https://www.facebook.com/share/18HQKhfNTY/";
@@ -1021,6 +1021,7 @@
     }
 
     function openAddDevicesModalForCustomer(phone) {
+        if (!isAdmin()) return alert("هذه الصلاحية للمدير فقط");
         const cust = findCustomer(phone); if (!cust) return;
         document.getElementById('addDevCustPhone').value = cust.phone;
         document.getElementById('addDevCustName').innerText = `${cust.name} (${cust.phone})`;
@@ -1031,6 +1032,7 @@
     function closeAddDevicesModal() { document.getElementById('addDevicesModal').classList.add('hidden'); }
 
     async function saveAdditionalDevicesToCustomer() {
+        if (!isAdmin()) return alert("هذه الصلاحية للمدير فقط");
         const phone = document.getElementById('addDevCustPhone').value;
         const cust = findCustomer(phone); if (!cust) return;
         const rows = document.querySelectorAll('#modalDevicesContainer .device-input-row');
@@ -1614,7 +1616,7 @@
 
     // ==================== الموظفين والرصيد والنسخ ====================
     function addStaffAccount() {
-        if (!isAdmin()) return;
+        if (!isAdmin()) return alert("للمدير فقط");
         const u = document.getElementById('newStaffUser').value.trim(), p = document.getElementById('newStaffPass').value.trim();
         if (!u || !p) return alert("أدخل البيانات!");
         if (users.find(x => x.username === u)) return alert("موجود مسبقاً!");
@@ -1627,15 +1629,34 @@
     function renderStaffList() {
         const tbody = document.getElementById('staffListBody'); if (!tbody) return;
         tbody.innerHTML = '';
-        users.forEach(u => {
+        users.forEach((u, index) => {
             const tr = document.createElement('tr');
-            tr.innerHTML = `<td data-label="اسم المستخدم">${u.username}</td><td data-label="الصلاحية">${u.name} — ${u.role === 'admin' ? 'مدير عام' : 'موظف (تسجيل فقط)'}</td><td data-label="إجراء">${u.role !== 'admin' ? `<button class="btn btn-danger btn-sm" onclick="deleteStaff('${u.username}')">حذف</button>` : 'غير قابل للحذف'}</td>`;
+            const safeId = 'staff-pass-' + index;
+            const password = String(u.password || '');
+            tr.innerHTML = `
+                <td data-label="اسم المستخدم">${u.username}</td>
+                <td data-label="كلمة المرور">
+                    <span id="${safeId}" data-password="${password.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}">••••••••</span>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="toggleStaffPassword('${safeId}', this)">إظهار</button>
+                </td>
+                <td data-label="الصلاحية">${u.name} — ${u.role === 'admin' ? 'مدير عام' : 'موظف (تسجيل فقط)'}</td>
+                <td data-label="إجراء">${u.role !== 'admin' ? `<button class="btn btn-danger btn-sm" onclick="deleteStaff('${String(u.username).replace(/'/g, "\\'")}')">حذف</button>` : 'غير قابل للحذف'}</td>`;
             tbody.appendChild(tr);
         });
     }
 
+    function toggleStaffPassword(id, button) {
+        if (!isAdmin()) return alert("عرض كلمات المرور للمدير فقط");
+        const el = document.getElementById(id);
+        if (!el) return;
+        const shown = button.dataset.shown === '1';
+        el.textContent = shown ? '••••••••' : (el.dataset.password || '');
+        button.textContent = shown ? 'إظهار' : 'إخفاء';
+        button.dataset.shown = shown ? '0' : '1';
+    }
+
     function deleteStaff(username) {
-        if (!isAdmin()) return;
+        if (!isAdmin()) return alert("للمدير فقط");
         users = users.filter(u => u.username !== username);
         localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
         renderStaffList();
@@ -1655,6 +1676,7 @@
     }
 
     function exportBackup() {
+        if (!isAdmin()) return alert("هذه الصلاحية للمدير فقط");
         const blob = new Blob([JSON.stringify({ customers, users }, null, 2)], { type: "application/json" });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob); a.download = `markaz_backup_${new Date().toISOString().slice(0,10)}.json`; a.click();
