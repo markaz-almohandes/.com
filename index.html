@@ -1489,7 +1489,8 @@
         // تجهيز رسالة قرار العميل وإرسالها إلى واتساب المركز بعد ضغط العميل على إرسال.
         const deviceType = foundDev ? foundDev.type : "جهاز";
         const costDesc = foundDev ? foundDev.costDescription : "";
-        const customerPhone = currentPublicCustomer ? currentPublicCustomer.phone : '';\n        const adminMsg = buildAdminApprovalNotice(custName, customerPhone, serial, deviceType, costDesc, cost, isApproved);
+        const customerPhone = currentPublicCustomer ? currentPublicCustomer.phone : '';
+        const adminMsg = buildAdminApprovalNotice(custName, customerPhone, serial, deviceType, costDesc, cost, isApproved);
         const whatsappUrl = `https://wa.me/${formatWhatsAppPhone(ADMIN_PHONE)}?text=${encodeURIComponent(adminMsg)}`;
 
         if (whatsappWindow && !whatsappWindow.closed) {
