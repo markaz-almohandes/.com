@@ -462,7 +462,7 @@
 <!-- Supabase JS -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-    const APP_VERSION = "V5.2";
+    const APP_VERSION = "V5.3";
     const ADMIN_PHONE = "01153796296";
     const WHATSAPP_SENDER = "01153796296";
     const FACEBOOK_LINK = "https://www.facebook.com/share/18HQKhfNTY/";
@@ -919,12 +919,54 @@
                     <span><strong>العطل:</strong> ${device.fault || '-'}</span>
                     <span><strong>الحالة:</strong> ${device.status || '-'}</span>
                     <span><strong>التكلفة:</strong> ${device.cost || 0} ج.م</span>
+                    <span><strong>قرار العميل:</strong> ${device.customerApproved === false ? '<b style="color:var(--danger)">رفض التكلفة</b>' : device.customerApproved === true ? '<b style="color:var(--success)">موافق على التكلفة</b>' : 'لم يتم تسجيل قرار'}</span>
                     <span><strong>تاريخ الدخول:</strong> ${device.entryDate || '-'}</span>
                 </div>
                 ${device.status === "تم الاستلام" ? `<button class="btn btn-success btn-block" onclick="reopenExistingDevice('${owner.phone}', '${device.serial}')"><i class="fa-solid fa-rotate-left"></i> استلام الجهاز مرة أخرى على نفس الضمان</button>` : ''}
-                <button class="btn btn-gold btn-block" onclick="openCustomerDetail('${owner.phone}'); switchTab('tabCustomers', document.querySelector('.nav-tab:nth-child(2)'))">
-                    <i class="fa-solid fa-eye"></i> عرض كل بيانات الجهاز وسجل الصيانة
+                <button class="btn btn-gold btn-block" onclick="showLookupDeviceDetails('${owner.phone}', '${device.serial}')">
+                    <i class="fa-solid fa-eye"></i> عرض تفاصيل الجهاز فقط
                 </button>
+                <div id="lookupDeviceDetails" style="margin-top:12px;"></div>
+            </div>`;
+    }
+
+    function showLookupDeviceDetails(phone, serial) {
+        const owner = findCustomer(phone);
+        const device = findDevice(phone, serial);
+        const target = document.getElementById('lookupDeviceDetails');
+        if (!owner || !device || !target) return;
+        const timeline = (device.timeline || []).slice().reverse().map(item =>
+            `<div class="timeline-item"><strong>${item.status || '-'}</strong><div style="font-size:11px;color:var(--muted)">${item.time || '-'} — ${item.by || '-'}</div></div>`
+        ).join('') || '<div class="timeline-item">لا يوجد سجل مراحل مسجل.</div>';
+        const decision = device.customerApproved === false
+            ? '<span style="color:var(--danger);font-weight:800">العميل رفض التكلفة</span>'
+            : device.customerApproved === true
+                ? '<span style="color:var(--success);font-weight:800">العميل وافق على التكلفة</span>'
+                : 'لم يسجل العميل موافقة أو رفض';
+        target.innerHTML = `
+            <div class="device-card" style="border:1px solid var(--gold)">
+                <div class="card-title">تفاصيل الجهاز وسجل الصيانة</div>
+                <div class="meta-grid">
+                    <span><strong>نوع الجهاز:</strong> ${device.type || '-'}</span>
+                    <span><strong>الرقم التسلسلي:</strong> ${device.serial || '-'}</span>
+                    <span><strong>العطل:</strong> ${device.fault || '-'}</span>
+                    <span><strong>حالة الجهاز عند الاستلام:</strong> ${device.conditionAtIntake || '-'}</span>
+                    <span><strong>الحالة الحالية:</strong> ${device.status || '-'}</span>
+                    <span><strong>وصف التكلفة:</strong> ${device.costDescription || '-'}</span>
+                    <span><strong>قيمة التكلفة:</strong> ${device.cost || 0} ج.م</span>
+                    <span><strong>قرار العميل:</strong> ${decision}</span>
+                    <span><strong>وقت القرار:</strong> ${device.approvalTime || '-'}</span>
+                    <span><strong>تاريخ الدخول:</strong> ${device.entryDate || '-'}</span>
+                    <span><strong>تاريخ الإصلاح:</strong> ${device.repairDate || '-'}</span>
+                    <span><strong>تاريخ الاستلام من العميل:</strong> ${device.exitDate || '-'}</span>
+                    <span><strong>الضمان:</strong> ${device.warrantyActive ? (device.warrantyText || 'مفعل') : 'غير مفعل'}</span>
+                    <span><strong>تاريخ انتهاء الضمان:</strong> ${device.warrantyEndDate || '-'}</span>
+                    <span><strong>ملاحظات الإصلاح:</strong> ${device.repairNotes || '-'}</span>
+                    <span><strong>سجله الموظف:</strong> ${device.createdBy || '-'}</span>
+                    <span><strong>تاريخ التسجيل:</strong> ${device.createdAt || '-'}</span>
+                </div>
+                <div style="margin-top:12px;color:var(--neon-blue);font-weight:800">سجل مراحل الجهاز</div>
+                ${timeline}
             </div>`;
     }
 
@@ -1469,6 +1511,7 @@
                         ${dev.repairDate ? `<span><strong>تاريخ الإصلاح:</strong> ${dev.repairDate}</span>` : ''}
                     </div>
                     ${photosHtml}
+                    ${dev.customerApproved === false ? `<div style="margin-top:8px;padding:9px;border:1px solid var(--danger);border-radius:8px;color:var(--danger);font-weight:800;">تم تسجيل رفض العميل للتكلفة (${dev.cost || 0} ج.م) بتاريخ ${dev.approvalTime || '-'}</div>` : ''}
                     ${approvalHtml}
                     ${dev.warrantyActive ? `
                         <div style="margin-top:8px; padding:8px; background:${wStatus.state === 'active' ? 'rgba(34,197,94,0.14)' : 'rgba(239,68,68,0.14)'}; border:1px solid ${wStatus.state === 'active' ? 'var(--success)' : 'var(--danger)'}; border-radius:8px; text-align:center;">
