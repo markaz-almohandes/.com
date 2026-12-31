@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>مركز المهندس للصيانة | متابعة الأجهزة</title>
+    <title>مركز المهندس للصيانة | markaz-almohandes.com</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -27,15 +27,6 @@
         }
         .hidden { display: none !important; }
 
-        #toast {
-            position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
-            background: rgba(16,24,36,0.96); color: #fff; border: 1.5px solid var(--success);
-            padding: 10px 18px; border-radius: 10px; font-size: 14px; font-weight: 700;
-            z-index: 3000; box-shadow: 0 6px 20px rgba(0,0,0,0.55); display: none; text-align: center;
-            max-width: 90%; direction: rtl;
-        }
-        #toast.error { border-color: var(--danger); }
-
         .version-badge {
             position: fixed; top: 14px; right: 14px; z-index: 500;
             background: rgba(245, 184, 0, 0.12); border: 1px solid rgba(245, 184, 0, 0.55);
@@ -48,109 +39,6 @@
             border-radius: 14px; direction: ltr; display: inline-block; margin-right: 6px;
         }
 
-        .btn {
-            padding: 10px 14px; border: none; border-radius: 8px;
-            font-weight: 700; font-size: 14px; cursor: pointer; transition: 0.2s;
-            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-        }
-        .btn-primary { background: linear-gradient(90deg, #0077ff, #00a8ff); color: #fff; }
-        .btn-gold { background: linear-gradient(90deg, #d49b00, #f5b800); color: #000; }
-        .btn-success { background: var(--success); color: #052e16; }
-        .btn-danger { background: var(--danger); color: #fff; }
-        .btn-muted { background: #1e293b; color: #e2e8f0; }
-        .btn-sm { padding: 6px 10px; font-size: 12.5px; border-radius: 6px; }
-        .btn-block { width: 100%; }
-
-        /* بوابة العميل */
-        #customerPortal { padding: 16px; min-height: 100vh; }
-        .portal-topbar {
-            max-width: 650px; margin: 0 auto 18px;
-            display: flex; justify-content: space-between; align-items: center; gap: 10px;
-            flex-wrap: wrap;
-        }
-        .brand-box { display: flex; align-items: center; gap: 10px; }
-        .brand-logo {
-            width: 48px; height: 48px; border-radius: 50%;
-            border: 2px solid var(--gold); overflow: hidden; background: #000;
-            display: flex; align-items: center; justify-content: center;
-        }
-        .brand-logo img { width: 100%; height: 100%; object-fit: cover; }
-        .brand-title { font-size: 18px; font-weight: 900; color: var(--gold); }
-        .brand-sub { font-size: 11.5px; color: var(--neon-blue); }
-
-        .code-card {
-            max-width: 420px; margin: 30px auto;
-            background: var(--card-bg); border: 1px solid var(--card-border);
-            border-radius: 16px; padding: 24px; text-align: center;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-        }
-        .code-card h2 { color: var(--gold); font-size: 22px; margin-bottom: 8px; }
-        .code-card p { color: var(--muted); font-size: 13px; margin-bottom: 20px; line-height: 1.6; }
-        .code-input-wrap { display: flex; gap: 8px; margin-bottom: 14px; }
-        .code-input-wrap input {
-            flex: 1; padding: 13px; border-radius: 10px;
-            border: 1.5px solid var(--gold); background: #080c14;
-            color: #fff; font-size: 16px; text-align: center;
-            font-weight: 700; outline: none;
-        }
-        .error-box {
-            background: rgba(239,68,68,0.12); border: 1px solid var(--danger);
-            color: #fca5a5; padding: 10px; border-radius: 8px; font-size: 13px; margin-top: 10px;
-        }
-
-        #trackingArea { max-width: 650px; margin: 0 auto; }
-        .customer-header-card {
-            background: var(--card-bg); border: 1px solid var(--neon-blue);
-            border-radius: 14px; padding: 16px; margin-bottom: 14px;
-            box-shadow: 0 0 20px rgba(0,168,255,0.15);
-        }
-        .customer-header-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-        .serial-badge {
-            background: #000; border: 1.5px solid var(--gold); color: var(--gold);
-            padding: 5px 12px; border-radius: 8px; font-weight: 900; font-size: 14px;
-            direction: ltr; display: inline-block;
-        }
-        .device-card {
-            background: #0b1120; border: 1px solid #1e293b;
-            border-radius: 12px; padding: 14px; margin-bottom: 12px;
-        }
-        .device-identity-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
-        .device-type-label {
-            color: #fff; font-weight: 800; font-size: 14.5px;
-            background: #172033; padding: 4px 10px; border-radius: 6px; border: 1px solid #2b3954;
-        }
-        .badge { padding: 4px 10px; border-radius: 20px; font-size: 11.5px; font-weight: 700; display: inline-block; }
-        .b-wait { background: #334155; color: #e2e8f0; }
-        .b-repair { background: #0284c7; color: #fff; }
-        .b-parts { background: #d97706; color: #fff; }
-        .b-cost { background: #9333ea; color: #fff; }
-        .b-done { background: #16a34a; color: #fff; }
-        .b-delivered { background: #0f766e; color: #fff; }
-        .w-badge { padding: 4px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 800; display: inline-block; }
-        .w-active { background: rgba(34,197,94,0.18); border: 1px solid var(--success); color: #4ade80; }
-        .w-expired { background: rgba(239,68,68,0.18); border: 1px solid var(--danger); color: #f87171; }
-        .w-none { background: #1e293b; border: 1px solid #475569; color: #94a3b8; }
-        .meta-grid {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 6px; font-size: 12.5px; color: #cbd5e1;
-            background: #101828; padding: 10px; border-radius: 8px; margin: 8px 0;
-        }
-        .meta-grid span strong { color: var(--neon-blue); }
-        .device-photos-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
-        .device-photo-item {
-            width: 70px; height: 70px; border-radius: 8px; overflow: hidden;
-            border: 1px solid var(--neon-blue); cursor: pointer;
-        }
-        .device-photo-item img { width: 100%; height: 100%; object-fit: cover; }
-        .approval-box { background: #1e1b4b; border: 1px solid var(--gold); padding: 12px; border-radius: 10px; margin-top: 10px; }
-        .approval-actions { display: flex; gap: 8px; margin-top: 8px; }
-        .timeline-item {
-            font-size: 12px; padding: 6px 10px; border-right: 3px solid var(--gold);
-            background: #080c14; margin-bottom: 5px; border-radius: 4px; color: #cbd5e1;
-        }
-        .empty-state { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 30px 16px; text-align: center; }
-
-        /* شاشة الدخول */
         #loginScreen {
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             min-height: 100vh; padding: 24px 16px; text-align: center;
@@ -161,8 +49,9 @@
             display: flex; align-items: center; justify-content: center;
             overflow: hidden; margin-bottom: 18px; background: #000;
         }
-        .login-logo img { width: 100%; height: 100%; object-fit: cover; }
+        .login-logo img { width: 100%; height: 100%; -o-object-fit: cover; object-fit: cover; }
         .login-logo i { font-size: 28px; color: var(--gold); }
+
         .staff-pill {
             display: inline-flex; align-items: center; gap: 6px;
             background: rgba(245, 184, 0, 0.08); border: 1px solid rgba(245, 184, 0, 0.35);
@@ -197,10 +86,9 @@
             box-shadow: 0 4px 18px rgba(245,184,0,0.28); margin-top: 6px;
         }
         .login-note { font-size: 11.5px; color: #64748b; text-align: center; margin-top: 16px; line-height: 1.6; }
-        .login-footer { margin-top: 22px; font-size: 12px; color: #64748b; display: flex; align-items: center; gap: 8px; justify-content: center; }
+        .login-footer { margin-top: 22px; font-size: 12px; color: #64748b; display:flex; align-items:center; gap:8px; justify-content:center; }
         #loginError { color: var(--danger); font-size: 13px; margin-top: 10px; text-align: center; font-weight: 600; }
 
-        /* لوحة التحكم */
         header {
             background: #0b101d; border-bottom: 2px solid rgba(0,168,255,0.35);
             padding: 10px 16px; display: flex; justify-content: space-between; align-items: center;
@@ -211,10 +99,23 @@
             width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--gold);
             overflow: hidden; background: #000; display: flex; align-items: center; justify-content: center;
         }
-        .header-logo img { width: 100%; height: 100%; object-fit: cover; }
+        .header-logo img { width: 100%; height: 100%; -o-object-fit: cover; object-fit: cover; }
         .header-title { font-weight: 900; font-size: 16px; color: var(--gold); }
         .header-user { font-size: 11.5px; color: var(--neon-blue); }
-        #cloudStatus { font-size: 11px; font-weight: 700; color: var(--muted); }
+
+        .btn {
+            padding: 10px 14px; border: none; border-radius: 8px;
+            font-weight: 700; font-size: 14px; cursor: pointer; transition: 0.2s;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        .btn-primary { background: linear-gradient(90deg, #0077ff, #00a8ff); color: #fff; }
+        .btn-gold { background: linear-gradient(90deg, #d49b00, #f5b800); color: #000; }
+        .btn-success { background: var(--success); color: #052e16; }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-muted { background: #1e293b; color: #e2e8f0; }
+        .btn-sm { padding: 6px 10px; font-size: 12.5px; border-radius: 6px; }
+        .btn-block { width: 100%; }
+
         .nav-tabs { display: flex; background: #0d1322; overflow-x: auto; border-bottom: 1px solid var(--card-border); }
         .nav-tab {
             flex: 1; padding: 11px 12px; text-align: center; cursor: pointer;
@@ -222,6 +123,7 @@
             border-bottom: 3px solid transparent; white-space: nowrap; transition: 0.2s;
         }
         .nav-tab.active { color: var(--gold); border-bottom-color: var(--gold); background: rgba(245,184,0,0.06); }
+
         .container { padding: 14px; max-width: 1150px; margin: 0 auto; }
         .card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
         .card-title {
@@ -229,6 +131,7 @@
             border-bottom: 1px solid var(--card-border); padding-bottom: 8px;
             display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
         }
+
         .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
         .input-group { margin-bottom: 10px; text-align: right; }
         .input-group label { display: block; margin-bottom: 5px; font-size: 13px; color: #cbd5e1; font-weight: 600; }
@@ -237,6 +140,7 @@
             border: 1px solid #263248; background: #080c14; color: #fff; font-size: 14px; outline: none;
         }
         .input-group input:focus, .input-group select:focus, .input-group textarea:focus { border-color: var(--gold); }
+
         .device-input-card { background: #0b1120; border: 1px solid #1e293b; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
         .serial-preview-box {
             background: #000; border: 1px solid var(--gold); color: var(--gold);
@@ -253,19 +157,60 @@
         }
         .photo-preview-list { display: flex; gap: 8px; flex-wrap: wrap; }
         .photo-thumb-wrap { position: relative; width: 54px; height: 54px; border-radius: 6px; overflow: hidden; border: 1px solid var(--neon-blue); }
-        .photo-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; }
+        .photo-thumb-wrap img { width: 100%; height: 100%; -o-object-fit: cover; object-fit: cover; }
         .photo-thumb-wrap .rm-photo {
             position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%;
             background: rgba(239,68,68,0.9); color: #fff; font-size: 10px;
             display: flex; align-items: center; justify-content: center; cursor: pointer; border: none;
         }
+
+        .badge { padding: 3px 9px; border-radius: 20px; font-size: 11.5px; font-weight: 700; display: inline-block; }
+        .b-wait { background: #334155; color: #e2e8f0; }
+        .b-repair { background: #0284c7; color: #fff; }
+        .b-parts { background: #d97706; color: #fff; }
+        .b-cost { background: #9333ea; color: #fff; }
+        .b-done { background: #16a34a; color: #fff; }
+        .b-delivered { background: #0f766e; color: #fff; }
+
+        .w-badge { padding: 3px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 800; display: inline-block; }
+        .w-active { background: rgba(34,197,94,0.18); border: 1px solid var(--success); color: #4ade80; }
+        .w-expired { background: rgba(239,68,68,0.18); border: 1px solid var(--danger); color: #f87171; }
+        .w-none { background: #1e293b; border: 1px solid #475569; color: #94a3b8; }
+
+        .device-identity-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; }
+        .serial-badge {
+            background: #000; border: 1.5px solid var(--gold); color: var(--gold);
+            padding: 4px 11px; border-radius: 7px; font-weight: 900; font-size: 13.5px; direction: ltr; white-space: nowrap;
+        }
+        .device-type-label {
+            color: #fff; font-weight: 800; font-size: 15px; background: #172033;
+            padding: 4px 10px; border-radius: 6px; border: 1px solid #2b3954;
+        }
+
+        .device-card { background: #0b1120; border: 1px solid #1e293b; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
         .device-summary-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
         .device-summary-main { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1; }
         .device-summary-fault { font-size: 13px; color: #cbd5e1; }
         .device-summary-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
         .device-details-panel { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #263248; }
         .device-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+
+        .meta-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 6px;
+            font-size: 12.5px; color: #cbd5e1; margin: 8px 0; background: #101828; padding: 8px 10px; border-radius: 8px;
+        }
+        .meta-grid span strong { color: var(--neon-blue); }
+
+        .device-photos-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+        .device-photo-item { width: 68px; height: 68px; border-radius: 8px; overflow: hidden; border: 1px solid var(--neon-blue); cursor: pointer; }
+        .device-photo-item img { width: 100%; height: 100%; -o-object-fit: cover; object-fit: cover; }
+
         .actions-bar { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+        .timeline-item {
+            font-size: 12px; padding: 6px 10px; border-right: 3px solid var(--gold);
+            background: #080c14; margin-bottom: 5px; border-radius: 4px; color: #cbd5e1;
+        }
+
         .customer-list-row {
             display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
             background: #0b1120; border: 1px solid #1e293b; border-radius: 10px; padding: 14px; margin-bottom: 10px;
@@ -274,11 +219,16 @@
         .customer-name-lg { font-size: 16px; font-weight: 900; color: #fff; }
         .customer-phone-lg { font-size: 13.5px; color: var(--gold); font-weight: 700; direction: ltr; display: inline-block; }
         .customer-meta-small { font-size: 12px; color: var(--muted); }
+
         .table-wrap { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
         th, td { padding: 9px; border-bottom: 1px solid var(--card-border); text-align: right; }
         th { color: var(--neon-blue); background: #0b1120; }
+
+        #customerView { padding: 16px; max-width: 650px; margin: 0 auto; }
+        .track-box { border: 2px solid var(--neon-blue); box-shadow: 0 0 25px rgba(0,168,255,0.18); }
         .highlight-approval { border: 2px solid var(--gold) !important; box-shadow: 0 0 20px rgba(245,184,0,0.35); }
+
         .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
         .modal-box { background: #101624; border: 1px solid var(--gold); border-radius: 12px; padding: 20px; width: 100%; max-width: 620px; max-height: 92vh; overflow-y: auto; }
         .modal-box h3 { color: var(--gold); margin-bottom: 14px; font-size: 17px; }
@@ -296,76 +246,61 @@
             td::before { content: attr(data-label); font-weight: 700; color: var(--neon-blue); }
         }
     </style>
-</head>
+  <meta property="og:image" content="https://supabase-html-integr-vldp.bolt.host/__bolt/og-image">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://supabase-html-integr-vldp.bolt.host/__bolt/og-image">
+<script async src="https://bolt.new/badge.js?s=3b60d42f-a205-465b-b628-0d1fb084e200"></script><script data-bolt-deployed-preview-loader="4-production">
+function __boltLoadDeployedPreviewScript(){
+  var param="__boltParentOrigin";
+  function trusted(origin){
+    try{var url=new URL(origin);}catch(e){return false;}
+    if(url.origin!==origin)return false;
+    var host=url.hostname;
+    if(url.protocol!=="https:")return false;
+    return host==="bolt.new"||host==="www.bolt.new";
+  }
+  function remember(origin){
+    try{sessionStorage.setItem(param,origin);}catch(e){}
+    var attributes=location.protocol==="https:"?"; SameSite=None; Secure; Partitioned":"; SameSite=Lax";
+    document.cookie=param+"="+encodeURIComponent(origin)+"; Path=/; Max-Age=86400"+attributes;
+  }
+  function recall(){
+    try{var stored=sessionStorage.getItem(param);if(stored)return stored;}catch(e){}
+    var match=document.cookie.match(new RegExp("(?:^|; )"+param+"=([^;]*)"));
+    if(!match)return "";
+    try{return decodeURIComponent(match[1]);}catch(e){return "";}
+  }
+  var url=new URL(location.href);
+  var origin=url.searchParams.get(param)||"";
+  if(origin&&trusted(origin)){
+    remember(origin);
+    url.searchParams.delete(param);
+    try{history.replaceState(null,"",url.pathname+url.search+url.hash);}catch(e){}
+  }else{
+    origin=recall();
+  }
+  if(!origin||!trusted(origin))return;
+  window["__BOLT_DEPLOYED_PREVIEW_PARENT_ORIGIN"]=origin;
+  var script=document.createElement("script");
+  script.async=true;
+  script.src=origin+"/deployed-preview-script.js?origin="+encodeURIComponent(origin);
+  (document.head||document.documentElement).appendChild(script);
+}
+__boltLoadDeployedPreviewScript();
+</script></head>
 <body>
 
-<div id="toast"></div>
+<div class="version-badge" id="versionBadgeLogin">V5.0</div>
 
-<!-- بوابة العميل -->
-<div id="customerPortal">
-    <div class="portal-topbar">
-        <div class="brand-box">
-            <div class="brand-logo">
-                <img src="logo.jpg" onerror="this.style.display='none'; this.parentElement.innerHTML='<i class=\'fa-solid fa-screwdriver-wrench\' style=\'color:gold\'></i>';">
-            </div>
-            <div>
-                <div class="brand-title">مركز المهندس للصيانة</div>
-                <div class="brand-sub">بوابة متابعة حالة الأجهزة <span class="version-badge-inline">V5.2</span></div>
-            </div>
-        </div>
-        <button class="btn btn-muted btn-sm" id="adminEntryBtn" onclick="handleAdminEntryClick()">
-            <i class="fa-solid fa-lock"></i> تسجيل دخول المركز
-        </button>
-    </div>
-
-    <div id="codeScreen" class="code-card">
-        <h2><i class="fa-solid fa-magnifying-glass"></i> متابعة حالة جهازك</h2>
-        <p>أدخل كود التتبع الخاص بك مرة واحدة فقط، وسيتم حفظه على هذا الجهاز لعرض حالة جميع أجهزتك الحالية تلقائياً.</p>
-        <div class="code-input-wrap">
-            <input type="text" id="codeInput" placeholder="مثال: CUST-501" autocomplete="off">
-        </div>
-        <button class="btn btn-gold btn-block" onclick="submitCode()">
-            <i class="fa-solid fa-arrow-left"></i> دخول ومتابعة
-        </button>
-        <div id="codeError" class="error-box hidden"></div>
-    </div>
-
-    <div id="trackingArea" class="hidden">
-        <div class="customer-header-card">
-            <div class="customer-header-top">
-                <div>
-                    <div style="font-size:16px; font-weight:900; color:#fff;" id="custNameLabel">-</div>
-                    <div style="font-size:12.5px; color:var(--muted);" id="custDevicesCount">-</div>
-                </div>
-                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                    <span class="serial-badge" id="custCodeLabel">CUST-000</span>
-                    <button class="btn btn-muted btn-sm" onclick="clearSavedCode()">
-                        <i class="fa-solid fa-right-from-bracket"></i> تغيير الكود
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <div id="devicesContainer"></div>
-
-        <div style="text-align:center; margin-top:16px; font-size:12px; color:var(--muted);">
-            <a href="https://www.facebook.com/share/18HQKhfNTY/" target="_blank" style="color:var(--neon-blue); text-decoration:none;">
-                <i class="fa-brands fa-facebook"></i> تابعنا على فيسبوك
-            </a>
-            <div style="margin-top:4px;">للتواصل: 01153796296</div>
-        </div>
-    </div>
-</div>
-
-<!-- شاشة دخول المركز -->
-<div id="loginScreen" class="hidden">
+<!-- شاشة الدخول -->
+<div id="loginScreen">
     <div class="login-logo">
         <img src="logo.jpg" onerror="this.style.display='none'; document.getElementById('phLogo').style.display='block';" alt="Logo">
         <i id="phLogo" class="fa-solid fa-screwdriver-wrench" style="display:none;"></i>
     </div>
-    <div class="staff-pill"><i class="fa-solid fa-lock"></i> دخول المركز</div>
+    <div class="staff-pill"><i class="fa-solid fa-lock"></i> دخول الموظفين فقط</div>
     <div class="login-title">مركز المهندس للصيانة</div>
-    <div class="login-sub">أدخل اسم المستخدم وكلمة المرور للمتابعة</div>
+    <div class="login-sub">الموقع محمي — أدخل اسم المستخدم وكلمة المرور للمتابعة</div>
     <div class="login-card">
         <form id="loginForm" onsubmit="event.preventDefault(); attemptLogin();">
             <div class="field-wrap">
@@ -386,20 +321,25 @@
             <button type="submit" class="btn-login"><i class="fa-solid fa-right-to-bracket"></i> تسجيل الدخول</button>
         </form>
         <div id="loginError" class="hidden">اسم المستخدم أو كلمة المرور غير صحيحة!</div>
-        <div style="margin-top:14px; text-align:center;">
-            <button class="btn btn-muted btn-sm" onclick="showCustomerPortal(true)">
-                <i class="fa-solid fa-arrow-right"></i> العودة لبوابة متابعة العملاء
-            </button>
-        </div>
-        <div class="login-note">سيقوم المتصفح بحفظ بيانات الدخول لتسهيل المتابعة لاحقاً.</div>
+        <div class="login-note">سيقوم المتصفح بحفظ اسم المستخدم وكلمة المرور تلقائياً لتسهيل الدخول في المرات القادمة.</div>
     </div>
     <div class="login-footer">
         <span>جودة .. خبرة .. ثقة — مركز المهندس للصيانة</span>
-        <span class="version-badge-inline">V5.2</span>
+        <span class="version-badge-inline" id="versionBadgeFooter">V5.0</span>
     </div>
+    <button class="btn btn-muted btn-sm" style="margin-top:14px;" onclick="downloadSystemFile(this)"><i class="fa-solid fa-file-arrow-down"></i> تحميل ملف النظام (HTML)</button>
 </div>
 
-<!-- لوحة تحكم المركز -->
+<!-- واجهة العميل للتتبع -->
+<div id="customerView" class="hidden">
+    <div style="text-align:center; margin-bottom:14px;">
+        <div class="login-title" style="font-size:22px;">مركز المهندس للصيانة</div>
+        <div class="login-sub" style="margin-bottom:0;">متابعة أجهزتك الحالية وحالة الضمان والموافقة على التكلفة</div>
+    </div>
+    <div class="card track-box" id="customerContent"></div>
+</div>
+
+<!-- التطبيق الرئيسي -->
 <div id="mainApp" class="hidden">
     <header>
         <div class="header-right">
@@ -407,9 +347,8 @@
                 <img src="logo.jpg" onerror="this.style.display='none'; this.parentElement.innerHTML='<i class=\'fa-solid fa-screwdriver-wrench\' style=\'color:gold\'></i>';">
             </div>
             <div>
-                <div class="header-title">مركز المهندس للصيانة <span class="version-badge-inline">V5.2</span></div>
+                <div class="header-title">مركز المهندس للصيانة <span class="version-badge-inline" id="versionBadgeHeader">V5.0</span></div>
                 <div class="header-user" id="currentUserLabel"></div>
-                <div id="cloudStatus"></div>
             </div>
         </div>
         <button class="btn btn-danger btn-sm" onclick="logout()"><i class="fa-solid fa-power-off"></i> خروج</button>
@@ -550,9 +489,10 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- Supabase JS -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-    const APP_VERSION = "V5.2";
+    const APP_VERSION = "V5.0";
     const ADMIN_PHONE = "01153796296";
     const WHATSAPP_SENDER = "01153796296";
     const FACEBOOK_LINK = "https://www.facebook.com/share/18HQKhfNTY/";
@@ -560,19 +500,17 @@
         ? (window.location.origin + window.location.pathname)
         : "https://markaz-almohandes.com/";
 
-    // إعدادات Supabase الخاصة بك
-    const SUPABASE_URL = "https://efqoyeycvsaaosvvcvrd.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_zsuMDGWVhOqr4VftI74Kxg_nnjz1p0M";
-    const SUPABASE_TABLE = "markaz_customers";
+    // إعدادات Supabase الخاصة بمشروعك
+    const SUPABASE_URL = "https://nklklxhqclqjglguznby.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5rbGtseGhxY2xxamdsZ3V6bmJ5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2OTQzMjUsImV4cCI6MjExNDI3MDMyNX0.T5ocovBgsf86TUY1AFfYAPVHPtolCofbI0zz8I1Pq8g";
 
-    let supa = null;
+    let sb = null;
     try {
-        if (window.supabase) {
-            supa = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-        }
-    } catch (e) { console.warn("Supabase init error:", e); }
+        sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    } catch (e) {
+        console.warn("Supabase init error:", e);
+    }
 
-    const SAVED_CODE_KEY = "markaz_customer_saved_code_v1";
     const STORAGE_USERS = "markaz_users_v9";
     const STORAGE_DATA = "markaz_customers_v9";
     const STORAGE_SERIAL = "markaz_serial_counter_v9";
@@ -581,79 +519,267 @@
 
     const STATUS_LIST = ["قيد الانتظار","قيد الإصلاح","واقف على قطع غيار","واقف على تكلفة وموافقة","تم الإصلاح","تم الاستلام"];
 
-    let currentUser = null;
-    let customers = [];
-    let users = [];
-    let activeCustomerPhone = null;
-    let expandedDevices = {};
+    let currentUser = null, customers = [], users = [], activeCustomerPhone = null, expandedDevices = {};
     let currentPublicCustomer = null;
-    let portalChannel = null;
-    let adminChannel = null;
-    let lastLocalSaveTs = 0;
+    let cloudConnected = false;
 
-    let toastTimer = null;
-    function showToast(msg, isError = false) {
-        const el = document.getElementById('toast');
-        if (!el) return;
-        el.innerText = msg;
-        el.className = isError ? 'error' : '';
-        el.style.display = 'block';
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3000);
+    // ==================== الرابط القصير الموحد ====================
+    function buildShortLink(cust, approveSerial = null) {
+        const base = SITE_URL.split('?')[0];
+        let url = `${base}?c=${encodeURIComponent(cust.trackToken)}`;
+        if (approveSerial) url += `&approve=${encodeURIComponent(approveSerial)}`;
+        return url;
     }
 
-    function setCloudStatus(connected) {
-        const el = document.getElementById('cloudStatus');
-        if (!el) return;
-        if (connected) {
-            el.innerText = '☁ متصل بـ Supabase';
-            el.style.color = '#4ade80';
-        } else {
-            el.innerText = '⚠ وضع محلي (Supabase غير متصل)';
-            el.style.color = '#f59e0b';
+    // ==================== التحويل بين صيغة التطبيق وصيغة قاعدة البيانات ====================
+    function toRow(cust) {
+        return {
+            track_token: cust.trackToken,
+            name: cust.name,
+            phone: cust.phone,
+            created_at: cust.createdAt || null,
+            created_by: cust.createdBy || null,
+            devices: cust.devices || []
+        };
+    }
+    function fromRow(row) {
+        if (!row || !row.track_token) return null;
+        return {
+            id: row.track_token,
+            trackToken: row.track_token,
+            name: row.name || '',
+            phone: row.phone || '',
+            createdAt: row.created_at || '',
+            createdBy: row.created_by || '',
+            devices: Array.isArray(row.devices) ? row.devices : []
+        };
+    }
+
+    // ==================== المزامنة مع قاعدة البيانات (Supabase) ====================
+    async function saveCustomerToCloud(cust) {
+        if (!sb || !cust) return;
+        try {
+            const { error } = await sb.from('customers').upsert(toRow(cust));
+            if (error) throw error;
+            cloudConnected = true;
+        } catch (e) { console.warn("Cloud save failed:", e.message || e); }
+    }
+
+    async function fetchCustomerFromCloud(trackToken) {
+        if (!sb || !trackToken) return null;
+        try {
+            const { data, error } = await sb.from('customers').select('*').eq('track_token', trackToken.trim().toUpperCase()).maybeSingle();
+            if (error) throw error;
+            return data ? fromRow(data) : null;
+        } catch (e) {
+            console.warn("Cloud fetch failed:", e.message || e);
+            return null;
         }
     }
 
-    function cloneJson(obj) {
-        try { return JSON.parse(JSON.stringify(obj)); } catch (e) { return null; }
+    async function syncFromCloud(showAlert = false) {
+        if (!sb) {
+            if (showAlert) alert("تعذر الاتصال بقاعدة البيانات. حدّث الصفحة وحاول مرة أخرى.");
+            return;
+        }
+        try {
+            let allRows = [], from = 0;
+            while (true) {
+                const { data, error } = await sb.from('customers').select('*').range(from, from + 999);
+                if (error) throw error;
+                allRows = allRows.concat(data || []);
+                if (!data || data.length < 1000) break;
+                from += 1000;
+            }
+            let changed = false;
+            allRows.forEach(row => {
+                const c = fromRow(row);
+                if (!c || !c.trackToken) return;
+                const localIdx = customers.findIndex(x => x.trackToken === c.trackToken);
+                if (localIdx === -1) {
+                    customers.push(c);
+                    changed = true;
+                } else {
+                    // دمج التعديلات القادمة من السحابة (مثل موافقة العميل)
+                    customers[localIdx] = c;
+                    changed = true;
+                }
+            });
+            if (changed) {
+                localStorage.setItem(STORAGE_DATA, JSON.stringify(customers));
+                renderCustomersList();
+                renderBalance();
+            }
+            cloudConnected = true;
+            if (showAlert) alert("تم تحديث البيانات من السحابة بنجاح ✅");
+        } catch (e) {
+            console.warn("Sync error:", e.message || e);
+            if (showAlert) alert("تعذر الاتصال بقاعدة البيانات. تحقق من الاتصال بالإنترنت وحاول مرة أخرى.");
+        }
     }
 
-    function withTimeout(promise, ms) {
-        return Promise.race([
-            Promise.resolve(promise),
-            new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))
-        ]);
+    // مزامنة عدادات السيريال وأكواد التتبع مع قاعدة البيانات
+    async function syncCountersFromCloud() {
+        if (!sb) return;
+        try {
+            const { data, error } = await sb.from('counters').select('*');
+            if (error || !data) return;
+            data.forEach(r => {
+                const key = r.id === 'serial' ? STORAGE_SERIAL : STORAGE_CUST_TOKEN;
+                const fallback = r.id === 'serial' ? 1000 : 500;
+                const local = parseInt(localStorage.getItem(key) || String(fallback), 10);
+                if (Number(r.value) > local) localStorage.setItem(key, String(r.value));
+            });
+        } catch (e) { console.warn("Counter sync failed:", e); }
+    }
+    function pushCounterToCloud(id, value) {
+        if (!sb) return;
+        sb.from('counters').update({ value: value }).eq('id', id)
+          .then(({ error }) => { if (error) console.warn("Counter push failed:", error.message); });
     }
 
-    function normalizeCode(raw) {
-        let v = (raw || "").trim().toUpperCase();
-        if (!v) return "";
-        if (v.startsWith("CUST-")) return v;
-        if (v.startsWith("ME-")) return v;
-        if (/^\d{10,15}$/.test(v)) return v;
-        if (/^\d+$/.test(v)) return "CUST-" + v;
-        return v;
-    }
-
+    // ==================== الرسائل الرسمية ====================
     function formatWhatsAppPhone(phone) {
         let p = String(phone || "").replace(/\D/g, '');
         if (p.startsWith('0')) p = '2' + p;
         return p;
     }
 
-    function openImageModal(src) {
-        document.getElementById('imgModalSrc').src = src;
-        document.getElementById('imgModal').classList.remove('hidden');
+    function buildReceiveMessage(cust, devices, trackUrl) {
+        let devsBlock = "";
+        devices.forEach((d, idx) => {
+            devsBlock += `\n📦 الجهاز رقم (${idx + 1}):\n🔹 رقم طلب الصيانة: ${d.serial}\n🔹 نوع الجهاز: ${d.type}\n🔹 الرقم التسلسلي: ${d.serial}\n🔹 العطل المسجل: ${d.fault}\n🔹 حالة الجهاز عند الاستلام: ${d.conditionAtIntake || "سليم"}\n`;
+        });
+        return `🛠️ مركز المهندس للصيانة 🛠️\n\nالسلام عليكم ورحمة الله وبركاته 🌹\n\nعميلنا العزيز أ/ ${cust.name}، أهلاً وسهلاً بحضرتك\n\nيسعدنا إبلاغكم بأنه تم استلام أجهزتكم بنجاح، وتسجيل جميع بياناتها لدينا\n${devsBlock}\n🔍 سيتم إبلاغكم بنتيجة الفحص والتفاصيل الخاصة بالصيانة والتكلفة، قبل البدء في أي أعمال إصلاح.\n\n🔗 رابط متابعة جميع الأجهزة:\n${trackUrl}\n\n📘 صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n\nنشكركم على ثقتكم الغالية، ونسعد دائماً بخدمتكم ❤️\n\nمركز المهندس للصيانة\nجودة .. خبرة .. ثقة 🌹`;
     }
 
-    function getStatusBadgeClass(status) {
-        if (!status || status.includes("انتظار")) return "b-wait";
-        if (status.includes("قيد الإصلاح")) return "b-repair";
-        if (status.includes("قطع غيار")) return "b-parts";
-        if (status.includes("تكلفة")) return "b-cost";
-        if (status.includes("تم الإصلاح")) return "b-done";
-        if (status.includes("تم الاستلام")) return "b-delivered";
-        return "b-wait";
+    function buildCostMessage(cust, dev, approveUrl) {
+        return `🛠️ مركز المهندس للصيانة 🛠️\n\nعميلنا العزيز 🌹\n\nيسعدنا إبلاغكم بأنه بعد الانتهاء من الفحص الفني لجهازكم، تم تحديد العطل والأعمال المطلوبة لإتمام عملية الإصلاح.\n\n🔧 تفاصيل الفحص والصيانة:\n\n📦 رقم طلب الصيانة: ${dev.serial}\n📱 نوع الجهاز: ${dev.type}\n⚙️ العطل المكتشف: ${dev.fault}\n🛠️ الأعمال المطلوبة: ${dev.costDescription}\n\n💰 تكلفة الصيانة: ${dev.cost} جنيه\n\n📌 نرجو من حضرتكم مراجعة تفاصيل التكلفة وإفادتنا بالموافقة على تنفيذ أعمال الصيانة.\n\nلن يتم البدء في الإصلاح إلا بعد موافقتكم.\n\n🔗 لمتابعة حالة الجهاز والموافقة أو الرفض:\n${approveUrl}\n\n📘 صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n\nنحرص دائماً على الشفافية والوضوح في جميع مراحل الصيانة، ونسعد بثقتكم بنا ❤️\nمركز المهندس للصيانة\nجودة .. خبرة .. ثقة 🌹`;
+    }
+
+    function buildRepairDoneMessage(cust, dev, warrantyText, endDateStr, repairNotes, trackUrl) {
+        return `🛠️ مركز المهندس للصيانة 🛠️\n\nعميلنا العزيز 🌹\n\nيسعدنا إبلاغكم بأنه تم الانتهاء من أعمال الصيانة الخاصة بجهازكم بنجاح، وإتمام الاختبارات الفنية اللازمة للتأكد من كفاءة الجهاز بعد الإصلاح.\n\n📦 بيانات الجهاز:\n\n🔹 رقم طلب الصيانة: ${dev.serial}\n🔹 نوع الجهاز: ${dev.type}\n🔹 العطل السابق: ${dev.fault}\n🔹 أعمال الإصلاح: ${dev.costDescription || dev.fault}${repairNotes ? ' - ' + repairNotes : ''}\n🛡️ الضمان: ${warrantyText} (حتى ${endDateStr})\n\n✅ تم الانتهاء من أعمال الصيانة.\n✅ تم إجراء الاختبارات الفنية.\n✅ الجهاز جاهز للتسليم.\n\n📌 يمكنكم الآن التواصل معنا لتنسيق موعد استلام الجهاز.\n\n🔗 رابط متابعة الجهاز:\n${trackUrl}\n\n📘 صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n\nنتمنى أن تنال خدمتنا رضاكم، ونشكركم على ثقتكم الغالية ❤️\n\nمركز المهندس للصيانة\nثقتكم مسؤوليتنا ورضاكم هدفنا 🌹`;
+    }
+
+    function buildDeliveredMessage(cust, dev, nowStr, trackUrl) {
+        return `🛠️ مركز المهندس للصيانة 🛠️\n\nعميلنا العزيز 🌹\n\n✅ تم استلام جهازكم بنجاح بعد الانتهاء من أعمال الصيانة والفحص الفني.\n\n📦 بيانات التسليم:\n\n🔹 رقم طلب الصيانة: ${dev.serial}\n🔹 نوع الجهاز: ${dev.type}\n🔹 اسم العميل: ${cust.name}\n🔹 تاريخ التسليم: ${nowStr}\n🔹 التكلفة: ${dev.cost > 0 ? dev.cost + ' جنيه' : 'حسب الاتفاق'}\n🔹 حالة الطلب: تم التسليم بنجاح ✅\n\nنشكركم على اختيار مركز المهندس للصيانة، ونعتز بثقتكم الغالية بنا.\n\nنسعد دائماً بخدمتكم، ونتطلع إلى أن تكون تجربتكم معنا دائماً عند حسن ظنكم.\n\n📞 للاستفسار والتواصل: ${WHATSAPP_SENDER}\n📘 صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n\n🌹 مركز المهندس للصيانة\nجودة .. خبرة .. ثقة\n\n❤️ شكراً لثقتكم بنا، ونتمنى لكم دوام التوفيق.`;
+    }
+
+    function buildAdminApprovalNotice(custName, serial, deviceType, costDesc, cost, isApproved) {
+        const nowStr = new Date().toLocaleString('ar-EG');
+        return `${isApproved ? '✅ *إشعار موافقة عميل*' : '❌ *إشعار رفض عميل للتكلفة*'}\n\nمن *مركز المهندس للصيانة*\n👤 *العميل:* ${custName || '-'}\n🔹 *السيريال:* ${serial}\n🔹 *الجهاز:* ${deviceType || '-'}\n🔹 *العطل/القطعة:* ${costDesc || '-'}\n💰 *التكلفة:* ${cost || 0} ج.م\n📌 *القرار:* ${isApproved ? 'العميل وافق على التكلفة' : 'العميل رفض التكلفة'}\n🕒 *وقت الرد:* ${nowStr}`;
+    }
+
+    function applyVersionLabels() {
+        ['versionBadgeLogin', 'versionBadgeFooter', 'versionBadgeHeader'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.innerText = APP_VERSION;
+        });
+    }
+
+    function initSystem() {
+        applyVersionLabels();
+        const savedUsers = localStorage.getItem(STORAGE_USERS);
+        if (!savedUsers) {
+            users = [{ username: "mohamed3368", password: "emmc3368", role: "admin", name: "المهندس محمد (المدير)" }];
+            localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
+        } else users = JSON.parse(savedUsers);
+
+        customers = localStorage.getItem(STORAGE_DATA) ? JSON.parse(localStorage.getItem(STORAGE_DATA)) : [];
+        if (!localStorage.getItem(STORAGE_SERIAL)) localStorage.setItem(STORAGE_SERIAL, "1000");
+        if (!localStorage.getItem(STORAGE_CUST_TOKEN)) localStorage.setItem(STORAGE_CUST_TOKEN, "500");
+        syncCountersFromCloud();
+
+        try {
+            const savedLogin = JSON.parse(localStorage.getItem(STORAGE_SAVED_LOGIN) || "null");
+            if (savedLogin) {
+                if (savedLogin.username) document.getElementById('loginUser').value = savedLogin.username;
+                if (savedLogin.password) document.getElementById('loginPass').value = savedLogin.password;
+            }
+        } catch (e) {}
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const trackVal = urlParams.get('c') || urlParams.get('track') || urlParams.get('t');
+        const approveSerial = urlParams.get('approve');
+
+        if (trackVal || approveSerial) {
+            document.getElementById('versionBadgeLogin').classList.add('hidden');
+            showCustomerTracking(trackVal, approveSerial);
+        } else if (sb) {
+            // مزامنة تلقائية عند فتح لوحة التحكم
+            syncFromCloud(false);
+        }
+    }
+
+    async function downloadSystemFile(btn) {
+        const oldHtml = btn ? btn.innerHTML : '';
+        if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري التحميل...'; }
+        try {
+            let source = null;
+            try {
+                const res = await fetch(window.location.href, { cache: 'no-store' });
+                if (res.ok) source = await res.text();
+            } catch (e) {}
+            if (!source || !source.includes('SUPABASE_URL')) {
+                source = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            }
+            const blob = new Blob([source], { type: 'text/html;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'markaz-almohandes.html';
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        } catch (e) {
+            alert('تعذر تحميل الملف. جرّب مرة أخرى.');
+        }
+        if (btn) { btn.disabled = false; btn.innerHTML = oldHtml; }
+    }
+
+    function togglePassVisibility() { const i = document.getElementById('loginPass'); i.type = i.type === 'password' ? 'text' : 'password'; }
+    function isAdmin() { return currentUser && currentUser.role === 'admin'; }
+
+    function attemptLogin() {
+        const u = document.getElementById('loginUser').value.trim();
+        const p = document.getElementById('loginPass').value.trim();
+        const found = users.find(x => x.username === u && x.password === p);
+        if (!found) { document.getElementById('loginError').classList.remove('hidden'); return; }
+        document.getElementById('loginError').classList.add('hidden');
+        currentUser = found;
+        sessionStorage.setItem('markaz_logged_user', JSON.stringify(found));
+        localStorage.setItem(STORAGE_SAVED_LOGIN, JSON.stringify({ username: u, password: p }));
+        enterMainApp();
+    }
+
+    function enterMainApp() {
+        document.getElementById('versionBadgeLogin').classList.add('hidden');
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('customerView').classList.add('hidden');
+        document.getElementById('mainApp').classList.remove('hidden');
+        document.getElementById('currentUserLabel').innerText = (isAdmin() ? 'المدير: ' : 'الموظف: ') + currentUser.name;
+        document.getElementById('adminStaffTabBtn').classList.toggle('hidden', !isAdmin());
+        document.getElementById('devicesContainer').innerHTML = '';
+        addDeviceInputRow('devicesContainer');
+        renderCustomersList(); renderStaffList(); renderBalance(); applyVersionLabels();
+        syncFromCloud(false);
+    }
+
+    function logout() { sessionStorage.removeItem('markaz_logged_user'); location.href = location.pathname; }
+
+    function peekNextSerial(offset = 0) {
+        const base = parseInt(localStorage.getItem(STORAGE_SERIAL) || "1000", 10);
+        return "ME-" + (base + 1 + offset);
+    }
+    function generateUniqueSerial() {
+        let c = parseInt(localStorage.getItem(STORAGE_SERIAL) || "1000", 10) + 1;
+        localStorage.setItem(STORAGE_SERIAL, c.toString());
+        pushCounterToCloud('serial', c);
+        return "ME-" + c;
+    }
+    function generateCustomerToken() {
+        let c = parseInt(localStorage.getItem(STORAGE_CUST_TOKEN) || "500", 10) + 1;
+        localStorage.setItem(STORAGE_CUST_TOKEN, c.toString());
+        pushCounterToCloud('cust_token', c);
+        return "CUST-" + c;
     }
 
     function parseWarrantyToDays(text, explicitDays) {
@@ -674,7 +800,7 @@
     }
 
     function getWarrantyStatus(dev) {
-        if (!dev || !dev.warrantyActive) return { state: "none", label: "بدون ضمان", details: "لم يُفعل الضمان بعد" };
+        if (!dev.warrantyActive) return { state: "none", label: "بدون ضمان", details: "لم يُفعل الضمان بعد" };
         if (dev.warrantyStartTs) {
             const days = dev.warrantyDays || parseWarrantyToDays(dev.warrantyText, 0);
             const endTs = dev.warrantyStartTs + days * 86400000;
@@ -682,7 +808,7 @@
             const endStr = new Date(endTs).toLocaleDateString('ar-EG');
             if (now <= endTs) {
                 const rem = Math.ceil((endTs - now) / 86400000);
-                return { state: "active", label: `في الضمان (متبقي ${rem} يوم)`, details: `الضمان ساري حتى ${endStr} — النوع: ${dev.warrantyText || ''}` };
+                return { state: "active", label: `في الضمان (متبقي ${rem} يوم)`, details: `الضمان ساري حتى ${endStr} — النوع: ${dev.warrantyText}` };
             }
             return { state: "expired", label: `انتهى الضمان (${endStr})`, details: `انتهى الضمان بتاريخ ${endStr}` };
         }
@@ -696,630 +822,7 @@
         return `<span class="w-badge w-none">بدون ضمان</span>`;
     }
 
-    function normalizeCloudCustomer(c, key) {
-        if (!c) return null;
-        const copy = Object.assign({}, c);
-        copy.trackToken = copy.trackToken || key;
-        let devs = copy.devices;
-        if (!devs) devs = [];
-        else if (!Array.isArray(devs)) devs = Object.values(devs);
-        devs = devs.filter(d => d && typeof d === 'object').map(d => {
-            const dd = Object.assign({}, d);
-            if (!Array.isArray(dd.photos)) dd.photos = dd.photos ? Object.values(dd.photos) : [];
-            if (!Array.isArray(dd.timeline)) dd.timeline = dd.timeline ? Object.values(dd.timeline) : [];
-            return dd;
-        });
-        copy.devices = devs;
-        return copy;
-    }
-
-    function rowToCustomer(row) {
-        if (!row || !row.data) return null;
-        const c = normalizeCloudCustomer(row.data, row.track_token);
-        if (c) {
-            c.trackToken = c.trackToken || row.track_token;
-            c.updatedAt = Number(row.updated_at) || Number(c.updatedAt) || 0;
-        }
-        return c;
-    }
-
-    function findLocalCustomerByCode(code) {
-        const upper = String(code || '').trim().toUpperCase();
-        const rawNum = upper.replace(/^CUST-/, '');
-        for (const c of customers) {
-            if (!c) continue;
-            const tok = String(c.trackToken || '').toUpperCase();
-            if (tok === upper) return c;
-            if (tok === ('CUST-' + rawNum)) return c;
-            if (String(c.phone || '').trim() === String(code || '').trim()) return c;
-            if ((c.devices || []).some(d => String(d.serial || '').toUpperCase() === upper)) return c;
-        }
-        return null;
-    }
-
-    function mergeCloudCustomersIntoLocal(cloudRows) {
-        let changed = false;
-        (cloudRows || []).forEach(row => {
-            const cc = rowToCustomer(row);
-            if (!cc) return;
-            const token = String(cc.trackToken || row.track_token || '').toUpperCase();
-            const idx = customers.findIndex(c => String(c.trackToken || '').toUpperCase() === token);
-            if (idx === -1) {
-                customers.push(cc);
-                changed = true;
-                return;
-            }
-            const localCust = customers[idx];
-            const localTs = Number(localCust.updatedAt || 0);
-            const cloudTs = Number(cc.updatedAt || 0);
-            if (cloudTs > localTs) {
-                customers[idx] = cc;
-                changed = true;
-            } else if (cloudTs === localTs && cloudTs > 0 && JSON.stringify(localCust) !== JSON.stringify(cc)) {
-                customers[idx] = cc;
-                changed = true;
-            }
-        });
-        return changed;
-    }
-
-    function pushAllLocalToCloud() {
-        if (!supa) return Promise.resolve();
-        const rows = [];
-        customers.forEach(c => {
-            if (!c || !c.trackToken) return;
-            c.updatedAt = Date.now();
-            const clean = cloneJson(c);
-            if (clean) rows.push({ track_token: c.trackToken, data: clean, updated_at: c.updatedAt });
-        });
-        if (!rows.length) return Promise.resolve();
-        lastLocalSaveTs = Date.now();
-        saveDataToStorage();
-        return supa.from(SUPABASE_TABLE).upsert(rows, { onConflict: 'track_token' }).then(() => {}).catch(e => console.warn("pushAll:", e));
-    }
-
-    function pushLocalNewerAndMissing(cloudRows) {
-        if (!supa) return Promise.resolve();
-        const map = {};
-        (cloudRows || []).forEach(r => { map[r.track_token] = r; });
-        const rows = [];
-        customers.forEach(c => {
-            if (!c || !c.trackToken) return;
-            const r = map[c.trackToken];
-            const localTs = Number(c.updatedAt || 0);
-            if (!r || localTs > Number(r.updated_at || 0)) {
-                const clean = cloneJson(c);
-                if (clean) rows.push({ track_token: c.trackToken, data: clean, updated_at: localTs || Date.now() });
-            }
-        });
-        if (!rows.length) return Promise.resolve();
-        lastLocalSaveTs = Date.now();
-        saveDataToStorage();
-        return supa.from(SUPABASE_TABLE).upsert(rows, { onConflict: 'track_token' }).then(() => {}).catch(e => console.warn("pushNewer:", e));
-    }
-
-    function saveCustomerToCloud(cust) {
-        if (!cust || !cust.trackToken) return Promise.resolve(false);
-        cust.updatedAt = Date.now();
-        saveDataToStorage();
-        if (!supa) return Promise.resolve(false);
-        try {
-            const clean = cloneJson(cust);
-            if (!clean) return Promise.resolve(false);
-            lastLocalSaveTs = Date.now();
-            const row = { track_token: cust.trackToken, data: clean, updated_at: cust.updatedAt };
-            return supa.from(SUPABASE_TABLE).upsert(row, { onConflict: 'track_token' })
-                .then(res => {
-                    if (res.error) throw res.error;
-                    setCloudStatus(true);
-                    return true;
-                })
-                .catch(err => {
-                    console.warn("Cloud save failed:", err);
-                    setCloudStatus(false);
-                    return false;
-                });
-        } catch (e) {
-            console.warn(e);
-            return Promise.resolve(false);
-        }
-    }
-
-    function attachAdminCloudListener() {
-        if (!supa) return;
-        if (adminChannel) { supa.removeChannel(adminChannel); adminChannel = null; }
-        adminChannel = supa.channel('markaz-admin-v52')
-            .on('postgres_changes', { event: '*', schema: 'public', table: SUPABASE_TABLE }, payload => {
-                if (Date.now() - lastLocalSaveTs < 1500) return;
-                setCloudStatus(true);
-                if (payload.eventType === 'DELETE') {
-                    const key = payload.old && payload.old.track_token;
-                    if (key) {
-                        const before = customers.length;
-                        customers = customers.filter(c => String(c.trackToken || '').toUpperCase() !== String(key).toUpperCase());
-                        if (customers.length !== before) {
-                            saveDataToStorage();
-                            if (!document.getElementById('mainApp').classList.contains('hidden')) {
-                                renderCustomersList(); renderBalance();
-                                if (activeCustomerPhone) renderCustomerDetail(activeCustomerPhone);
-                            }
-                        }
-                    }
-                    return;
-                }
-                if (payload.new) {
-                    const changed = mergeCloudCustomersIntoLocal([payload.new]);
-                    if (changed) {
-                        updateCountersFromCustomers();
-                        saveDataToStorage();
-                        if (!document.getElementById('mainApp').classList.contains('hidden')) {
-                            renderCustomersList(); renderBalance();
-                            if (activeCustomerPhone) renderCustomerDetail(activeCustomerPhone);
-                        }
-                    }
-                }
-            })
-            .subscribe();
-    }
-
-    function syncInitialCustomersToCloudThenListen() {
-        renderCustomersList();
-        renderBalance();
-        if (!supa) {
-            setCloudStatus(false);
-            return;
-        }
-        if (adminChannel) { supa.removeChannel(adminChannel); adminChannel = null; }
-
-        supa.from(SUPABASE_TABLE).select('*').then(res => {
-            if (res.error) throw res.error;
-            const rows = res.data || [];
-            if (rows.length === 0) {
-                if (customers.length > 0) pushAllLocalToCloud();
-            } else {
-                mergeCloudCustomersIntoLocal(rows);
-                pushLocalNewerAndMissing(rows);
-                updateCountersFromCustomers();
-                saveDataToStorage();
-                renderCustomersList();
-                renderBalance();
-            }
-            setCloudStatus(true);
-            attachAdminCloudListener();
-        }).catch(err => {
-            console.warn("Initial supabase sync error:", err);
-            setCloudStatus(false);
-            renderCustomersList();
-            renderBalance();
-            attachAdminCloudListener();
-        });
-    }
-
-    function syncFromCloud(showAlert = false) {
-        if (!supa) {
-            if (showAlert) showToast("Supabase غير متصل", true);
-            return;
-        }
-        supa.from(SUPABASE_TABLE).select('*').then(res => {
-            if (res.error) throw res.error;
-            const rows = res.data || [];
-            if (rows.length) mergeCloudCustomersIntoLocal(rows);
-            return pushLocalNewerAndMissing(rows).then(() => {
-                updateCountersFromCustomers();
-                saveDataToStorage();
-                renderCustomersList();
-                renderBalance();
-                if (activeCustomerPhone) renderCustomerDetail(activeCustomerPhone);
-                setCloudStatus(true);
-                if (showAlert) showToast("تم تحديث البيانات من السحابة ✅");
-            });
-        }).catch(e => {
-            console.warn(e);
-            setCloudStatus(false);
-            if (showAlert) showToast("تعذر تحديث البيانات من السحابة", true);
-        });
-    }
-
-    function updateAdminEntryBtn() {
-        const btn = document.getElementById('adminEntryBtn');
-        if (!btn) return;
-        const sess = sessionStorage.getItem('markaz_logged_user');
-        if (sess) btn.innerHTML = '<i class="fa-solid fa-gauge-high"></i> لوحة تحكم المركز';
-        else btn.innerHTML = '<i class="fa-solid fa-lock"></i> تسجيل دخول المركز';
-    }
-
-    function handleAdminEntryClick() {
-        const sess = sessionStorage.getItem('markaz_logged_user');
-        if (sess) {
-            currentUser = JSON.parse(sess);
-            enterMainApp();
-        } else {
-            showLoginScreen();
-        }
-    }
-
-    function showLoginScreen() {
-        document.getElementById('customerPortal').classList.add('hidden');
-        document.getElementById('mainApp').classList.add('hidden');
-        document.getElementById('loginScreen').classList.remove('hidden');
-        document.getElementById('loginError').classList.add('hidden');
-    }
-
-    function showCustomerPortal(autoLoadSaved = true) {
-        document.getElementById('loginScreen').classList.add('hidden');
-        document.getElementById('mainApp').classList.add('hidden');
-        document.getElementById('customerPortal').classList.remove('hidden');
-        updateAdminEntryBtn();
-        if (autoLoadSaved) {
-            const saved = localStorage.getItem(SAVED_CODE_KEY);
-            if (saved) {
-                document.getElementById('codeInput').value = saved;
-                loadCustomerByCode(saved);
-            } else {
-                showCodeScreen();
-            }
-        } else {
-            showCodeScreen();
-        }
-    }
-
-    function showCodeScreen(errorMsg) {
-        if (portalChannel && supa) { supa.removeChannel(portalChannel); portalChannel = null; }
-        currentPublicCustomer = null;
-        document.getElementById('codeScreen').classList.remove('hidden');
-        document.getElementById('trackingArea').classList.add('hidden');
-        const errEl = document.getElementById('codeError');
-        if (errorMsg) {
-            errEl.innerText = errorMsg;
-            errEl.classList.remove('hidden');
-        } else {
-            errEl.classList.add('hidden');
-        }
-    }
-
-    function submitCode() {
-        const raw = document.getElementById('codeInput').value;
-        const code = normalizeCode(raw);
-        if (!code) { showCodeScreen("يرجى إدخال كود التتبع أولاً"); return; }
-        localStorage.setItem(SAVED_CODE_KEY, code);
-        loadCustomerByCode(code);
-    }
-
-    function clearSavedCode() {
-        localStorage.removeItem(SAVED_CODE_KEY);
-        if (portalChannel && supa) { supa.removeChannel(portalChannel); portalChannel = null; }
-        currentPublicCustomer = null;
-        document.getElementById('codeInput').value = '';
-        showCodeScreen();
-    }
-
-    function loadCustomerByCode(code) {
-        const token = normalizeCode(code);
-        if (!token) { showCodeScreen("يرجى إدخال كود صحيح"); return; }
-        if (portalChannel && supa) { supa.removeChannel(portalChannel); portalChannel = null; }
-
-        const local = findLocalCustomerByCode(token);
-
-        if (local) {
-            currentPublicCustomer = local;
-            document.getElementById('codeScreen').classList.add('hidden');
-            document.getElementById('trackingArea').classList.remove('hidden');
-            renderTracking();
-        } else {
-            document.getElementById('codeScreen').classList.add('hidden');
-            document.getElementById('trackingArea').classList.remove('hidden');
-            const content = document.getElementById('devicesContainer');
-            content.innerHTML = `<div style="text-align:center; padding:20px; color:var(--neon-blue);"><i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل بيانات الأجهزة...</div>`;
-        }
-
-        if (!supa) {
-            if (!local) showCodeScreen("Supabase غير متصل.");
-            return;
-        }
-
-        (async () => {
-            let foundCust = null, foundRowToken = null, failed = false;
-            try {
-                const res = await withTimeout(
-                    supa.from(SUPABASE_TABLE).select('*').eq('track_token', token).limit(1),
-                    8000
-                );
-                if (res.error) throw res.error;
-                if (res.data && res.data.length) {
-                    foundCust = rowToCustomer(res.data[0]);
-                    foundRowToken = res.data[0].track_token;
-                } else {
-                    const resAll = await withTimeout(supa.from(SUPABASE_TABLE).select('*'), 8000);
-                    if (resAll.error) throw resAll.error;
-                    (resAll.data || []).forEach(row => {
-                        if (foundCust) return;
-                        const c = rowToCustomer(row);
-                        if (!c) return;
-                        if (String(c.trackToken || '').toUpperCase() === token.toUpperCase() ||
-                            String(c.phone || '').trim() === code.trim() ||
-                            (c.devices || []).some(d => String(d.serial || '').toUpperCase() === token.toUpperCase())) {
-                            foundCust = c;
-                            foundRowToken = row.track_token;
-                        }
-                    });
-                }
-            } catch (e) {
-                console.warn("Supabase fetch error:", e);
-                failed = true;
-            }
-
-            if (foundCust) {
-                const canonical = foundCust.trackToken || foundRowToken;
-                localStorage.setItem(SAVED_CODE_KEY, canonical);
-
-                if (!currentPublicCustomer) {
-                    currentPublicCustomer = foundCust;
-                    document.getElementById('codeScreen').classList.add('hidden');
-                    document.getElementById('trackingArea').classList.remove('hidden');
-                    renderTracking();
-                } else {
-                    const lt = Number(currentPublicCustomer.updatedAt || 0);
-                    const ct = Number(foundCust.updatedAt || 0);
-                    if (ct >= lt) {
-                        currentPublicCustomer = foundCust;
-                        renderTracking();
-                    }
-                }
-
-                if (portalChannel) supa.removeChannel(portalChannel);
-                portalChannel = supa.channel('markaz-portal-' + foundRowToken)
-                    .on('postgres_changes', {
-                        event: '*', schema: 'public', table: SUPABASE_TABLE,
-                        filter: 'track_token=eq.' + foundRowToken
-                    }, payload => {
-                        if (!payload.new || !payload.new.data) return;
-                        const fresh = rowToCustomer(payload.new);
-                        if (!fresh) return;
-                        const curTs = Number((currentPublicCustomer && currentPublicCustomer.updatedAt) || 0);
-                        const newTs = Number(fresh.updatedAt || 0);
-                        if (!currentPublicCustomer || newTs >= curTs) {
-                            currentPublicCustomer = fresh;
-                            localStorage.setItem(SAVED_CODE_KEY, fresh.trackToken || foundRowToken);
-                            renderTracking();
-                        }
-                    })
-                    .subscribe();
-            } else if (!local) {
-                if (failed) showCodeScreen("تعذر الاتصال بالسحابة. حاول مرة أخرى.");
-                else showCodeScreen("كود التتبع غير صحيح أو لا توجد أجهزة مسجلة بهذا الكود");
-            }
-        })();
-    }
-
-    function renderTracking() {
-        const cust = currentPublicCustomer;
-        if (!cust) return;
-
-        document.getElementById('custNameLabel').innerText = "أهلاً: " + (cust.name || "عميلنا العزيز");
-        document.getElementById('custCodeLabel').innerText = cust.trackToken || "-";
-
-        const devices = (cust.devices || []).filter(d => d && d.status !== "تم الاستلام");
-
-        document.getElementById('custDevicesCount').innerText = devices.length
-            ? `عدد الأجهزة الحالية قيد المتابعة: ${devices.length}`
-            : `لا توجد أجهزة حالية قيد المتابعة`;
-
-        const container = document.getElementById('devicesContainer');
-        container.innerHTML = '';
-
-        if (devices.length === 0) {
-            container.innerHTML = `
-                <div class="empty-state">
-                    <i class="fa-solid fa-circle-check" style="font-size:40px; color:var(--success); margin-bottom:10px;"></i>
-                    <div style="font-size:16px; font-weight:700; color:var(--success);">تم استلام جميع أجهزتكم بنجاح</div>
-                    <div style="font-size:13px; color:var(--muted); margin-top:6px;">لا توجد أجهزة حالية قيد الصيانة حالياً. نسعد بخدمتكم دائماً.</div>
-                </div>`;
-            return;
-        }
-
-        devices.forEach(dev => {
-            const card = document.createElement('div');
-            card.className = 'device-card';
-            const wStatus = getWarrantyStatus(dev);
-
-            let approvalHtml = '';
-            if (dev.cost && Number(dev.cost) > 0) {
-                if (dev.customerApproved === null || dev.customerApproved === undefined) {
-                    approvalHtml = `
-                        <div class="approval-box">
-                            <div style="color:var(--gold); font-weight:800; margin-bottom:4px;">
-                                <i class="fa-solid fa-bell"></i> مطلوب موافقتك على تكلفة الصيانة:
-                            </div>
-                            <div style="font-size:13.5px;"><strong>العطل / القطعة:</strong> ${dev.costDescription || dev.fault || '-'}</div>
-                            <div style="font-size:16px; font-weight:900; margin:6px 0; color:#fff;">التكلفة: ${dev.cost} ج.م</div>
-                            <div class="approval-actions">
-                                <button class="btn btn-success btn-sm" style="flex:1;" onclick="customerApprove('${dev.serial}', true)">موافق على التكلفة</button>
-                                <button class="btn btn-danger btn-sm" style="flex:1;" onclick="customerApprove('${dev.serial}', false)">رفض التكلفة</button>
-                            </div>
-                        </div>`;
-                } else if (dev.customerApproved === true) {
-                    approvalHtml = `<div style="color:var(--success); font-weight:700; font-size:13px; margin-top:8px;"><i class="fa-solid fa-check-circle"></i> تمت موافقتك على التكلفة (${dev.cost} ج.م)</div>`;
-                } else {
-                    approvalHtml = `<div style="color:var(--danger); font-weight:700; font-size:13px; margin-top:8px;"><i class="fa-solid fa-xmark-circle"></i> تم تسجيل رفضك للتكلفة</div>`;
-                }
-            }
-
-            const photosHtml = (dev.photos && dev.photos.length)
-                ? `<div class="device-photos-row">` + dev.photos.map(p => `<div class="device-photo-item" onclick="openImageModal('${p}')"><img src="${p}"></div>`).join('') + `</div>`
-                : '';
-
-            const timelineHtml = (dev.timeline || []).slice().reverse().map(t =>
-                `<div class="timeline-item"><strong>${t.status}</strong> — ${t.time}</div>`
-            ).join('');
-
-            card.innerHTML = `
-                <div class="device-identity-bar">
-                    <span class="serial-badge">${dev.serial || '-'}</span>
-                    <span class="device-type-label">${dev.type || 'جهاز'}</span>
-                </div>
-                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px;">
-                    <span class="badge ${getStatusBadgeClass(dev.status)}">${dev.status || 'قيد الانتظار'}</span>
-                    ${getWarrantyBadgeHtml(dev)}
-                </div>
-                <div class="meta-grid">
-                    <span><strong>العطل:</strong> ${dev.fault || '-'}</span>
-                    <span><strong>حالة الاستلام:</strong> ${dev.conditionAtIntake || '-'}</span>
-                    <span><strong>تاريخ الدخول:</strong> ${dev.entryDate || '-'}</span>
-                    ${dev.repairDate ? `<span><strong>تاريخ الإصلاح:</strong> ${dev.repairDate}</span>` : ''}
-                </div>
-                ${photosHtml}
-                ${approvalHtml}
-                ${dev.warrantyActive ? `
-                    <div style="margin-top:8px; padding:8px; background:${wStatus.state === 'active' ? 'rgba(34,197,94,0.14)' : 'rgba(239,68,68,0.14)'}; border:1px solid ${wStatus.state === 'active' ? 'var(--success)' : 'var(--danger)'}; border-radius:8px; text-align:center;">
-                        <i class="fa-solid fa-shield-halved" style="color:${wStatus.state === 'active' ? 'var(--success)' : 'var(--danger)'};"></i>
-                        <strong style="color:${wStatus.state === 'active' ? 'var(--success)' : 'var(--danger)'};"> ${wStatus.label}</strong>
-                        <div style="font-size:11.5px;">${wStatus.details}</div>
-                    </div>` : ''}
-                ${timelineHtml ? `<div style="margin-top:10px;"><div style="font-size:11.5px; color:var(--neon-blue); margin-bottom:4px;">مراحل الصيانة:</div>${timelineHtml}</div>` : ''}
-            `;
-            container.appendChild(card);
-        });
-    }
-
-    async function customerApprove(serial, isApproved) {
-        if (!currentPublicCustomer) return;
-        const token = currentPublicCustomer.trackToken;
-        if (!token) return;
-
-        const nowTs = Date.now();
-        const nowStr = new Date(nowTs).toLocaleString('ar-EG');
-        const dev = (currentPublicCustomer.devices || []).find(x => x.serial === serial);
-        if (!dev) return;
-
-        const costVal = dev.cost || 0;
-        const desc = dev.costDescription || '';
-
-        dev.customerApproved = isApproved;
-        dev.approvalTime = nowStr;
-        dev.status = isApproved ? "قيد الإصلاح" : "واقف على قطع غيار";
-        if (!Array.isArray(dev.timeline)) dev.timeline = [];
-        dev.timeline.push({
-            status: isApproved ? `موافقة العميل على التكلفة (${costVal} ج.م)` : `رفض العميل للتكلفة (${costVal} ج.م)`,
-            time: nowStr,
-            by: "العميل"
-        });
-        currentPublicCustomer.updatedAt = nowTs;
-
-        const localC = customers.find(c => c.trackToken === token);
-        if (localC) {
-            const ld = (localC.devices || []).find(x => x.serial === serial);
-            if (ld) {
-                ld.customerApproved = isApproved;
-                ld.approvalTime = nowStr;
-                ld.status = dev.status;
-                ld.timeline = dev.timeline;
-            }
-            localC.updatedAt = nowTs;
-            saveDataToStorage();
-        }
-
-        if (supa) {
-            try {
-                lastLocalSaveTs = Date.now();
-                const clean = cloneJson(currentPublicCustomer);
-                if (clean) {
-                    const row = { track_token: token, data: clean, updated_at: nowTs };
-                    const res = await supa.from(SUPABASE_TABLE).upsert(row, { onConflict: 'track_token' });
-                    if (res.error) throw res.error;
-                    setCloudStatus(true);
-                }
-            } catch (e) {
-                console.warn("Update error:", e);
-                showToast("تعذر حفظ الموافقة في السحابة", true);
-            }
-        }
-
-        const adminMsg = buildAdminApprovalNotice(currentPublicCustomer.name, serial, dev.type, desc, costVal, isApproved);
-        window.open(`https://wa.me/${formatWhatsAppPhone(ADMIN_PHONE)}?text=${encodeURIComponent(adminMsg)}`, '_blank');
-
-        renderTracking();
-        showToast(isApproved ? "تم تسجيل موافقتك على التكلفة ✅" : "تم تسجيل رفضك للتكلفة");
-    }
-
-    function togglePassVisibility() {
-        const i = document.getElementById('loginPass');
-        i.type = i.type === 'password' ? 'text' : 'password';
-    }
-
-    function isAdmin() { return currentUser && currentUser.role === 'admin'; }
-
-    function attemptLogin() {
-        const u = document.getElementById('loginUser').value.trim();
-        const p = document.getElementById('loginPass').value.trim();
-        const found = users.find(x => x.username === u && x.password === p);
-        if (!found) {
-            document.getElementById('loginError').classList.remove('hidden');
-            return;
-        }
-        document.getElementById('loginError').classList.add('hidden');
-        currentUser = found;
-        sessionStorage.setItem('markaz_logged_user', JSON.stringify(found));
-        localStorage.setItem(STORAGE_SAVED_LOGIN, JSON.stringify({ username: u, password: p }));
-        enterMainApp();
-        showToast("تم تسجيل الدخول بنجاح ✅");
-    }
-
-    function enterMainApp() {
-        document.getElementById('customerPortal').classList.add('hidden');
-        document.getElementById('loginScreen').classList.add('hidden');
-        document.getElementById('mainApp').classList.remove('hidden');
-
-        document.getElementById('currentUserLabel').innerText = (isAdmin() ? 'المدير: ' : 'الموظف: ') + currentUser.name;
-        document.getElementById('adminStaffTabBtn').classList.toggle('hidden', !isAdmin());
-
-        document.getElementById('devicesContainer').innerHTML = '';
-        addDeviceInputRow('devicesContainer');
-        renderStaffList();
-        syncInitialCustomersToCloudThenListen();
-    }
-
-    function logout() {
-        sessionStorage.removeItem('markaz_logged_user');
-        if (adminChannel && supa) { supa.removeChannel(adminChannel); adminChannel = null; }
-        showCustomerPortal(true);
-    }
-
-    function updateCountersFromCustomers() {
-        let maxCust = parseInt(localStorage.getItem(STORAGE_CUST_TOKEN) || "500", 10);
-        let maxSer = parseInt(localStorage.getItem(STORAGE_SERIAL) || "1000", 10);
-        customers.forEach(c => {
-            const m = String(c.trackToken || '').match(/CUST-(\d+)/i);
-            if (m) maxCust = Math.max(maxCust, parseInt(m[1], 10));
-            (c.devices || []).forEach(d => {
-                const dm = String(d.serial || '').match(/ME-(\d+)/i);
-                if (dm) maxSer = Math.max(maxSer, parseInt(dm[1], 10));
-            });
-        });
-        localStorage.setItem(STORAGE_CUST_TOKEN, String(maxCust));
-        localStorage.setItem(STORAGE_SERIAL, String(maxSer));
-    }
-
-    function buildShortLink(cust) {
-        const base = SITE_URL.split('?')[0];
-        return `${base}?c=${encodeURIComponent(cust.trackToken)}`;
-    }
-
-    function peekNextSerial(offset = 0) {
-        const base = parseInt(localStorage.getItem(STORAGE_SERIAL) || "1000", 10);
-        return "ME-" + (base + 1 + offset);
-    }
-    function generateUniqueSerial() {
-        let c = parseInt(localStorage.getItem(STORAGE_SERIAL) || "1000", 10) + 1;
-        localStorage.setItem(STORAGE_SERIAL, c.toString());
-        return "ME-" + c;
-    }
-    function generateCustomerToken() {
-        let c = parseInt(localStorage.getItem(STORAGE_CUST_TOKEN) || "500", 10) + 1;
-        localStorage.setItem(STORAGE_CUST_TOKEN, c.toString());
-        return "CUST-" + c;
-    }
-
-    function compressImage(file, maxWidth = 360, quality = 0.5) {
+    function compressImage(file, maxWidth = 380, quality = 0.55) {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
             reader.onload = e => {
@@ -1327,13 +830,11 @@
                 img.onload = () => {
                     const scale = Math.min(1, maxWidth / img.width);
                     const canvas = document.createElement('canvas');
-                    canvas.width = img.width * scale;
-                    canvas.height = img.height * scale;
+                    canvas.width = img.width * scale; canvas.height = img.height * scale;
                     canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
                     resolve(canvas.toDataURL('image/jpeg', quality));
                 };
-                img.onerror = reject;
-                img.src = e.target.result;
+                img.onerror = reject; img.src = e.target.result;
             };
             reader.readAsDataURL(file);
         });
@@ -1341,7 +842,6 @@
 
     function addDeviceInputRow(containerId = 'devicesContainer') {
         const container = document.getElementById(containerId);
-        if (!container) return;
         const nextSerial = peekNextSerial(container.querySelectorAll('.device-input-row').length);
         const row = document.createElement('div');
         row.className = 'device-input-card device-input-row';
@@ -1369,7 +869,7 @@
                     <button type="button" class="btn-photo-plus" onclick="this.nextElementSibling.click()">+</button>
                     <input type="file" accept="image/*" multiple style="display:none;" onchange="handleDevicePhotos(this)">
                     <div class="photo-preview-list"></div>
-                    <span style="font-size:11.5px; color:#64748b; margin-right:auto;">اضغط + لتصوير الجهاز</span>
+                    <span style="font-size:11.5px; color:#64748b; margin-right:auto;">اضغط + لتصوير الجهاز (وش / ظهر)</span>
                 </div>
             </div>
             <div style="text-align:left; margin-top:10px;"><button type="button" class="btn btn-danger btn-sm" onclick="removeDeviceRow(this)"><i class="fa-solid fa-trash"></i> حذف هذا الجهاز</button></div>
@@ -1396,7 +896,7 @@
         const card = input.closest('.device-input-row');
         let photos = JSON.parse(card.dataset.photos || "[]");
         for (const f of Array.from(input.files || [])) {
-            try { photos.push(await compressImage(f, 360, 0.5)); } catch (e) {}
+            try { photos.push(await compressImage(f, 380, 0.55)); } catch (e) {}
         }
         card.dataset.photos = JSON.stringify(photos);
         input.value = '';
@@ -1423,6 +923,11 @@
         renderInputPhotoPreviews(card);
     }
 
+    function openImageModal(src) {
+        document.getElementById('imgModalSrc').src = src;
+        document.getElementById('imgModal').classList.remove('hidden');
+    }
+
     function buildDeviceObjectFromRow(row, nowStr) {
         const notes = row.querySelector('.dev-notes').value.trim() || "سليم ظاهرياً";
         const baseType = row.querySelector('.dev-type').value.trim();
@@ -1445,17 +950,15 @@
         };
     }
 
-    function saveNewCustomerWithDevices() {
+    async function saveNewCustomerWithDevices() {
         const name = document.getElementById('custName').value.trim();
         const phone = document.getElementById('custPhone').value.trim();
-        if (!name || !phone) { showToast("يرجى إدخال اسم العميل ورقم الواتساب أولاً!", true); return; }
+        if (!name || !phone) return alert("يرجى إدخال اسم العميل ورقم الواتساب أولاً!");
         const rows = document.querySelectorAll('#devicesContainer .device-input-row');
-        if (!rows.length) { showToast("يرجى إضافة جهاز واحد على الأقل!", true); return; }
+        if (!rows.length) return alert("يرجى إضافة جهاز واحد على الأقل!");
         for (let i = 0; i < rows.length; i++) {
-            if (!rows[i].querySelector('.dev-type').value.trim() || !rows[i].querySelector('.dev-fault').value.trim()) {
-                showToast(`يرجى استكمال نوع وعطل الجهاز رقم ${i + 1}!`, true);
-                return;
-            }
+            if (!rows[i].querySelector('.dev-type').value.trim() || !rows[i].querySelector('.dev-fault').value.trim())
+                return alert(`يرجى استكمال نوع وعطل الجهاز رقم ${i + 1}!`);
         }
         let customer = customers.find(c => c.phone === phone);
         if (!customer) {
@@ -1466,18 +969,14 @@
         const nowStr = new Date().toLocaleString('ar-EG');
         const addedDevs = [];
         rows.forEach(row => { const d = buildDeviceObjectFromRow(row, nowStr); customer.devices.push(d); addedDevs.push(d); });
-        customer.updatedAt = Date.now();
         saveDataToStorage();
-        saveCustomerToCloud(customer);
+        await saveCustomerToCloud(customer);
 
         document.getElementById('custName').value = '';
         document.getElementById('custPhone').value = '';
         document.getElementById('devicesContainer').innerHTML = '';
         addDeviceInputRow('devicesContainer');
-        renderCustomersList();
-        renderBalance();
-
-        showToast(`تم حفظ العميل والأجهزة بنجاح ✅ (كود التتبع: ${customer.trackToken})`);
+        renderCustomersList(); renderBalance();
 
         const trackUrl = buildShortLink(customer);
         const msg = buildReceiveMessage(customer, addedDevs, trackUrl);
@@ -1494,30 +993,24 @@
     }
     function closeAddDevicesModal() { document.getElementById('addDevicesModal').classList.add('hidden'); }
 
-    function saveAdditionalDevicesToCustomer() {
+    async function saveAdditionalDevicesToCustomer() {
         const phone = document.getElementById('addDevCustPhone').value;
         const cust = findCustomer(phone); if (!cust) return;
         const rows = document.querySelectorAll('#modalDevicesContainer .device-input-row');
-        if (!rows.length) { showToast("أضف جهازاً واحداً على الأقل!", true); return; }
+        if (!rows.length) return alert("أضف جهازاً واحداً على الأقل!");
         for (let i = 0; i < rows.length; i++) {
-            if (!rows[i].querySelector('.dev-type').value.trim() || !rows[i].querySelector('.dev-fault').value.trim()) {
-                showToast(`استكمل بيانات الجهاز رقم ${i + 1}!`, true);
-                return;
-            }
+            if (!rows[i].querySelector('.dev-type').value.trim() || !rows[i].querySelector('.dev-fault').value.trim())
+                return alert(`استكمل بيانات الجهاز رقم ${i + 1}!`);
         }
         const nowStr = new Date().toLocaleString('ar-EG');
         const addedDevs = [];
         rows.forEach(row => { const d = buildDeviceObjectFromRow(row, nowStr); cust.devices.push(d); addedDevs.push(d); });
-        cust.updatedAt = Date.now();
         saveDataToStorage();
-        saveCustomerToCloud(cust);
+        await saveCustomerToCloud(cust);
         closeAddDevicesModal();
         activeCustomerPhone = cust.phone;
-        renderCustomersList();
-        renderBalance();
-        if (activeCustomerPhone) renderCustomerDetail(activeCustomerPhone);
+        renderCustomersList(); renderBalance();
 
-        showToast(`تمت إضافة ${addedDevs.length} جهاز بنجاح ✅`);
         const trackUrl = buildShortLink(cust);
         const msg = buildReceiveMessage(cust, addedDevs, trackUrl);
         window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
@@ -1528,10 +1021,14 @@
         catch (e) { console.warn("Local storage full"); }
     }
 
-    function findCustomer(phone) { return customers.find(c => c.phone === phone); }
-    function findDevice(phone, serial) {
-        const c = findCustomer(phone);
-        return c ? (c.devices || []).find(d => d.serial === serial) : null;
+    function getStatusBadgeClass(status) {
+        if (status.includes("انتظار")) return "b-wait";
+        if (status.includes("قيد الإصلاح")) return "b-repair";
+        if (status.includes("قطع غيار")) return "b-parts";
+        if (status.includes("تكلفة")) return "b-cost";
+        if (status.includes("تم الإصلاح")) return "b-done";
+        if (status.includes("تم الاستلام")) return "b-delivered";
+        return "b-wait";
     }
 
     function renderCustomersList() {
@@ -1545,17 +1042,17 @@
         }
         listView.classList.remove('hidden'); detailView.classList.add('hidden');
         listView.innerHTML = '';
-        const matched = customers.filter(cust => !query || String(cust.name).toLowerCase().includes(query) || String(cust.phone).includes(query) || String(cust.trackToken || '').toLowerCase().includes(query) || (cust.devices || []).some(d => String(d.serial).toLowerCase().includes(query) || String(d.type).toLowerCase().includes(query) || String(d.fault).toLowerCase().includes(query)));
+        const matched = customers.filter(cust => !query || cust.name.toLowerCase().includes(query) || cust.phone.includes(query) || (cust.trackToken || "").toLowerCase().includes(query) || cust.devices.some(d => d.serial.toLowerCase().includes(query) || d.type.toLowerCase().includes(query) || d.fault.toLowerCase().includes(query)));
         if (!matched.length) { listView.innerHTML = `<div class="card" style="text-align:center; color:#64748b;">لا يوجد عملاء مطابقون للبحث.</div>`; return; }
         matched.forEach(cust => {
-            const activeCount = (cust.devices || []).filter(d => d.status !== "تم الاستلام").length;
+            const activeCount = cust.devices.filter(d => d.status !== "تم الاستلام").length;
             const row = document.createElement('div');
             row.className = 'customer-list-row';
             row.innerHTML = `
                 <div class="customer-info-main" onclick="openCustomerDetail('${cust.phone}')">
                     <div class="customer-name-lg"><i class="fa-solid fa-user"></i> ${cust.name}</div>
                     <div class="customer-phone-lg"><i class="fa-brands fa-whatsapp"></i> ${cust.phone}</div>
-                    <div class="customer-meta-small">أول دخول: ${cust.createdAt} | النشطة: ${activeCount} من ${(cust.devices || []).length} | سجله: ${cust.createdBy}</div>
+                    <div class="customer-meta-small">أول دخول: ${cust.createdAt} | النشطة: ${activeCount} من ${cust.devices.length} | سجله: ${cust.createdBy}</div>
                 </div>
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                     <span class="serial-badge">${cust.trackToken}</span>
@@ -1585,7 +1082,7 @@
                     <div><strong style="color:var(--neon-blue);">رقم الواتساب:</strong> <span style="color:var(--gold);direction:ltr;display:inline-block;">${cust.phone}</span></div>
                     <div><strong style="color:var(--neon-blue);">كود التتبع:</strong> <span class="serial-badge">${cust.trackToken}</span></div>
                     <div><strong style="color:var(--neon-blue);">أول دخول بالمركز:</strong> ${cust.createdAt}</div>
-                    <div><strong style="color:var(--neon-blue);">عدد الأجهزة:</strong> ${(cust.devices||[]).length}</div>
+                    <div><strong style="color:var(--neon-blue);">عدد الأجهزة:</strong> ${cust.devices.length}</div>
                     <div><strong style="color:var(--neon-blue);">سجله الموظف:</strong> ${cust.createdBy}</div>
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
@@ -1595,17 +1092,14 @@
                     ${isAdmin() ? `<button class="btn btn-primary btn-sm" onclick="openEditCustomerModal('${cust.phone}')"><i class="fa-solid fa-user-pen"></i> تعديل بيانات العميل</button>
                     <button class="btn btn-danger btn-sm" onclick="deleteCustomerCompletely('${cust.phone}')"><i class="fa-solid fa-trash"></i> حذف العميل بالكامل</button>` : ''}
                 </div>
-                <div class="card-title" style="font-size:14.5px;"><span>الأجهزة المسجلة لهذا العميل (${(cust.devices||[]).length})</span></div>
+                <div class="card-title" style="font-size:14.5px;"><span>الأجهزة المسجلة لهذا العميل (${cust.devices.length})</span></div>
                 <div class="devices-list" id="detailDevicesList"></div>
             </div>`;
         const devList = document.getElementById('detailDevicesList');
-        (cust.devices || []).forEach(dev => devList.appendChild(createDeviceElement(cust, dev)));
+        cust.devices.forEach(dev => devList.appendChild(createDeviceElement(cust, dev)));
     }
 
-    function toggleDeviceDetails(serial) {
-        expandedDevices[serial] = !expandedDevices[serial];
-        if (activeCustomerPhone) renderCustomerDetail(activeCustomerPhone);
-    }
+    function toggleDeviceDetails(serial) { expandedDevices[serial] = !expandedDevices[serial]; if (activeCustomerPhone) renderCustomerDetail(activeCustomerPhone); }
 
     function createDeviceElement(cust, dev) {
         const el = document.createElement('div');
@@ -1669,37 +1163,32 @@
     }
     function closeEditCustomerModal() { document.getElementById('editCustomerModal').classList.add('hidden'); }
 
-    function saveCustomerEdit() {
+    async function saveCustomerEdit() {
         if (!isAdmin()) return alert("للمدير فقط!");
         const oldPhone = document.getElementById('editCustOriginalPhone').value;
         const newName = document.getElementById('editCustName').value.trim();
         const newPhone = document.getElementById('editCustPhone').value.trim();
-        if (!newName || !newPhone) { showToast("أدخل الاسم والهاتف!", true); return; }
+        if (!newName || !newPhone) return alert("أدخل الاسم والهاتف!");
         const cust = findCustomer(oldPhone); if (!cust) return;
-        if (newPhone !== oldPhone && customers.some(c => c.phone === newPhone)) { showToast("الرقم مسجل لعميل آخر!", true); return; }
+        if (newPhone !== oldPhone && customers.some(c => c.phone === newPhone)) return alert("الرقم مسجل لعميل آخر!");
         cust.name = newName; cust.phone = newPhone;
-        cust.updatedAt = Date.now();
         saveDataToStorage();
-        saveCustomerToCloud(cust);
+        await saveCustomerToCloud(cust);
         closeEditCustomerModal(); activeCustomerPhone = newPhone;
-        renderCustomersList(); renderBalance();
-        showToast("تم التعديل بنجاح ✅");
+        renderCustomersList(); renderBalance(); alert("تم التعديل بنجاح!");
     }
 
-    function deleteDeviceFromCustomer(phone, serial) {
+    async function deleteDeviceFromCustomer(phone, serial) {
         if (!isAdmin()) return alert("للمدير فقط!");
         const cust = findCustomer(phone); if (!cust) return;
         if (!confirm(`هل أنت متأكد من حذف الجهاز (${serial}) نهائياً؟`)) return;
-        cust.devices = (cust.devices || []).filter(d => d.serial !== serial);
-        cust.updatedAt = Date.now();
+        cust.devices = cust.devices.filter(d => d.serial !== serial);
         saveDataToStorage();
-        saveCustomerToCloud(cust);
-        renderCustomersList(); renderBalance();
-        if (activeCustomerPhone) renderCustomerDetail(activeCustomerPhone);
-        showToast("تم حذف الجهاز ✅");
+        await saveCustomerToCloud(cust);
+        renderCustomersList(); renderBalance(); alert("تم حذف الجهاز!");
     }
 
-    function deleteCustomerCompletely(phone) {
+    async function deleteCustomerCompletely(phone) {
         if (!isAdmin()) return alert("للمدير فقط!");
         const cust = findCustomer(phone); if (!cust) return;
         if (!confirm(`هل أنت متأكد من حذف العميل (${cust.name}) وجميع أجهزته نهائياً؟`)) return;
@@ -1707,12 +1196,17 @@
         customers = customers.filter(c => c.phone !== phone);
         if (activeCustomerPhone === phone) activeCustomerPhone = null;
         saveDataToStorage();
-        if (supa && token) {
-            supa.from(SUPABASE_TABLE).delete().eq('track_token', token).then(() => {}).catch(e => console.warn(e));
+        if (sb && token) {
+            try {
+                const { error } = await sb.from('customers').delete().eq('track_token', token);
+                if (error) throw error;
+            } catch (e) { console.warn("Cloud delete failed:", e.message || e); }
         }
-        renderCustomersList(); renderBalance();
-        showToast("تم حذف العميل ✅");
+        renderCustomersList(); renderBalance(); alert("تم حذف العميل!");
     }
+
+    function findCustomer(phone) { return customers.find(c => c.phone === phone); }
+    function findDevice(phone, serial) { const c = findCustomer(phone); return c ? c.devices.find(d => d.serial === serial) : null; }
 
     function openCostModal(phone, serial) {
         if (!isAdmin()) return alert("للمدير فقط");
@@ -1725,22 +1219,19 @@
     }
     function closeCostModal() { document.getElementById('costModal').classList.add('hidden'); }
 
-    function confirmCostAndSendApproval() {
+    async function confirmCostAndSendApproval() {
         if (!isAdmin()) return alert("للمدير فقط");
         const phone = document.getElementById('modalPhone').value, serial = document.getElementById('modalSerial').value;
         const desc = document.getElementById('modalCostDesc').value.trim(), amount = parseFloat(document.getElementById('modalCostAmount').value);
-        if (!desc || isNaN(amount) || amount <= 0) { showToast("أدخل تفاصيل العطل والتكلفة!", true); return; }
+        if (!desc || isNaN(amount) || amount <= 0) return alert("أدخل تفاصيل العطل والتكلفة!");
         const dev = findDevice(phone, serial), cust = findCustomer(phone);
         if (!dev || !cust) return;
         dev.costDescription = desc; dev.cost = amount; dev.customerApproved = null; dev.approvalTime = null;
         dev.status = "واقف على تكلفة وموافقة";
-        dev.timeline = dev.timeline || [];
         dev.timeline.push({ status: `تحديد تكلفة: ${amount} ج.م (${desc})`, time: new Date().toLocaleString('ar-EG'), by: currentUser.name });
-        cust.updatedAt = Date.now();
         saveDataToStorage();
-        saveCustomerToCloud(cust);
+        await saveCustomerToCloud(cust);
         closeCostModal(); renderCustomersList(); renderBalance();
-        if (activeCustomerPhone) renderCustomerDetail(activeCustomerPhone);
         sendCostWhatsApp(phone, serial);
     }
 
@@ -1767,13 +1258,13 @@
     }
     function closeRepairModal() { document.getElementById('repairModal').classList.add('hidden'); renderCustomersList(); }
 
-    function confirmRepairAndSendWhatsApp() {
+    async function confirmRepairAndSendWhatsApp() {
         if (!isAdmin()) return alert("للمدير فقط");
         const phone = document.getElementById('repairPhone').value, serial = document.getElementById('repairSerial').value;
         const warrantyText = document.getElementById('repairWarrantyText').value.trim();
         const explicitDays = parseInt(document.getElementById('repairWarrantyDays').value, 10) || 0;
         const repairNotes = document.getElementById('repairNotes').value.trim();
-        if (!warrantyText) { showToast("اكتب تفاصيل الضمان!", true); return; }
+        if (!warrantyText) return alert("اكتب تفاصيل الضمان!");
         const dev = findDevice(phone, serial), cust = findCustomer(phone);
         if (!dev || !cust) return;
         const nowTs = Date.now(), nowStr = new Date(nowTs).toLocaleString('ar-EG');
@@ -1784,83 +1275,47 @@
         dev.warrantyActive = true; dev.warrantyText = warrantyText; dev.warrantyDays = warrantyDays;
         dev.warrantyStartTs = nowTs; dev.warrantyDate = new Date(nowTs).toLocaleDateString('ar-EG'); dev.warrantyEndDate = endDateStr;
         dev.repairNotes = repairNotes;
-        dev.timeline = dev.timeline || [];
         dev.timeline.push({ status: `تم الإصلاح - الضمان: ${warrantyText} (حتى ${endDateStr})`, time: nowStr, by: currentUser.name });
-        cust.updatedAt = Date.now();
         saveDataToStorage();
-        saveCustomerToCloud(cust);
+        await saveCustomerToCloud(cust);
         closeRepairModal(); renderCustomersList(); renderBalance();
-        if (activeCustomerPhone) renderCustomerDetail(activeCustomerPhone);
 
         const trackUrl = buildShortLink(cust);
         const msg = buildRepairDoneMessage(cust, dev, warrantyText, endDateStr, repairNotes, trackUrl);
         window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
-    function updateDeviceStatusDirect(phone, serial, newStatus) {
+    async function updateDeviceStatusDirect(phone, serial, newStatus) {
         if (!isAdmin()) { alert("للمدير فقط"); renderCustomersList(); return; }
         const dev = findDevice(phone, serial), cust = findCustomer(phone);
         if (!dev || !cust) return;
         const nowStr = new Date().toLocaleString('ar-EG');
         dev.status = newStatus;
-        dev.timeline = dev.timeline || [];
         dev.timeline.push({ status: newStatus, time: nowStr, by: currentUser.name });
-        cust.updatedAt = Date.now();
 
         if (newStatus === "قيد الإصلاح") {
             dev.isPaid = false;
-            saveDataToStorage(); saveCustomerToCloud(cust); renderCustomersList(); renderBalance();
-            if (activeCustomerPhone) renderCustomerDetail(activeCustomerPhone);
-            showToast("تم تحديث الحالة إلى قيد الإصلاح ✅");
-            return;
+            saveDataToStorage(); await saveCustomerToCloud(cust); renderCustomersList(); renderBalance();
+            return; // لا يتم إرسال رسالة عند قيد الإصلاح
         }
 
         if (newStatus === "تم الاستلام") {
             dev.exitDate = nowStr; dev.isPaid = true;
-            saveDataToStorage(); saveCustomerToCloud(cust); renderCustomersList(); renderBalance();
-            if (activeCustomerPhone) renderCustomerDetail(activeCustomerPhone);
+            saveDataToStorage(); await saveCustomerToCloud(cust); renderCustomersList(); renderBalance();
             const trackUrl = buildShortLink(cust);
             const msg = buildDeliveredMessage(cust, dev, nowStr, trackUrl);
             window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
-            showToast("تم تسجيل الاستلام ✅");
             return;
         }
 
-        saveDataToStorage(); saveCustomerToCloud(cust); renderCustomersList(); renderBalance();
-        if (activeCustomerPhone) renderCustomerDetail(activeCustomerPhone);
-        showToast(`تم تغيير حالة الجهاز إلى: ${newStatus}`);
+        saveDataToStorage(); await saveCustomerToCloud(cust); renderCustomersList(); renderBalance();
     }
 
-    function buildReceiveMessage(cust, devices, trackUrl) {
-        let devsBlock = "";
-        devices.forEach((d, idx) => {
-            devsBlock += `\n📦 الجهاز رقم (${idx + 1}):\n🔹 رقم طلب الصيانة: ${d.serial}\n🔹 نوع الجهاز: ${d.type}\n🔹 الرقم التسلسلي: ${d.serial}\n🔹 العطل المسجل: ${d.fault}\n🔹 حالة الجهاز عند الاستلام: ${d.conditionAtIntake || "سليم"}\n`;
-        });
-        return `🛠️ مركز المهندس للصيانة 🛠️\n\nالسلام عليكم ورحمة الله وبركاته 🌹\n\nعميلنا العزيز أ/ ${cust.name}، أهلاً وسهلاً بحضرتك\n\nيسعدنا إبلاغكم بأنه تم استلام أجهزتكم بنجاح، وتسجيل جميع بياناتها لدينا\n${devsBlock}\n🔍 سيتم إبلاغكم بنتيجة الفحص والتفاصيل الخاصة بالصيانة والتكلفة، قبل البدء في أي أعمال إصلاح.\n\n🔗 رابط متابعة جميع الأجهزة:\n${trackUrl}\n\n📘 صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n\nنشكركم على ثقتكم الغالية، ونسعد دائماً بخدمتكم ❤️\n\nمركز المهندس للصيانة\nجودة .. خبرة .. ثقة 🌹`;
-    }
-
-    function buildCostMessage(cust, dev, trackUrl) {
-        return `🛠️ مركز المهندس للصيانة 🛠️\n\nعميلنا العزيز 🌹\n\nيسعدنا إبلاغكم بأنه بعد الانتهاء من الفحص الفني لجهازكم، تم تحديد العطل والأعمال المطلوبة لإتمام عملية الإصلاح.\n\n🔧 تفاصيل الفحص والصيانة:\n\n📦 رقم طلب الصيانة: ${dev.serial}\n📱 نوع الجهاز: ${dev.type}\n⚙️ العطل المكتشف: ${dev.fault}\n🛠️ الأعمال المطلوبة: ${dev.costDescription}\n\n💰 تكلفة الصيانة: ${dev.cost} جنيه\n\n📌 نرجو من حضرتكم مراجعة تفاصيل التكلفة وإفادتنا بالموافقة على تنفيذ أعمال الصيانة.\n\nلن يتم البدء في الإصلاح إلا بعد موافقتكم.\n\n🔗 لمتابعة حالة الجهاز والموافقة أو الرفض:\n${trackUrl}\n\n📘 صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n\nنحرص دائماً على الشفافية والوضوح في جميع مراحل الصيانة، ونسعد بثقتكم بنا ❤️\n\nمركز المهندس للصيانة\nجودة .. خبرة .. ثقة 🌹`;
-    }
-
-    function buildRepairDoneMessage(cust, dev, warrantyText, endDateStr, repairNotes, trackUrl) {
-        return `🛠️ مركز المهندس للصيانة 🛠️\n\nعميلنا العزيز 🌹\n\nيسعدنا إبلاغكم بأنه تم الانتهاء من أعمال الصيانة الخاصة بجهازكم بنجاح، وإتمام الاختبارات الفنية اللازمة للتأكد من كفاءة الجهاز بعد الإصلاح.\n\n📦 بيانات الجهاز:\n\n🔹 رقم طلب الصيانة: ${dev.serial}\n🔹 نوع الجهاز: ${dev.type}\n🔹 العطل السابق: ${dev.fault}\n🔹 أعمال الإصلاح: ${dev.costDescription || dev.fault}${repairNotes ? ' - ' + repairNotes : ''}\n🛡️ الضمان: ${warrantyText} (حتى ${endDateStr})\n\n✅ تم الانتهاء من أعمال الصيانة.\n✅ تم إجراء الاختبارات الفنية.\n✅ الجهاز جاهز للتسليم.\n\n📌 يمكنكم الآن التواصل معنا لتنسيق موعد استلام الجهاز.\n\n🔗 رابط متابعة الجهاز:\n${trackUrl}\n\n📘 صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n\nنتمنى أن تنال خدمتنا رضاكم، ونشكركم على ثقتكم الغالية ❤️\n\nمركز المهندس للصيانة\nثقتكم مسؤوليتنا ورضاكم هدفنا 🌹`;
-    }
-
-    function buildDeliveredMessage(cust, dev, nowStr, trackUrl) {
-        return `🛠️ مركز المهندس للصيانة 🛠️\n\nعميلنا العزيز 🌹\n\n✅ تم استلام جهازكم بنجاح بعد الانتهاء من أعمال الصيانة والفحص الفني.\n\n📦 بيانات التسليم:\n\n🔹 رقم طلب الصيانة: ${dev.serial}\n🔹 نوع الجهاز: ${dev.type}\n🔹 اسم العميل: ${cust.name}\n🔹 تاريخ التسليم: ${nowStr}\n🔹 التكلفة: ${dev.cost > 0 ? dev.cost + ' جنيه' : 'حسب الاتفاق'}\n🔹 حالة الطلب: تم التسليم بنجاح ✅\n\nنشكركم على اختيار مركز المهندس للصيانة، ونعتز بثقتكم الغالية بنا.\n\nنسعد دائماً بخدمتكم، ونتطلع إلى أن تكون تجربتكم معنا دائماً عند حسن ظنكم.\n\n📞 للاستفسار والتواصل: ${WHATSAPP_SENDER}\n📘 صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n\n🌹 مركز المهندس للصيانة\nجودة .. خبرة .. ثقة\n\n❤️ شكراً لثقتكم بنا، ونتمنى لكم دوام التوفيق.`;
-    }
-
-    function buildAdminApprovalNotice(custName, serial, deviceType, costDesc, cost, isApproved) {
-        const nowStr = new Date().toLocaleString('ar-EG');
-        return `${isApproved ? '✅ *إشعار موافقة عميل*' : '❌ *إشعار رفض عميل للتكلفة*'}\n\nمن *مركز المهندس للصيانة*\n👤 *العميل:* ${custName || '-'}\n🔹 *السيريال:* ${serial}\n🔹 *الجهاز:* ${deviceType || '-'}\n🔹 *العطل/القطعة:* ${costDesc || '-'}\n💰 *التكلفة:* ${cost || 0} ج.م\n📌 *القرار:* ${isApproved ? 'العميل وافق على التكلفة' : 'العميل رفض التكلفة'}\n🕒 *وقت الرد:* ${nowStr}`;
-    }
-
-    function sendCustomerTrackWhatsApp(phone) {
+    async function sendCustomerTrackWhatsApp(phone) {
         const cust = findCustomer(phone); if (!cust) return;
-        saveCustomerToCloud(cust);
+        await saveCustomerToCloud(cust);
         const trackUrl = buildShortLink(cust);
-        const activeDevs = (cust.devices || []).filter(d => d.status !== "تم الاستلام");
+        const activeDevs = cust.devices.filter(d => d.status !== "تم الاستلام");
         const devLines = activeDevs.length
             ? activeDevs.map(d => `• *${d.type}* (${d.serial}) — الحالة: ${d.status}`).join('\n')
             : 'لا توجد أجهزة حالية قيد الصيانة.';
@@ -1868,35 +1323,32 @@
         window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
-    function sendTrackingWhatsApp(phone, serial) {
+    async function sendTrackingWhatsApp(phone, serial) {
         const cust = findCustomer(phone); if (!cust) return;
-        saveCustomerToCloud(cust);
+        await saveCustomerToCloud(cust);
         const trackUrl = buildShortLink(cust);
-        const dev = (cust.devices || []).find(d => d.serial === serial);
+        const dev = cust.devices.find(d => d.serial === serial);
         const w = dev ? getWarrantyStatus(dev) : null;
         const msg = `🛠️ مركز المهندس للصيانة 🛠️\n\nالسلام عليكم ورحمة الله وبركاته أ/ ${cust.name} 🌹\n\nتحديث بخصوص جهازكم:\n🔹 رقم طلب الصيانة: ${serial}\n🔹 نوع الجهاز: ${dev ? dev.type : '-'}\n🔹 العطل: ${dev ? dev.fault : '-'}\n🔹 الحالة الحالية: ${dev ? dev.status : '-'}\n${w && dev && dev.warrantyActive ? `🛡️ الضمان: ${w.details}\n` : ''}🕒 وقت التحديث: ${new Date().toLocaleString('ar-EG')}\n\n🔗 رابط متابعة الجهاز:\n${trackUrl}\n\n📘 صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n\nجودة .. خبرة .. ثقة 🌹`;
         window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
-    function sendCostWhatsApp(phone, serial) {
+    async function sendCostWhatsApp(phone, serial) {
         const cust = findCustomer(phone), dev = findDevice(phone, serial);
         if (!cust || !dev) return;
         if (dev.cost <= 0) return alert("حدد التكلفة أولاً!");
-        saveCustomerToCloud(cust);
-        const trackUrl = buildShortLink(cust);
-        const msg = buildCostMessage(cust, dev, trackUrl);
+        await saveCustomerToCloud(cust);
+        const approveUrl = buildShortLink(cust, dev.serial);
+        const msg = buildCostMessage(cust, dev, approveUrl);
         window.open(`https://wa.me/${formatWhatsAppPhone(cust.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
-    function copyCustomerTrackLink(phone) {
+    async function copyCustomerTrackLink(phone) {
         const cust = findCustomer(phone); if (!cust) return;
-        saveCustomerToCloud(cust);
+        await saveCustomerToCloud(cust);
         const trackUrl = buildShortLink(cust);
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(trackUrl).then(() => showToast("تم نسخ رابط تتبع العميل ✅")).catch(() => alert(trackUrl));
-        } else {
-            alert(trackUrl);
-        }
+        navigator.clipboard.writeText(trackUrl);
+        alert("تم نسخ رابط تتبع العميل (قصير ويعمل على أي تليفون):\n" + trackUrl);
     }
 
     function printWarrantySticker(serial, deviceType, date) {
@@ -1906,16 +1358,207 @@
         win.document.close();
     }
 
+    // ==================== واجهة العميل للتتبع (تقرأ من قاعدة البيانات) ====================
+    async function showCustomerTracking(trackToken, approveSerial) {
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('mainApp').classList.add('hidden');
+        document.getElementById('customerView').classList.remove('hidden');
+
+        const content = document.getElementById('customerContent');
+        content.innerHTML = `<div style="text-align:center; padding:20px; color:var(--neon-blue);"><i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل بيانات جهازك...</div>`;
+
+        let cust = null;
+        if (sb && trackToken) {
+            cust = await fetchCustomerFromCloud(trackToken);
+        }
+        if (!cust && trackToken) {
+            const v = trackToken.trim().toLowerCase();
+            cust = customers.find(x => (x.trackToken || "").toLowerCase() === v) || customers.find(x => x.phone === v);
+        }
+
+        if (!cust) {
+            content.innerHTML = `<div style="text-align:center; color:var(--danger); padding:20px;">عذراً، رابط التتبع غير صحيح أو غير موجود. يرجى التأكد من الرابط أو طلب رابط جديد من المركز.</div>`;
+            return;
+        }
+
+        currentPublicCustomer = cust;
+        let activeApprove = approveSerial || null;
+
+        // الاستماع اللحظي لتحديثات قاعدة البيانات إذا متاح
+        if (sb && cust.trackToken) {
+            sb.channel('cust-' + cust.trackToken)
+                .on('postgres_changes', {
+                    event: 'UPDATE', schema: 'public', table: 'customers',
+                    filter: 'track_token=eq.' + cust.trackToken
+                }, payload => {
+                    const fresh = fromRow(payload.new);
+                    if (fresh && fresh.devices) {
+                        currentPublicCustomer = fresh;
+                        renderPublicCustomer(fresh, activeApprove);
+                    }
+                })
+                .subscribe();
+        }
+        renderPublicCustomer(cust, activeApprove);
+    }
+
+    function renderPublicCustomer(cust, activeApprove) {
+        const content = document.getElementById('customerContent');
+        const visibleDevices = (cust.devices || []).filter(d => d.status !== "تم الاستلام");
+        if (visibleDevices.length === 0) {
+            content.innerHTML = `
+                <div style="text-align:center; padding:20px;">
+                    <div class="serial-badge" style="font-size:15px; padding:5px 14px; margin-bottom:10px;">كود تتبع العميل: ${cust.trackToken}</div>
+                    <div style="font-size:15px; font-weight:700; color:var(--success); margin-top:10px;">
+                        <i class="fa-solid fa-circle-check"></i> تم استلام جميع أجهزتكم بالكامل ولا توجد أجهزة حالية قيد الصيانة.
+                    </div>
+                    <div style="margin-top:15px; font-size:12px;">
+                        <a href="${FACEBOOK_LINK}" target="_blank" style="color:var(--neon-blue); text-decoration:none;">
+                            <i class="fa-brands fa-facebook"></i> تابعنا على فيسبوك
+                        </a>
+                        <div style="color:#94a3b8; margin-top:5px;">الرقم الأساسي للتواصل: ${WHATSAPP_SENDER}</div>
+                    </div>
+                </div>`;
+            return;
+        }
+
+        const devicesHtml = visibleDevices.map(dev => {
+            const isTargetApproval = activeApprove && dev.serial.toLowerCase() === activeApprove.toLowerCase();
+            const wStatus = getWarrantyStatus(dev);
+            let approvalHtml = '';
+            if (dev.cost > 0) {
+                if (dev.customerApproved === null || dev.customerApproved === undefined) {
+                    approvalHtml = `
+                        <div style="background:#1e1b4b; border:1px solid var(--gold); padding:10px; border-radius:8px; margin-top:8px;">
+                            <div style="color:var(--gold); font-weight:700; margin-bottom:4px;"><i class="fa-solid fa-bell"></i> مطلوب موافقتك على تكلفة هذا الجهاز:</div>
+                            <div style="font-size:13px;"><strong>العطل / القطعة:</strong> ${dev.costDescription}</div>
+                            <div style="font-size:15px; font-weight:900; margin:6px 0; color:#fff;">التكلفة: ${dev.cost} ج.م</div>
+                            <div style="display:flex; gap:8px; margin-top:8px;">
+                                <button class="btn btn-success btn-sm" style="flex:1;" onclick="customerApprove('${cust.trackToken}','${dev.serial}', true, '${cust.name}', ${dev.cost})">موافق على التكلفة</button>
+                                <button class="btn btn-danger btn-sm" style="flex:1;" onclick="customerApprove('${cust.trackToken}','${dev.serial}', false, '${cust.name}', ${dev.cost})">رفض التكلفة</button>
+                            </div>
+                        </div>`;
+                } else if (dev.customerApproved === true) {
+                    approvalHtml = `<div style="color:var(--success); font-weight:700; font-size:13px; margin-top:6px;"><i class="fa-solid fa-check-circle"></i> تمت موافقتك على التكلفة (${dev.cost} ج.م)</div>`;
+                } else {
+                    approvalHtml = `<div style="color:var(--danger); font-weight:700; font-size:13px; margin-top:6px;"><i class="fa-solid fa-xmark-circle"></i> تم رفض التكلفة</div>`;
+                }
+            }
+            const photosHtml = (dev.photos && dev.photos.length)
+                ? `<div class="device-photos-row">` + dev.photos.map(p => `<div class="device-photo-item" onclick="openImageModal('${p}')"><img src="${p}"></div>`).join('') + `</div>` : '';
+            const timelineHtml = (dev.timeline || []).slice().reverse().map(t => `<div class="timeline-item"><strong>${t.status}</strong> — ${t.time}</div>`).join('');
+
+            return `
+                <div class="device-card ${isTargetApproval ? 'highlight-approval' : ''}">
+                    <div class="device-identity-bar">
+                        <span class="serial-badge">رقم الجهاز / الطلب: ${dev.serial}</span>
+                        <span class="device-type-label">${dev.type}</span>
+                    </div>
+                    <div class="device-head">
+                        <span class="badge ${getStatusBadgeClass(dev.status)}">${dev.status}</span>
+                        ${getWarrantyBadgeHtml(dev)}
+                    </div>
+                    <div class="meta-grid">
+                        <span><strong>العطل:</strong> ${dev.fault}</span>
+                        <span><strong>حالة الاستلام:</strong> ${dev.conditionAtIntake || '-'}</span>
+                        <span><strong>تاريخ الدخول:</strong> ${dev.entryDate || '-'}</span>
+                        ${dev.repairDate ? `<span><strong>تاريخ الإصلاح:</strong> ${dev.repairDate}</span>` : ''}
+                    </div>
+                    ${photosHtml}
+                    ${approvalHtml}
+                    ${dev.warrantyActive ? `
+                        <div style="margin-top:8px; padding:8px; background:${wStatus.state === 'active' ? 'rgba(34,197,94,0.14)' : 'rgba(239,68,68,0.14)'}; border:1px solid ${wStatus.state === 'active' ? 'var(--success)' : 'var(--danger)'}; border-radius:8px; text-align:center;">
+                            <i class="fa-solid fa-shield-halved" style="color:${wStatus.state === 'active' ? 'var(--success)' : 'var(--danger)'};"></i>
+                            <strong style="color:${wStatus.state === 'active' ? 'var(--success)' : 'var(--danger)'};"> ${wStatus.label}</strong>
+                            <div style="font-size:11.5px;">${wStatus.details}</div>
+                        </div>` : ''}
+                    <div style="margin-top:10px;">
+                        <div style="font-size:11.5px; color:var(--neon-blue); margin-bottom:4px;">مراحل الصيانة:</div>
+                        ${timelineHtml}
+                    </div>
+                </div>`;
+        }).join('');
+
+        content.innerHTML = `
+            <div style="text-align:center; margin-bottom:12px;">
+                <span class="serial-badge" style="font-size:15px; padding:5px 14px;">كود تتبع العميل: ${cust.trackToken}</span>
+            </div>
+            <div style="margin-bottom:12px; font-size:14px;">
+                <div><strong>اسم العميل:</strong> ${cust.name}</div>
+                <div><strong>الأجهزة الحالية قيد المتابعة:</strong> ${visibleDevices.length}</div>
+            </div>
+            ${devicesHtml}
+            <div style="margin-top:14px; text-align:center; font-size:12px;">
+                <a href="${FACEBOOK_LINK}" target="_blank" style="color:var(--neon-blue); text-decoration:none;">
+                    <i class="fa-brands fa-facebook"></i> تابعنا على فيسبوك
+                </a>
+                <div style="color:#94a3b8; margin-top:5px;">الرقم الأساسي للتواصل: ${WHATSAPP_SENDER}</div>
+                <div style="margin-top:6px;"><span class="version-badge-inline">${APP_VERSION}</span></div>
+            </div>`;
+
+        if (activeApprove) {
+            const targetEl = content.querySelector('.highlight-approval');
+            if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    }
+
+    async function customerApprove(trackToken, serial, isApproved, custName, cost) {
+        const nowStr = new Date().toLocaleString('ar-EG');
+        let foundDev = null;
+
+        if (currentPublicCustomer && currentPublicCustomer.devices) {
+            foundDev = currentPublicCustomer.devices.find(x => x.serial === serial);
+            if (foundDev) {
+                foundDev.customerApproved = isApproved;
+                foundDev.approvalTime = nowStr;
+                foundDev.status = isApproved ? "قيد الإصلاح" : "واقف على قطع غيار";
+                foundDev.timeline = foundDev.timeline || [];
+                foundDev.timeline.push({
+                    status: isApproved ? `موافقة العميل على التكلفة (${foundDev.cost} ج.م)` : `رفض العميل للتكلفة (${foundDev.cost} ج.م)`,
+                    time: nowStr, by: "العميل"
+                });
+            }
+        }
+
+        // تحديث في قاعدة البيانات مباشرة
+        if (sb && trackToken && foundDev && currentPublicCustomer) {
+            try {
+                const { error } = await sb.from('customers').update({ devices: currentPublicCustomer.devices }).eq('track_token', trackToken);
+                if (error) throw error;
+            } catch (e) { console.warn("Cloud decision update:", e.message || e); }
+        }
+
+        // تحديث محلي إن وجد
+        for (const c of customers) {
+            const d = c.devices.find(x => x.serial === serial);
+            if (d) {
+                d.customerApproved = isApproved;
+                d.approvalTime = nowStr;
+                d.status = isApproved ? "قيد الإصلاح" : "واقف على قطع غيار";
+                saveDataToStorage();
+                break;
+            }
+        }
+
+        // إرسال إشعار للمدير على الواتساب (بدون رقم الهاتف)
+        const deviceType = foundDev ? foundDev.type : "جهاز";
+        const costDesc = foundDev ? foundDev.costDescription : "";
+        const adminMsg = buildAdminApprovalNotice(custName, serial, deviceType, costDesc, cost, isApproved);
+        window.open(`https://wa.me/${formatWhatsAppPhone(ADMIN_PHONE)}?text=${encodeURIComponent(adminMsg)}`, '_blank');
+
+        renderPublicCustomer(currentPublicCustomer, null);
+    }
+
+    // ==================== الموظفين والرصيد والنسخ ====================
     function addStaffAccount() {
         if (!isAdmin()) return;
         const u = document.getElementById('newStaffUser').value.trim(), p = document.getElementById('newStaffPass').value.trim();
-        if (!u || !p) { showToast("أدخل البيانات!", true); return; }
-        if (users.find(x => x.username === u)) { showToast("موجود مسبقاً!", true); return; }
+        if (!u || !p) return alert("أدخل البيانات!");
+        if (users.find(x => x.username === u)) return alert("موجود مسبقاً!");
         users.push({ username: u, password: p, role: "staff", name: u });
         localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
         document.getElementById('newStaffUser').value = ''; document.getElementById('newStaffPass').value = '';
-        renderStaffList();
-        showToast("تم إنشاء حساب الموظف ✅");
+        renderStaffList(); alert("تم إنشاء حساب الموظف!");
     }
 
     function renderStaffList() {
@@ -1939,7 +1582,7 @@
         const tbody = document.getElementById('balanceTableBody'), totalEl = document.getElementById('totalBalanceDisplay');
         if (!tbody) return;
         let total = 0; tbody.innerHTML = '';
-        customers.forEach(c => (c.devices || []).forEach(d => {
+        customers.forEach(c => c.devices.forEach(d => {
             if (d.isPaid && d.cost > 0) total += d.cost;
             const tr = document.createElement('tr');
             tr.innerHTML = `<td data-label="العميل">${c.name} (${c.phone})</td><td data-label="الجهاز / التسلسل">${d.type} — ${d.serial}</td><td data-label="التكلفة">${d.cost > 0 ? d.cost + ' ج.م' : 'غير محددة'}</td><td data-label="الحالة"><span class="badge ${getStatusBadgeClass(d.status)}">${d.status}</span></td><td data-label="سجله الموظف">${d.createdBy}</td><td data-label="تاريخ الخروج">${d.exitDate || '-'}</td>`;
@@ -1963,13 +1606,12 @@
                 const data = JSON.parse(ev.target.result);
                 if (data.customers) {
                     customers = data.customers;
-                    customers.forEach(c => { c.updatedAt = Date.now(); });
                     saveDataToStorage();
-                    pushAllLocalToCloud();
+                    customers.forEach(c => saveCustomerToCloud(c));
                     renderCustomersList(); renderBalance();
-                    showToast("تم استعادة البيانات ✅");
+                    alert("تم الاستعادة!");
                 }
-            } catch { showToast("ملف غير صالح!", true); }
+            } catch { alert("ملف غير صالح!"); }
         };
         reader.readAsText(file);
     }
@@ -1982,56 +1624,15 @@
         if (tabId === 'tabCustomers') renderCustomersList();
     }
 
-    function initApp() {
-        const savedUsers = localStorage.getItem(STORAGE_USERS);
-        if (!savedUsers) {
-            users = [{ username: "mohamed3368", password: "emmc3368", role: "admin", name: "المهندس محمد (المدير)" }];
-            localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
-        } else {
-            users = JSON.parse(savedUsers);
-        }
-        if (!users.some(u => u.username === 'mohamed3368' && u.role === 'admin')) {
-            users.push({ username: "mohamed3368", password: "emmc3368", role: "admin", name: "المهندس محمد (المدير)" });
-            localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
-        }
-
-        try {
-            customers = localStorage.getItem(STORAGE_DATA) ? JSON.parse(localStorage.getItem(STORAGE_DATA)) : [];
-        } catch (e) { customers = []; }
-        if (!Array.isArray(customers)) customers = [];
-        customers = customers.map(c => normalizeCloudCustomer(c, c && c.trackToken ? c.trackToken : '')).filter(Boolean);
-
-        if (!localStorage.getItem(STORAGE_SERIAL)) localStorage.setItem(STORAGE_SERIAL, "1000");
-        if (!localStorage.getItem(STORAGE_CUST_TOKEN)) localStorage.setItem(STORAGE_CUST_TOKEN, "500");
-
-        try {
-            const savedLogin = JSON.parse(localStorage.getItem(STORAGE_SAVED_LOGIN) || "null");
-            if (savedLogin) {
-                if (savedLogin.username) document.getElementById('loginUser').value = savedLogin.username;
-                if (savedLogin.password) document.getElementById('loginPass').value = savedLogin.password;
-            }
-        } catch (e) {}
-
+    window.onload = () => {
+        initSystem();
         const urlParams = new URLSearchParams(window.location.search);
-        const codeParam = urlParams.get('c') || urlParams.get('track') || urlParams.get('t');
-        const isAdminParam = urlParams.get('admin');
-
-        if (codeParam) {
-            showCustomerPortal(false);
-            const norm = normalizeCode(codeParam);
-            localStorage.setItem(SAVED_CODE_KEY, norm);
-            document.getElementById('codeInput').value = norm;
-            loadCustomerByCode(norm);
-        } else if (isAdminParam) {
-            const savedSess = sessionStorage.getItem('markaz_logged_user');
-            if (savedSess) { currentUser = JSON.parse(savedSess); enterMainApp(); }
-            else showLoginScreen();
-        } else {
-            showCustomerPortal(true);
+        const savedSess = sessionStorage.getItem('markaz_logged_user');
+        if (savedSess && !urlParams.get('c') && !urlParams.get('track') && !urlParams.get('t') && !urlParams.get('approve')) {
+            currentUser = JSON.parse(savedSess);
+            enterMainApp();
         }
-    }
-
-    window.onload = initApp;
+    };
 </script>
 </body>
 </html>
