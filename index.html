@@ -249,7 +249,7 @@
 </head>
 <body>
 
-<div class="version-badge" id="versionBadgeLogin">V6.0</div>
+<div class="version-badge" id="versionBadgeLogin">V6.1</div>
 
 <!-- شاشة الدخول -->
 <div id="loginScreen">
@@ -284,7 +284,7 @@
     </div>
     <div class="login-footer">
         <span>جودة .. خبرة .. ثقة — مركز المهندس للصيانة</span>
-        <span class="version-badge-inline" id="versionBadgeFooter">V6.0</span>
+        <span class="version-badge-inline" id="versionBadgeFooter">V6.1</span>
     </div>
 </div>
 
@@ -305,7 +305,7 @@
                 <img src="logo.jpg" onerror="this.style.display='none'; this.parentElement.innerHTML='<i class=\'fa-solid fa-screwdriver-wrench\' style=\'color:gold\'></i>';">
             </div>
             <div>
-                <div class="header-title">مركز المهندس للصيانة <span class="version-badge-inline" id="versionBadgeHeader">V6.0</span></div>
+                <div class="header-title">مركز المهندس للصيانة <span class="version-badge-inline" id="versionBadgeHeader">V6.1</span></div>
                 <div class="header-user" id="currentUserLabel"></div>
             </div>
         </div>
@@ -459,7 +459,7 @@
 <!-- Supabase JS -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-    const APP_VERSION = "V6.0";
+    const APP_VERSION = "V6.1";
     const ADMIN_PHONE = "01153796296";
     const WHATSAPP_SENDER = "01153796296";
     const FACEBOOK_LINK = "https://www.facebook.com/share/18HQKhfNTY/";
@@ -1195,7 +1195,7 @@
                 <div class="customer-info-main" onclick="openCustomerDetail('${cust.phone}')">
                     <div class="customer-name-lg"><i class="fa-solid fa-user"></i> ${cust.name}</div>
                     <div class="customer-phone-lg"><i class="fa-brands fa-whatsapp"></i> ${cust.phone}</div>
-                    <div class="customer-meta-small">أول دخول: ${cust.createdAt} | النشطة: ${activeCount} من ${cust.devices.length} | سجله: ${cust.createdBy}</div>
+                    <div class="customer-meta-small"><strong>مسجل بيانات العميل:</strong> ${cust.createdBy || 'غير مسجل'} | <strong>تاريخ ووقت التسجيل:</strong> ${cust.createdAt || 'غير مسجل'} | الأجهزة النشطة: ${activeCount} من ${cust.devices.length}</div>
                 </div>
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                     <span class="serial-badge">${cust.trackToken}</span>
@@ -1219,6 +1219,10 @@
                 <div class="card-title">
                     <button class="btn btn-muted btn-sm" onclick="closeCustomerDetail()"><i class="fa-solid fa-arrow-right"></i> رجوع لقائمة العملاء</button>
                     <span><i class="fa-solid fa-screwdriver-wrench"></i> بيانات الأجهزة وسجل الصيانة</span>
+                </div>
+                <div style="background:#0b1120; padding:12px; border-radius:10px; border:1px solid #1e293b; margin-bottom:10px; color:#cbd5e1; font-size:13px; line-height:1.9;">
+                    <div><strong style="color:#38bdf8;">من قام بتسجيل بيانات العميل:</strong> ${cust.createdBy || 'غير مسجل في البيانات القديمة'}</div>
+                    <div><strong style="color:#38bdf8;">تاريخ ووقت تسجيل العميل:</strong> ${cust.createdAt || 'غير مسجل في البيانات القديمة'}</div>
                 </div>
                 <div style="background:#0b1120; padding:10px 12px; border-radius:10px; border:1px solid #1e293b; margin-bottom:14px; color:#94a3b8; font-size:13px;">
                     تفاصيل الجهاز وتواريخ دخوله وخروجه وحالة الضمان وسجل جميع حركات الصيانة.
