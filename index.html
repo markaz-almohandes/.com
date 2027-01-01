@@ -249,7 +249,7 @@
 </head>
 <body>
 
-<div class="version-badge" id="versionBadgeLogin">V5.8</div>
+<div class="version-badge" id="versionBadgeLogin">V5.9</div>
 
 <!-- شاشة الدخول -->
 <div id="loginScreen">
@@ -284,7 +284,7 @@
     </div>
     <div class="login-footer">
         <span>جودة .. خبرة .. ثقة — مركز المهندس للصيانة</span>
-        <span class="version-badge-inline" id="versionBadgeFooter">V5.8</span>
+        <span class="version-badge-inline" id="versionBadgeFooter">V5.9</span>
     </div>
 </div>
 
@@ -305,7 +305,7 @@
                 <img src="logo.jpg" onerror="this.style.display='none'; this.parentElement.innerHTML='<i class=\'fa-solid fa-screwdriver-wrench\' style=\'color:gold\'></i>';">
             </div>
             <div>
-                <div class="header-title">مركز المهندس للصيانة <span class="version-badge-inline" id="versionBadgeHeader">V5.8</span></div>
+                <div class="header-title">مركز المهندس للصيانة <span class="version-badge-inline" id="versionBadgeHeader">V5.9</span></div>
                 <div class="header-user" id="currentUserLabel"></div>
             </div>
         </div>
@@ -459,7 +459,7 @@
 <!-- Supabase JS -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-    const APP_VERSION = "V5.8";
+    const APP_VERSION = "V5.9";
     const ADMIN_PHONE = "01153796296";
     const WHATSAPP_SENDER = "01153796296";
     const FACEBOOK_LINK = "https://www.facebook.com/share/18HQKhfNTY/";
@@ -625,7 +625,7 @@
     }
 
     function buildRepairDoneMessage(cust, dev, warrantyText, endDateStr, repairNotes, trackUrl) {
-        return `🛠️ مركز المهندس للصيانة 🛠️\n\nعميلنا العزيز 🌹\n\nيسعدنا إبلاغكم بأنه تم الانتهاء من أعمال الصيانة الخاصة بجهازكم بنجاح، وإتمام الاختبارات الفنية اللازمة للتأكد من كفاءة الجهاز بعد الإصلاح.\n\n📦 بيانات الجهاز:\n\n🔹 الرقم التسلسلي: ${dev.serial}\n🔹 نوع الجهاز: ${dev.type}\n🔹 العطل السابق: ${dev.fault}\n🔹 أعمال الإصلاح: ${dev.costDescription || dev.fault}${repairNotes ? ' - ' + repairNotes : ''}\n🛡️ الضمان: ${warrantyText} (حتى ${endDateStr})\n\n✅ تم الانتهاء من أعمال الصيانة.\n✅ تم إجراء الاختبارات الفنية.\n✅ الجهاز جاهز للتسليم.\n\n📌 يمكنكم الآن التواصل معنا لتنسيق موعد استلام الجهاز.\n\n🔗 رابط متابعة الجهاز:\n${trackUrl}\n\n📘 صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n\nنتمنى أن تنال خدمتنا رضاكم، ونشكركم على ثقتكم الغالية ❤️\n\nمركز المهندس للصيانة\nثقتكم مسؤوليتنا ورضاكم هدفنا 🌹`;
+        return `🛠️ مركز المهندس للصيانة 🛠️\n\nعميلنا العزيز 🌹\n\nيسعدنا إبلاغكم بأنه تم الانتهاء من أعمال الصيانة الخاصة بجهازكم بنجاح، وإتمام الاختبارات الفنية اللازمة للتأكد من كفاءة الجهاز بعد الإصلاح.\n\n📦 بيانات الجهاز:\n\n🔹 الرقم التسلسلي: ${dev.serial}\n🔹 نوع الجهاز: ${dev.type}\n🔹 العطل السابق: ${dev.fault}\n🔹 أعمال الإصلاح: ${dev.costDescription || dev.fault}${repairNotes ? ' - ' + repairNotes : ''}\n🛡️ مدة الضمان: ${warrantyText}\n📅 يبدأ احتساب الضمان من تاريخ استلامكم للجهاز من المركز.\n\n✅ تم الانتهاء من أعمال الصيانة.\n✅ تم إجراء الاختبارات الفنية.\n✅ الجهاز جاهز للتسليم.\n\n📌 يمكنكم الآن التواصل معنا لتنسيق موعد استلام الجهاز.\n\n🔗 رابط متابعة الجهاز:\n${trackUrl}\n\n📘 صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n\nنتمنى أن تنال خدمتنا رضاكم، ونشكركم على ثقتكم الغالية ❤️\n\nمركز المهندس للصيانة\nثقتكم مسؤوليتنا ورضاكم هدفنا 🌹`;
     }
 
     function buildDeliveredMessage(cust, dev, nowStr, trackUrl) {
@@ -1421,10 +1421,11 @@
         if (dev.warrantyCompensationStartTs && dev.warrantyActive && dev.warrantyStartTs) {
             // Keep the original warranty; downtime is added when the device is delivered again.
             dev.warrantyText = dev.warrantyText || warrantyText;
-            effectiveEndDateStr = dev.warrantyEndDate || endDateStr;
+            effectiveEndDateStr = dev.warrantyEndDate || '';
         } else {
-            dev.warrantyActive = true; dev.warrantyText = warrantyText; dev.warrantyDays = warrantyDays;
-            dev.warrantyStartTs = nowTs; dev.warrantyDate = new Date(nowTs).toLocaleDateString('ar-EG'); dev.warrantyEndDate = endDateStr;
+            // Save the warranty duration now, but start its clock only when the device is delivered.
+            dev.warrantyActive = false; dev.warrantyText = warrantyText; dev.warrantyDays = warrantyDays;
+            dev.warrantyStartTs = null; dev.warrantyDate = null; dev.warrantyEndDate = null;
         }
         dev.repairNotes = repairNotes;
         dev.timeline.push({ status: `تم الإصلاح - الضمان: ${dev.warrantyText || warrantyText} (حتى ${effectiveEndDateStr})`, time: nowStr, by: currentUser.name });
@@ -1455,6 +1456,17 @@
 
         if (newStatus === "تم الاستلام") {
             dev.exitDate = nowStr; dev.exitTs = Date.now(); dev.isPaid = true;
+            // First delivery starts the warranty period; repair completion alone does not.
+            if (!dev.warrantyActive && (dev.warrantyDays || parseWarrantyToDays(dev.warrantyText, 0)) > 0) {
+                const startTs = dev.exitTs;
+                dev.warrantyActive = true;
+                dev.warrantyStartTs = startTs;
+                dev.warrantyDate = new Date(startTs).toLocaleDateString('ar-EG');
+                const durationDays = dev.warrantyDays || parseWarrantyToDays(dev.warrantyText, 0);
+                dev.warrantyDays = durationDays;
+                dev.warrantyEndDate = new Date(startTs + durationDays * 86400000).toLocaleDateString('ar-EG');
+                dev.timeline.push({ status: `بدأ الضمان (${dev.warrantyText}) من تاريخ التسليم — ينتهي ${dev.warrantyEndDate}`, time: nowStr, by: currentUser.name });
+            }
             if (dev.warrantyCompensationStartTs && dev.warrantyActive && dev.warrantyStartTs) {
                 const compensatedDays = Math.max(0, Math.ceil((dev.exitTs - dev.warrantyCompensationStartTs) / 86400000));
                 if (compensatedDays > 0) {
