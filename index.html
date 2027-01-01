@@ -249,7 +249,7 @@
 </head>
 <body>
 
-<div class="version-badge" id="versionBadgeLogin">V6.2</div>
+<div class="version-badge" id="versionBadgeLogin">V6.3</div>
 
 <!-- شاشة الدخول -->
 <div id="loginScreen">
@@ -284,7 +284,7 @@
     </div>
     <div class="login-footer">
         <span>جودة .. خبرة .. ثقة — مركز المهندس للصيانة</span>
-        <span class="version-badge-inline" id="versionBadgeFooter">V6.2</span>
+        <span class="version-badge-inline" id="versionBadgeFooter">V6.3</span>
     </div>
 </div>
 
@@ -305,7 +305,7 @@
                 <img src="logo.jpg" onerror="this.style.display='none'; this.parentElement.innerHTML='<i class=\'fa-solid fa-screwdriver-wrench\' style=\'color:gold\'></i>';">
             </div>
             <div>
-                <div class="header-title">مركز المهندس للصيانة <span class="version-badge-inline" id="versionBadgeHeader">V6.2</span></div>
+                <div class="header-title">مركز المهندس للصيانة <span class="version-badge-inline" id="versionBadgeHeader">V6.3</span></div>
                 <div class="header-user" id="currentUserLabel"></div>
             </div>
         </div>
@@ -459,7 +459,7 @@
 <!-- Supabase JS -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-    const APP_VERSION = "V6.2";
+    const APP_VERSION = "V6.3";
     const ADMIN_PHONE = "01153796296";
     const WHATSAPP_SENDER = "01153796296";
     const FACEBOOK_LINK = "https://www.facebook.com/share/18HQKhfNTY/";
@@ -1277,7 +1277,7 @@
                 ${dev.customerApproved === false ? `<div style="color:var(--danger); font-size:13px;"><i class="fa-solid fa-xmark"></i> العميل رفض التكلفة</div>` : ''}
                 <div class="input-group" style="margin-top:8px;">
                     <label style="font-size:12px;">تغيير حالة الجهاز ${lockedForStaff ? '(مغلق بعد تم الاستلام)' : '(للمدير والموظف)'}</label>
-                    <select onchange="handleStatusSelectChange('${cust.phone}', '${dev.serial}', this)" ${lockedForStaff ? 'disabled' : ''}>
+                    <select onchange="handleStatusSelectChange('${cust.phone}', '${dev.serial}', this)" ${lockedForStaff && !admin ? 'disabled' : ''}>
                         ${STATUS_LIST.map(st => `<option value="${st}" ${dev.status === st ? 'selected' : ''}>${st}</option>`).join('')}
                     </select>
                 </div>
@@ -1395,8 +1395,7 @@
 
     function openRepairModal(phone, serial, selectEl) {
         const dev = findDevice(phone, serial); if (!dev) return;
-        if (dev.status === "تم الاستلام") { alert("الجهاز تم استلامه ولا يمكن تعديله."); selectEl.value = dev.status; return; }
-        if (dev.status === "تم الاستلام") return alert("الجهاز تم تسليمه ولا يمكن تعديل بياناته.");
+        if (dev.status === "تم الاستلام" && !isAdmin()) { alert("الجهاز تم استلامه ولا يمكن للموظف تعديله. المدير فقط يمكنه التعديل."); selectEl.value = dev.status; return; }
         document.getElementById('repairPhone').value = phone;
         document.getElementById('repairSerial').value = serial;
         document.getElementById('repairWarrantyText').value = dev.warrantyText || "ضمان 3 شهور";
@@ -1420,7 +1419,7 @@
         if (!warrantyText) return alert("اكتب تفاصيل الضمان!");
         const dev = findDevice(phone, serial), cust = findCustomer(phone);
         if (!dev || !cust) return;
-        if (dev.status === "تم الاستلام") return alert("الجهاز تم استلامه ولا يمكن تعديله.");
+        if (dev.status === "تم الاستلام" && !isAdmin()) return alert("الجهاز تم استلامه ولا يمكن للموظف تعديله. المدير فقط يمكنه التعديل.");
         const nowTs = Date.now(), nowStr = new Date(nowTs).toLocaleString('ar-EG');
         const warrantyDays = parseWarrantyToDays(warrantyText, explicitDays);
         const endDateStr = new Date(nowTs + warrantyDays * 86400000).toLocaleDateString('ar-EG');
