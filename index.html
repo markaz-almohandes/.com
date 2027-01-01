@@ -249,7 +249,7 @@
 </head>
 <body>
 
-<div class="version-badge" id="versionBadgeLogin">V6.1</div>
+<div class="version-badge" id="versionBadgeLogin">V6.2</div>
 
 <!-- شاشة الدخول -->
 <div id="loginScreen">
@@ -284,7 +284,7 @@
     </div>
     <div class="login-footer">
         <span>جودة .. خبرة .. ثقة — مركز المهندس للصيانة</span>
-        <span class="version-badge-inline" id="versionBadgeFooter">V6.1</span>
+        <span class="version-badge-inline" id="versionBadgeFooter">V6.2</span>
     </div>
 </div>
 
@@ -305,7 +305,7 @@
                 <img src="logo.jpg" onerror="this.style.display='none'; this.parentElement.innerHTML='<i class=\'fa-solid fa-screwdriver-wrench\' style=\'color:gold\'></i>';">
             </div>
             <div>
-                <div class="header-title">مركز المهندس للصيانة <span class="version-badge-inline" id="versionBadgeHeader">V6.1</span></div>
+                <div class="header-title">مركز المهندس للصيانة <span class="version-badge-inline" id="versionBadgeHeader">V6.2</span></div>
                 <div class="header-user" id="currentUserLabel"></div>
             </div>
         </div>
@@ -459,7 +459,7 @@
 <!-- Supabase JS -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-    const APP_VERSION = "V6.1";
+    const APP_VERSION = "V6.2";
     const ADMIN_PHONE = "01153796296";
     const WHATSAPP_SENDER = "01153796296";
     const FACEBOOK_LINK = "https://www.facebook.com/share/18HQKhfNTY/";
@@ -615,7 +615,7 @@
     function buildReceiveMessage(cust, devices, trackUrl) {
         let devsBlock = "";
         devices.forEach((d, idx) => {
-            devsBlock += `\n📦 الجهاز رقم (${idx + 1}):\n🔹 نوع الجهاز: ${d.type}\n🔹 الرقم التسلسلي: ${d.serial}\n🔹 العطل المسجل: ${d.fault}\n🔹 حالة الجهاز عند الاستلام: ${d.conditionAtIntake || "سليم"}\n`;
+            devsBlock += `\n📦 الجهاز رقم (${d.deviceNumber || idx + 1}):\n🔹 نوع الجهاز: ${d.type}\n🔹 الرقم التسلسلي: ${d.serial}\n🔹 العطل المسجل: ${d.fault}\n🔹 حالة الجهاز عند الاستلام: ${d.conditionAtIntake || "سليم"}\n`;
         });
         return `🛠️ مركز المهندس للصيانة 🛠️\n\nالسلام عليكم ورحمة الله وبركاته 🌹\n\nعميلنا العزيز أ/ ${cust.name}، أهلاً وسهلاً بحضرتك\n\nيسعدنا إبلاغكم بأنه تم استلام أجهزتكم بنجاح، وتسجيل جميع بياناتها لدينا\n${devsBlock}\n🔍 سيتم إبلاغكم بنتيجة الفحص والتفاصيل الخاصة بالصيانة والتكلفة، قبل البدء في أي أعمال إصلاح.\n\n🔗 رابط متابعة جميع الأجهزة:\n${trackUrl}\n\n📘 صفحتنا على فيسبوك:\n${FACEBOOK_LINK}\n\nنشكركم على ثقتكم الغالية، ونسعد دائماً بخدمتكم ❤️\n\nمركز المهندس للصيانة\nجودة .. خبرة .. ثقة 🌹`;
     }
@@ -893,6 +893,7 @@
         row.dataset.photos = "[]";
         row.innerHTML = `
             <div class="form-grid">
+                <div class="input-group"><label>ترتيب الجهاز للعميل</label><div class="device-order-preview" style="padding:10px;border:1px solid var(--gold);border-radius:9px;color:var(--gold);font-weight:800;text-align:center;">الجهاز رقم <span class="device-order-number">1</span></div></div>
                 <div class="input-group"><label>السيريال التسلسلي (تلقائي وفريد)</label><div class="serial-preview-box">${nextSerial}</div></div>
                 <div class="input-group"><label>نوع الجهاز (اكتبه بنفسك) *</label><input type="text" class="dev-type" placeholder="مثال: شاشة أندرويد / كاسيت..."></div>
                 <div class="input-group">
@@ -932,6 +933,8 @@
         const c = document.getElementById(containerId);
         if (!c) return;
         c.querySelectorAll('.device-input-row').forEach((r, idx) => {
+            const orderBox = r.querySelector('.device-order-number');
+            if (orderBox) orderBox.innerText = idx + 1;
             const box = r.querySelector('.serial-preview-box');
             if (box) box.innerText = peekNextSerial(idx);
         });
@@ -1109,7 +1112,7 @@
 
         const nowStr = new Date().toLocaleString('ar-EG');
         const addedDevs = [];
-        rows.forEach(row => { const d = buildDeviceObjectFromRow(row, nowStr); customer.devices.push(d); addedDevs.push(d); });
+        rows.forEach(row => { const d = buildDeviceObjectFromRow(row, nowStr); d.deviceNumber = customer.devices.length + 1; customer.devices.push(d); addedDevs.push(d); });
         saveDataToStorage();
         await saveCustomerToCloud(customer);
 
@@ -1147,7 +1150,7 @@
         }
         const nowStr = new Date().toLocaleString('ar-EG');
         const addedDevs = [];
-        rows.forEach(row => { const d = buildDeviceObjectFromRow(row, nowStr); cust.devices.push(d); addedDevs.push(d); });
+        rows.forEach(row => { const d = buildDeviceObjectFromRow(row, nowStr); d.deviceNumber = cust.devices.length + 1; cust.devices.push(d); addedDevs.push(d); });
         saveDataToStorage();
         await saveCustomerToCloud(cust);
         closeAddDevicesModal();
@@ -1245,6 +1248,7 @@
         el.innerHTML = `
             <div class="device-summary-row">
                 <div class="device-summary-main">
+                    <span class="serial-badge">الجهاز رقم ${dev.deviceNumber || (cust.devices.indexOf(dev) + 1)}</span>
                     <span class="serial-badge">${dev.serial}</span>
                     <span class="device-type-label">${dev.type}</span>
                     <span class="device-summary-fault">— ${dev.fault}</span>
@@ -1257,6 +1261,7 @@
             </div>
             <div class="device-details-panel ${isExpanded ? '' : 'hidden'}">
                 <div class="meta-grid">
+                    <span><strong>ترتيب الجهاز لدى العميل:</strong> الجهاز رقم ${dev.deviceNumber || (cust.devices.indexOf(dev) + 1)}</span>
                     <span><strong>عطل الجهاز:</strong> ${dev.fault}</span>
                     <span><strong>حالة الاستلام:</strong> ${dev.conditionAtIntake || '-'}</span>
                     <span><strong>تاريخ الدخول:</strong> ${dev.entryDate || dev.createdAt}</span>
