@@ -462,7 +462,7 @@
 <!-- Supabase JS -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-    const APP_VERSION = "V5.5";
+    const APP_VERSION = "V5.6";
     const ADMIN_PHONE = "01153796296";
     const WHATSAPP_SENDER = "01153796296";
     const FACEBOOK_LINK = "https://www.facebook.com/share/18HQKhfNTY/";
@@ -482,6 +482,7 @@
     }
 
     const STORAGE_USERS = "markaz_users_v9";
+    const STAFF_TABLE = "staff_accounts";
     const STORAGE_DATA = "markaz_customers_v9";
     const STORAGE_SERIAL = "markaz_serial_counter_v9";
     const STORAGE_CUST_TOKEN = "markaz_cust_token_v9";
@@ -647,6 +648,23 @@
         });
     }
 
+    // حسابات الموظفين المشتركة بين الأجهزة عبر Supabase
+    async function loadUsersFromCloud() {
+        if (!sb) return false;
+        try {
+            const { data, error } = await sb.from(STAFF_TABLE).select('username,password,role,name,created_at');
+            if (error) throw error;
+            const admin = users.find(x => x.role === 'admin') || { username: "mohamed3368", password: "emmc3368", role: "admin", name: "المهندس محمد (المدير)" };
+            users = [admin, ...(data || []).map(x => ({ username: x.username, password: x.password, role: 'staff', name: x.name || x.username, createdAt: x.created_at || '' }))];
+            localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
+            renderStaffList();
+            return true;
+        } catch (e) {
+            console.warn('Staff cloud load failed:', e.message || e);
+            return false;
+        }
+    }
+
     function initSystem() {
         applyVersionLabels();
         const savedUsers = localStorage.getItem(STORAGE_USERS);
@@ -659,6 +677,7 @@
         if (!localStorage.getItem(STORAGE_SERIAL)) localStorage.setItem(STORAGE_SERIAL, "1000");
         if (!localStorage.getItem(STORAGE_CUST_TOKEN)) localStorage.setItem(STORAGE_CUST_TOKEN, "500");
         syncCountersFromCloud();
+        if (sb) loadUsersFromCloud();
 
         try {
             const savedLogin = JSON.parse(localStorage.getItem(STORAGE_SAVED_LOGIN) || "null");
@@ -685,20 +704,22 @@
     function togglePassVisibility() { const i = document.getElementById('loginPass'); i.type = i.type === 'password' ? 'text' : 'password'; }
     function isAdmin() { return currentUser && currentUser.role === 'admin'; }
 
-    function attemptLogin() {
+    async function attemptLogin() {
         const u = document.getElementById('loginUser').value.trim();
         const p = document.getElementById('loginPass').value.trim();
-        // اقرأ أحدث نسخة من الحسابات عند كل محاولة دخول لتفادي استخدام قائمة قديمة.
-        try {
-            const latestUsers = JSON.parse(localStorage.getItem(STORAGE_USERS) || '[]');
-            if (Array.isArray(latestUsers)) users = latestUsers;
-        } catch (e) {
-            document.getElementById('loginError').classList.remove('hidden');
-            return;
+        const errorBox = document.getElementById('loginError');
+        if (!u || !p) { errorBox.classList.remove('hidden'); return; }
+        // تحميل الحسابات المشتركة أولاً حتى يعمل حساب الموظف على أي هاتف.
+        if (sb) {
+            const cloudLoaded = await loadUsersFromCloud();
+            if (!cloudLoaded) {
+                alert('تعذر تحميل حسابات الموظفين من Supabase. تأكد من تنفيذ كود إعداد جدول الموظفين ثم حاول مرة أخرى.');
+                return;
+            }
         }
-        const found = users.find(x => String(x.username || '').trim() === u && String(x.password || '').trim() === p);
-        if (!found) { document.getElementById('loginError').classList.remove('hidden'); return; }
-        document.getElementById('loginError').classList.add('hidden');
+        const found = users.find(x => String(x.username || '').trim().toLowerCase() === u.toLowerCase() && String(x.password || '').trim() === p);
+        if (!found) { errorBox.classList.remove('hidden'); return; }
+        errorBox.classList.add('hidden');
         currentUser = found;
         sessionStorage.setItem('markaz_logged_user', JSON.stringify({ username: found.username, role: found.role, name: found.name }));
         localStorage.setItem(STORAGE_SAVED_LOGIN, JSON.stringify({ username: u }));
@@ -1628,27 +1649,25 @@
     }
 
     // ==================== الموظفين والرصيد والنسخ ====================
-    function addStaffAccount() {
+    async function addStaffAccount() {
         if (!isAdmin()) return alert("للمدير فقط");
         const u = document.getElementById('newStaffUser').value.trim();
         const p = document.getElementById('newStaffPass').value.trim();
         if (!u || !p) return alert("أدخل اسم المستخدم وكلمة المرور!");
-        // تحميل الحسابات المحفوظة قبل الإضافة حتى لا يتم استبدال حساب تم إنشاؤه سابقاً.
-        try {
-            const latestUsers = JSON.parse(localStorage.getItem(STORAGE_USERS) || '[]');
-            if (Array.isArray(latestUsers)) users = latestUsers;
-        } catch (e) { return alert("تعذر قراءة الحسابات المحفوظة. أعد تحميل الصفحة وحاول مرة أخرى."); }
+        if (!sb) return alert('الاتصال بقاعدة البيانات غير متاح. لا يمكن إنشاء حساب مشترك بين الأجهزة.');
+        const loaded = await loadUsersFromCloud();
+        if (!loaded) return alert('تعذر الاتصال بجدول حسابات الموظفين. نفّذ كود SQL المرفق في Supabase أولاً.');
         if (users.some(x => String(x.username || '').trim().toLowerCase() === u.toLowerCase())) return alert("اسم المستخدم موجود مسبقاً!");
-        users.push({ username: u, password: p, role: "staff", name: u, createdAt: new Date().toLocaleString('ar-EG') });
-        try {
-            localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
-            const verify = JSON.parse(localStorage.getItem(STORAGE_USERS) || '[]');
-            if (!verify.some(x => x.username === u && x.password === p && x.role === 'staff')) throw new Error('verify failed');
-        } catch (e) { users = users.filter(x => x.username !== u); return alert("لم يتم حفظ الحساب على هذا المتصفح. تأكد من مساحة التخزين ثم حاول مرة أخرى."); }
+        const { error } = await sb.from(STAFF_TABLE).insert({ username: u, password: p, role: 'staff', name: u });
+        if (error) {
+            console.warn('Staff insert failed:', error);
+            return alert('لم يتم إنشاء الحساب على السحابة: ' + (error.message || 'تحقق من إعداد جدول الموظفين وصلاحياته'));
+        }
+        await loadUsersFromCloud();
         document.getElementById('newStaffUser').value = '';
         document.getElementById('newStaffPass').value = '';
         renderStaffList();
-        alert("تم إنشاء حساب الموظف وحفظه. جرّب تسجيل الدخول من نفس رابط الموقع وعلى نفس المتصفح.");
+        alert('تم إنشاء حساب الموظف على قاعدة البيانات، ويمكنه الآن تسجيل الدخول من أي هاتف باستخدام نفس رابط الموقع.');
     }
 
     function renderStaffList() {
@@ -1683,11 +1702,13 @@
         button.dataset.shown = shown ? '0' : '1';
     }
 
-    function deleteStaff(username) {
+    async function deleteStaff(username) {
         if (!isAdmin()) return alert("للمدير فقط");
-        if (!confirm("هل تريد حذف حساب الموظف؟")) return;
-        users = users.filter(u => u.username !== username);
-        localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
+        if (!confirm("هل تريد حذف حساب الموظف من جميع الأجهزة؟")) return;
+        if (!sb) return alert('تعذر الاتصال بقاعدة البيانات.');
+        const { error } = await sb.from(STAFF_TABLE).delete().eq('username', username).eq('role', 'staff');
+        if (error) return alert('تعذر حذف الحساب: ' + error.message);
+        await loadUsersFromCloud();
         renderStaffList();
     }
 
