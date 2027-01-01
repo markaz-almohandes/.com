@@ -246,13 +246,10 @@
             td::before { content: attr(data-label); font-weight: 700; color: var(--neon-blue); }
         }
     </style>
-  <meta property="og:image" content="https://supabase-html-integr-vldp.bolt.host/__bolt/og-image">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://supabase-html-integr-vldp.bolt.host/__bolt/og-image">
 </head>
 <body>
 
-<div class="version-badge" id="versionBadgeLogin">V5.2</div>
+<div class="version-badge" id="versionBadgeLogin">V5.6</div>
 
 <!-- شاشة الدخول -->
 <div id="loginScreen">
@@ -287,7 +284,7 @@
     </div>
     <div class="login-footer">
         <span>جودة .. خبرة .. ثقة — مركز المهندس للصيانة</span>
-        <span class="version-badge-inline" id="versionBadgeFooter">V5.2</span>
+        <span class="version-badge-inline" id="versionBadgeFooter">V5.6</span>
     </div>
 </div>
 
@@ -308,7 +305,7 @@
                 <img src="logo.jpg" onerror="this.style.display='none'; this.parentElement.innerHTML='<i class=\'fa-solid fa-screwdriver-wrench\' style=\'color:gold\'></i>';">
             </div>
             <div>
-                <div class="header-title">مركز المهندس للصيانة <span class="version-badge-inline" id="versionBadgeHeader">V5.2</span></div>
+                <div class="header-title">مركز المهندس للصيانة <span class="version-badge-inline" id="versionBadgeHeader">V5.6</span></div>
                 <div class="header-user" id="currentUserLabel"></div>
             </div>
         </div>
@@ -482,7 +479,6 @@
     }
 
     const STORAGE_USERS = "markaz_users_v9";
-    const STAFF_TABLE = "staff_accounts";
     const STORAGE_DATA = "markaz_customers_v9";
     const STORAGE_SERIAL = "markaz_serial_counter_v9";
     const STORAGE_CUST_TOKEN = "markaz_cust_token_v9";
@@ -648,80 +644,152 @@
         });
     }
 
-    // حسابات الموظفين المشتركة بين الأجهزة عبر Supabase
-    async function loadUsersFromCloud() {
+    async function staffHashPass(p) {
+        const data = new TextEncoder().encode('markaz:' + p);
+        const buf = await crypto.subtle.digest('SHA-256', data);
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function loadStaffFromCloud() {
+        if (!sb) return [];
+        try {
+            const { data, error } = await sb.from('staff_accounts').select('*');
+            if (error) throw error;
+            return (data || []).map(r => ({
+                username: r.username,
+                password: r.pass_hash,
+                passPlain: r.pass_plain || '',
+                role: r.role || 'staff',
+                name: r.name || r.username,
+                createdAt: r.created_at || ''
+            }));
+        } catch (e) {
+            console.warn('Staff load failed:', e.message || e);
+            return [];
+        }
+    }
+
+    async function saveStaffToCloud(acc) {
         if (!sb) return false;
         try {
-            const { data, error } = await sb.from(STAFF_TABLE).select('username,password,role,name,created_at');
+            const { error } = await sb.from('staff_accounts').upsert({
+                username: acc.username,
+                pass_hash: acc.password,
+                pass_plain: acc.passPlain || '',
+                role: 'staff',
+                name: acc.name || acc.username,
+                created_at: acc.createdAt || new Date().toISOString()
+            }, { onConflict: 'username' });
             if (error) throw error;
-            const admin = users.find(x => x.role === 'admin') || { username: "mohamed3368", password: "emmc3368", role: "admin", name: "المهندس محمد (المدير)" };
-            users = [admin, ...(data || []).map(x => ({ username: x.username, password: x.password, role: 'staff', name: x.name || x.username, createdAt: x.created_at || '' }))];
-            localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
-            renderStaffList();
             return true;
         } catch (e) {
-            console.warn('Staff cloud load failed:', e.message || e);
+            console.warn('Staff save failed:', e.message || e);
             return false;
         }
     }
 
-    function initSystem() {
+    async function deleteStaffFromCloud(username) {
+        if (!sb) return false;
+        try {
+            const { error } = await sb.from('staff_accounts').delete().eq('username', username);
+            if (error) throw error;
+            return true;
+        } catch (e) {
+            console.warn('Staff delete failed:', e.message || e);
+            return false;
+        }
+    }
+
+    function getDefaultAdminAccount() {
+        return { username: "mohamed3368", password: "emmc3368", role: "admin", name: "المهندس محمد (المدير)" };
+    }
+
+    async function initSystem() {
         applyVersionLabels();
-        const savedUsers = localStorage.getItem(STORAGE_USERS);
-        if (!savedUsers) {
-            users = [{ username: "mohamed3368", password: "emmc3368", role: "admin", name: "المهندس محمد (المدير)" }];
-            localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
-        } else users = JSON.parse(savedUsers);
+        const admin = getDefaultAdminAccount();
+        users = [admin];
+
+        // قراءة حسابات الموظفين من Supabase حتى تعمل على كل الأجهزة.
+        const cloudUsers = await loadStaffFromCloud();
+        users = [admin, ...cloudUsers.filter(x => x.role !== 'admin')];
+
+        // ترحيل حسابات الموظفين القديمة المحفوظة على جهاز المدير إلى Supabase مرة واحدة.
+        try {
+            const legacyUsers = JSON.parse(localStorage.getItem(STORAGE_USERS) || '[]');
+            for (const old of legacyUsers) {
+                if (!old || old.role !== 'staff' || !old.username || !old.password) continue;
+                if (users.some(x => String(x.username).toLowerCase() === String(old.username).toLowerCase())) continue;
+                const migrated = {
+                    username: String(old.username).trim(),
+                    password: await staffHashPass(String(old.password)),
+                    passPlain: String(old.password),
+                    role: 'staff',
+                    name: old.name || String(old.username).trim(),
+                    createdAt: old.createdAt || new Date().toLocaleString('ar-EG')
+                };
+                if (await saveStaffToCloud(migrated)) users.push(migrated);
+            }
+        } catch (e) {
+            console.warn('Legacy staff migration failed:', e);
+        }
 
         customers = localStorage.getItem(STORAGE_DATA) ? JSON.parse(localStorage.getItem(STORAGE_DATA)) : [];
         if (!localStorage.getItem(STORAGE_SERIAL)) localStorage.setItem(STORAGE_SERIAL, "1000");
         if (!localStorage.getItem(STORAGE_CUST_TOKEN)) localStorage.setItem(STORAGE_CUST_TOKEN, "500");
         syncCountersFromCloud();
-        if (sb) loadUsersFromCloud();
 
         try {
             const savedLogin = JSON.parse(localStorage.getItem(STORAGE_SAVED_LOGIN) || "null");
-            if (savedLogin && savedLogin.username) {
-                document.getElementById('loginUser').value = savedLogin.username;
-            }
-            // لا نحفظ كلمة مرور المدير أو الموظف داخل المتصفح ولا نعيد تعبئتها تلقائياً.
+            if (savedLogin && savedLogin.username) document.getElementById('loginUser').value = savedLogin.username;
             document.getElementById('loginPass').value = '';
         } catch (e) {}
 
+        renderStaffList();
         const urlParams = new URLSearchParams(window.location.search);
         const trackVal = urlParams.get('c') || urlParams.get('track') || urlParams.get('t');
         const approveSerial = urlParams.get('approve');
 
         if (trackVal || approveSerial) {
-            document.getElementById('versionBadgeLogin').classList.add('hidden');
+            document.getElementById('versionBadgeLogin')?.classList.add('hidden');
             showCustomerTracking(trackVal, approveSerial);
         } else if (sb) {
-            // مزامنة تلقائية عند فتح لوحة التحكم
             syncFromCloud(false);
         }
     }
 
-    function togglePassVisibility() { const i = document.getElementById('loginPass'); i.type = i.type === 'password' ? 'text' : 'password'; }
+    function togglePassVisibility() {
+        const i = document.getElementById('loginPass');
+        i.type = i.type === 'password' ? 'text' : 'password';
+    }
+
     function isAdmin() { return currentUser && currentUser.role === 'admin'; }
 
     async function attemptLogin() {
         const u = document.getElementById('loginUser').value.trim();
         const p = document.getElementById('loginPass').value.trim();
-        const errorBox = document.getElementById('loginError');
-        if (!u || !p) { errorBox.classList.remove('hidden'); return; }
-        // تحميل الحسابات المشتركة أولاً حتى يعمل حساب الموظف على أي هاتف.
-        if (sb) {
-            const cloudLoaded = await loadUsersFromCloud();
-            if (!cloudLoaded) {
-                alert('تعذر تحميل حسابات الموظفين من Supabase. تأكد من تنفيذ كود إعداد جدول الموظفين ثم حاول مرة أخرى.');
-                return;
-            }
+        const errEl = document.getElementById('loginError');
+        if (!u || !p) { errEl.classList.remove('hidden'); return; }
+
+        // تحديث قائمة الموظفين من السحابة عند كل محاولة دخول.
+        const cloudUsers = await loadStaffFromCloud();
+        const admin = getDefaultAdminAccount();
+        users = [admin, ...cloudUsers.filter(x => x.role !== 'admin')];
+
+        const foundAdmin = u === admin.username && p === admin.password;
+        let found = foundAdmin ? admin : null;
+        if (!found) {
+            const hash = await staffHashPass(p);
+            found = users.find(x => x.role === 'staff' &&
+                String(x.username || '').trim().toLowerCase() === u.toLowerCase() &&
+                String(x.password || '') === hash);
         }
-        const found = users.find(x => String(x.username || '').trim().toLowerCase() === u.toLowerCase() && String(x.password || '').trim() === p);
-        if (!found) { errorBox.classList.remove('hidden'); return; }
-        errorBox.classList.add('hidden');
+        if (!found) { errEl.classList.remove('hidden'); return; }
+
+        errEl.classList.add('hidden');
         currentUser = found;
-        sessionStorage.setItem('markaz_logged_user', JSON.stringify({ username: found.username, role: found.role, name: found.name }));
+        sessionStorage.setItem('markaz_logged_user', JSON.stringify({
+            username: found.username, role: found.role, name: found.name
+        }));
         localStorage.setItem(STORAGE_SAVED_LOGIN, JSON.stringify({ username: u }));
         enterMainApp();
     }
@@ -1654,40 +1722,53 @@
         const u = document.getElementById('newStaffUser').value.trim();
         const p = document.getElementById('newStaffPass').value.trim();
         if (!u || !p) return alert("أدخل اسم المستخدم وكلمة المرور!");
-        if (!sb) return alert('الاتصال بقاعدة البيانات غير متاح. لا يمكن إنشاء حساب مشترك بين الأجهزة.');
-        const loaded = await loadUsersFromCloud();
-        if (!loaded) return alert('تعذر الاتصال بجدول حسابات الموظفين. نفّذ كود SQL المرفق في Supabase أولاً.');
-        if (users.some(x => String(x.username || '').trim().toLowerCase() === u.toLowerCase())) return alert("اسم المستخدم موجود مسبقاً!");
-        const { error } = await sb.from(STAFF_TABLE).insert({ username: u, password: p, role: 'staff', name: u });
-        if (error) {
-            console.warn('Staff insert failed:', error);
-            return alert('لم يتم إنشاء الحساب على السحابة: ' + (error.message || 'تحقق من إعداد جدول الموظفين وصلاحياته'));
+        if (u.toLowerCase() === getDefaultAdminAccount().username.toLowerCase()) return alert("لا يمكن استخدام اسم مستخدم المدير.");
+
+        const latest = await loadStaffFromCloud();
+        users = [getDefaultAdminAccount(), ...latest.filter(x => x.role !== 'admin')];
+        if (users.some(x => String(x.username || '').trim().toLowerCase() === u.toLowerCase())) {
+            return alert("اسم المستخدم موجود مسبقاً!");
         }
-        await loadUsersFromCloud();
+
+        const acc = {
+            username: u,
+            password: await staffHashPass(p),
+            passPlain: p,
+            role: "staff",
+            name: u,
+            createdAt: new Date().toLocaleString('ar-EG')
+        };
+        const ok = await saveStaffToCloud(acc);
+        if (!ok) return alert("لم يتم حفظ الحساب في Supabase. تأكد من إنشاء جدول staff_accounts وضبط صلاحياته ثم حاول مرة أخرى.");
+
+        users.push(acc);
         document.getElementById('newStaffUser').value = '';
         document.getElementById('newStaffPass').value = '';
         renderStaffList();
-        alert('تم إنشاء حساب الموظف على قاعدة البيانات، ويمكنه الآن تسجيل الدخول من أي هاتف باستخدام نفس رابط الموقع.');
+        alert("تم إنشاء حساب الموظف في قاعدة البيانات. يمكنه الآن الدخول من أي جهاز باستخدام نفس الرابط.");
     }
 
     function renderStaffList() {
-        const tbody = document.getElementById('staffListBody'); if (!tbody) return;
+        const tbody = document.getElementById('staffListBody');
+        if (!tbody) return;
         tbody.innerHTML = '';
         users.forEach((u, index) => {
             const tr = document.createElement('tr');
             const isManager = u.role === 'admin';
             const safeId = 'staff-pass-' + index;
-            const password = String(u.password || '');
-            const escapedPassword = password.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+            const password = String(u.passPlain || '');
+            const escapedPassword = password.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             const passwordCell = isManager
                 ? '<span>•••••••• (محمي)</span>'
                 : `<span id="${safeId}" data-password="${escapedPassword}">••••••••</span>
                    <button type="button" class="btn btn-secondary btn-sm" onclick="toggleStaffPassword('${safeId}', this)">إظهار</button>`;
+            const usernameSafe = String(u.username || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const nameSafe = String(u.name || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             tr.innerHTML = `
-                <td data-label="اسم المستخدم">${String(u.username || '')}</td>
+                <td data-label="اسم المستخدم">${usernameSafe}</td>
                 <td data-label="كلمة المرور">${passwordCell}</td>
-                <td data-label="الصلاحية">${String(u.name || '')} — ${isManager ? 'مدير عام' : 'موظف (تسجيل عميل جديد فقط)'}</td>
-                <td data-label="إجراء">${!isManager ? `<button class="btn btn-danger btn-sm" onclick="deleteStaff('${String(u.username).replace(/'/g, "\'")}')">حذف</button>` : 'غير قابل للحذف'}</td>`;
+                <td data-label="الصلاحية">${nameSafe} — ${isManager ? 'مدير عام' : 'موظف (تسجيل عميل جديد فقط)'}</td>
+                <td data-label="إجراء">${!isManager ? `<button class="btn btn-danger btn-sm" onclick="deleteStaff('${usernameSafe.replace(/'/g, '&#39;')}')">حذف</button>` : 'غير قابل للحذف'}</td>`;
             tbody.appendChild(tr);
         });
     }
@@ -1704,11 +1785,10 @@
 
     async function deleteStaff(username) {
         if (!isAdmin()) return alert("للمدير فقط");
-        if (!confirm("هل تريد حذف حساب الموظف من جميع الأجهزة؟")) return;
-        if (!sb) return alert('تعذر الاتصال بقاعدة البيانات.');
-        const { error } = await sb.from(STAFF_TABLE).delete().eq('username', username).eq('role', 'staff');
-        if (error) return alert('تعذر حذف الحساب: ' + error.message);
-        await loadUsersFromCloud();
+        if (!confirm("هل تريد حذف حساب الموظف؟")) return;
+        const ok = await deleteStaffFromCloud(username);
+        if (!ok) return alert("تعذر حذف الحساب من قاعدة البيانات. حاول مرة أخرى.");
+        users = users.filter(u => u.username !== username);
         renderStaffList();
     }
 
