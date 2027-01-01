@@ -462,7 +462,7 @@
 <!-- Supabase JS -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-    const APP_VERSION = "V5.4";
+    const APP_VERSION = "V5.5";
     const ADMIN_PHONE = "01153796296";
     const WHATSAPP_SENDER = "01153796296";
     const FACEBOOK_LINK = "https://www.facebook.com/share/18HQKhfNTY/";
@@ -662,10 +662,11 @@
 
         try {
             const savedLogin = JSON.parse(localStorage.getItem(STORAGE_SAVED_LOGIN) || "null");
-            if (savedLogin) {
-                if (savedLogin.username) document.getElementById('loginUser').value = savedLogin.username;
-                if (savedLogin.password) document.getElementById('loginPass').value = savedLogin.password;
+            if (savedLogin && savedLogin.username) {
+                document.getElementById('loginUser').value = savedLogin.username;
             }
+            // لا نحفظ كلمة مرور المدير أو الموظف داخل المتصفح ولا نعيد تعبئتها تلقائياً.
+            document.getElementById('loginPass').value = '';
         } catch (e) {}
 
         const urlParams = new URLSearchParams(window.location.search);
@@ -687,12 +688,20 @@
     function attemptLogin() {
         const u = document.getElementById('loginUser').value.trim();
         const p = document.getElementById('loginPass').value.trim();
-        const found = users.find(x => x.username === u && x.password === p);
+        // اقرأ أحدث نسخة من الحسابات عند كل محاولة دخول لتفادي استخدام قائمة قديمة.
+        try {
+            const latestUsers = JSON.parse(localStorage.getItem(STORAGE_USERS) || '[]');
+            if (Array.isArray(latestUsers)) users = latestUsers;
+        } catch (e) {
+            document.getElementById('loginError').classList.remove('hidden');
+            return;
+        }
+        const found = users.find(x => String(x.username || '').trim() === u && String(x.password || '').trim() === p);
         if (!found) { document.getElementById('loginError').classList.remove('hidden'); return; }
         document.getElementById('loginError').classList.add('hidden');
         currentUser = found;
-        sessionStorage.setItem('markaz_logged_user', JSON.stringify(found));
-        localStorage.setItem(STORAGE_SAVED_LOGIN, JSON.stringify({ username: u, password: p }));
+        sessionStorage.setItem('markaz_logged_user', JSON.stringify({ username: found.username, role: found.role, name: found.name }));
+        localStorage.setItem(STORAGE_SAVED_LOGIN, JSON.stringify({ username: u }));
         enterMainApp();
     }
 
@@ -988,6 +997,7 @@
     }
 
     async function saveNewCustomerWithDevices() {
+        if (!currentUser) return alert("سجل الدخول أولاً");
         const name = document.getElementById('custName').value.trim();
         const phone = document.getElementById('custPhone').value.trim();
         if (!name || !phone) return alert("يرجى إدخال اسم العميل ورقم الواتساب أولاً!");
@@ -998,6 +1008,9 @@
                 return alert(`يرجى استكمال نوع وعطل الجهاز رقم ${i + 1}!`);
         }
         let customer = customers.find(c => c.phone === phone);
+        if (customer && !isAdmin()) {
+            return alert("هذا العميل مسجل بالفعل. الموظف لا يمكنه إضافة أجهزة أو تعديل سجل عميل سابق. اطلب من المدير تنفيذ الإضافة.");
+        }
         if (!customer) {
             customer = { id: Date.now(), trackToken: generateCustomerToken(), name, phone, createdAt: new Date().toLocaleString('ar-EG'), createdBy: currentUser.name, devices: [] };
             customers.push(customer);
@@ -1617,13 +1630,25 @@
     // ==================== الموظفين والرصيد والنسخ ====================
     function addStaffAccount() {
         if (!isAdmin()) return alert("للمدير فقط");
-        const u = document.getElementById('newStaffUser').value.trim(), p = document.getElementById('newStaffPass').value.trim();
-        if (!u || !p) return alert("أدخل البيانات!");
-        if (users.find(x => x.username === u)) return alert("موجود مسبقاً!");
-        users.push({ username: u, password: p, role: "staff", name: u });
-        localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
-        document.getElementById('newStaffUser').value = ''; document.getElementById('newStaffPass').value = '';
-        renderStaffList(); alert("تم إنشاء حساب الموظف!");
+        const u = document.getElementById('newStaffUser').value.trim();
+        const p = document.getElementById('newStaffPass').value.trim();
+        if (!u || !p) return alert("أدخل اسم المستخدم وكلمة المرور!");
+        // تحميل الحسابات المحفوظة قبل الإضافة حتى لا يتم استبدال حساب تم إنشاؤه سابقاً.
+        try {
+            const latestUsers = JSON.parse(localStorage.getItem(STORAGE_USERS) || '[]');
+            if (Array.isArray(latestUsers)) users = latestUsers;
+        } catch (e) { return alert("تعذر قراءة الحسابات المحفوظة. أعد تحميل الصفحة وحاول مرة أخرى."); }
+        if (users.some(x => String(x.username || '').trim().toLowerCase() === u.toLowerCase())) return alert("اسم المستخدم موجود مسبقاً!");
+        users.push({ username: u, password: p, role: "staff", name: u, createdAt: new Date().toLocaleString('ar-EG') });
+        try {
+            localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
+            const verify = JSON.parse(localStorage.getItem(STORAGE_USERS) || '[]');
+            if (!verify.some(x => x.username === u && x.password === p && x.role === 'staff')) throw new Error('verify failed');
+        } catch (e) { users = users.filter(x => x.username !== u); return alert("لم يتم حفظ الحساب على هذا المتصفح. تأكد من مساحة التخزين ثم حاول مرة أخرى."); }
+        document.getElementById('newStaffUser').value = '';
+        document.getElementById('newStaffPass').value = '';
+        renderStaffList();
+        alert("تم إنشاء حساب الموظف وحفظه. جرّب تسجيل الدخول من نفس رابط الموقع وعلى نفس المتصفح.");
     }
 
     function renderStaffList() {
@@ -1631,22 +1656,25 @@
         tbody.innerHTML = '';
         users.forEach((u, index) => {
             const tr = document.createElement('tr');
+            const isManager = u.role === 'admin';
             const safeId = 'staff-pass-' + index;
             const password = String(u.password || '');
+            const escapedPassword = password.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+            const passwordCell = isManager
+                ? '<span>•••••••• (محمي)</span>'
+                : `<span id="${safeId}" data-password="${escapedPassword}">••••••••</span>
+                   <button type="button" class="btn btn-secondary btn-sm" onclick="toggleStaffPassword('${safeId}', this)">إظهار</button>`;
             tr.innerHTML = `
-                <td data-label="اسم المستخدم">${u.username}</td>
-                <td data-label="كلمة المرور">
-                    <span id="${safeId}" data-password="${password.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}">••••••••</span>
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="toggleStaffPassword('${safeId}', this)">إظهار</button>
-                </td>
-                <td data-label="الصلاحية">${u.name} — ${u.role === 'admin' ? 'مدير عام' : 'موظف (تسجيل فقط)'}</td>
-                <td data-label="إجراء">${u.role !== 'admin' ? `<button class="btn btn-danger btn-sm" onclick="deleteStaff('${String(u.username).replace(/'/g, "\\'")}')">حذف</button>` : 'غير قابل للحذف'}</td>`;
+                <td data-label="اسم المستخدم">${String(u.username || '')}</td>
+                <td data-label="كلمة المرور">${passwordCell}</td>
+                <td data-label="الصلاحية">${String(u.name || '')} — ${isManager ? 'مدير عام' : 'موظف (تسجيل عميل جديد فقط)'}</td>
+                <td data-label="إجراء">${!isManager ? `<button class="btn btn-danger btn-sm" onclick="deleteStaff('${String(u.username).replace(/'/g, "\'")}')">حذف</button>` : 'غير قابل للحذف'}</td>`;
             tbody.appendChild(tr);
         });
     }
 
     function toggleStaffPassword(id, button) {
-        if (!isAdmin()) return alert("عرض كلمات المرور للمدير فقط");
+        if (!isAdmin()) return alert("عرض كلمات مرور الموظفين للمدير فقط");
         const el = document.getElementById(id);
         if (!el) return;
         const shown = button.dataset.shown === '1';
@@ -1657,6 +1685,7 @@
 
     function deleteStaff(username) {
         if (!isAdmin()) return alert("للمدير فقط");
+        if (!confirm("هل تريد حذف حساب الموظف؟")) return;
         users = users.filter(u => u.username !== username);
         localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
         renderStaffList();
